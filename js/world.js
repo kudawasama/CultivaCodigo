@@ -41,6 +41,7 @@
       }
       this.turnos = 0;
       this.cosechados = 0;
+      this.llamadasPoner = 0;
     }
 
     dentro(x, y) {
@@ -75,6 +76,7 @@
         );
       }
       this.grid[y][x] = tipo;
+      this.llamadasPoner++;
     }
 
     tieneAguaVecina(x, y) {

@@ -33,6 +33,7 @@
     botonEjecutar: $('boton-ejecutar'),
     botonRestaurar: $('boton-restaurar'),
     botonSangria: $('boton-sangria'),
+    estadoEjecucion: $('estado-ejecucion'),
     consola: $('consola'),
     mundo: $('mundo'),
     mundoMeta: $('mundo-meta'),
@@ -135,6 +136,7 @@
     el.editor.setRangeText(`${prefijo}${codigo}${sufijo}`, inicio, fin, 'end');
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
     el.editor.focus();
+    mostrarEstado('Código insertado. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo.', 'info');
   }
 
   el.editor.addEventListener('keydown', (evento) => {
@@ -262,14 +264,33 @@
     el.consola.scrollTop = el.consola.scrollHeight;
   }
 
-  function mostrarErrorEnConsola(error) {
+  function formatearError(error) {
     const esSintaxis = error && error.tipo === 'sintaxis';
     const etiqueta = esSintaxis ? 'Error de sintaxis' : 'Error';
     const linea = error && error.linea ? ` (línea ${error.linea})` : '';
-    const mensaje = error && error.name === 'ProgramError'
+    return error && error.name === 'ProgramError'
       ? `${etiqueta}${linea}: ${error.message}`
       : 'Algo salió mal al ejecutar tu hechizo. Revisa el código e inténtalo de nuevo.';
+  }
+
+  function mostrarError(error) {
+    const mensaje = formatearError(error);
     agregarConsola(`✖ ${mensaje}`, 'error');
+    mostrarEstado(`✖ ${mensaje}`, 'error');
+  }
+
+  /* ============ Aviso visible junto al botón Ejecutar ============ */
+
+  function mostrarEstado(texto, tipo) {
+    el.estadoEjecucion.textContent = texto;
+    el.estadoEjecucion.className = `estado-ejecucion ${tipo || 'info'}`;
+    el.estadoEjecucion.hidden = false;
+  }
+
+  function limpiarEstado() {
+    el.estadoEjecucion.hidden = true;
+    el.estadoEjecucion.textContent = '';
+    el.estadoEjecucion.className = 'estado-ejecucion';
   }
 
   /* ============ Mundo ============ */
@@ -349,6 +370,12 @@
     }
 
     el.resultado.hidden = false;
+    try {
+      const sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.resultado.scrollIntoView({ block: 'nearest', behavior: sinMovimiento ? 'auto' : 'smooth' });
+    } catch (error) {
+      // Sin scroll automático si el navegador no lo soporta.
+    }
   }
 
   /* ============ Carga de nivel ============ */
@@ -380,6 +407,7 @@
 
     limpiarConsola();
     ocultarResultado();
+    limpiarEstado();
     renderNivelesNav();
     renderSangria();
     pintarMundo(mundoInicial(nivel), nivel);
@@ -411,13 +439,14 @@
     estado.codigos[nivel.id] = el.editor.value;
     guardar();
 
+    limpiarEstado();
     const mundo = mundoInicial(nivel);
     let resultado;
     try {
       resultado = ejecutar(el.editor.value, { builtins: crearBuiltinsMundo(mundo) });
     } catch (error) {
       pintarMundo(mundoInicial(nivel), nivel);
-      mostrarErrorEnConsola(error);
+      mostrarError(error);
       return;
     }
 
@@ -433,9 +462,16 @@
 
     if (chequeo.ok) {
       agregarConsola('✔ Objetivo cumplido.', 'exito');
-      completarNivel(nivel);
+      const info = completarNivel(nivel);
+      let aviso = info.nuevo ? `✔ ¡Nivel completado! +${info.xpGanada} XP` : '✔ Objetivo cumplido.';
+      if (info.talentosNuevos.length) {
+        aviso += ` Talentos: ${info.talentosNuevos.map((t) => t.nombre).join(', ')}.`;
+      }
+      mostrarEstado(aviso, 'exito');
     } else {
-      agregarConsola(`Aún no se cumple el objetivo: ${chequeo.detalle || 'revisa las celdas marcadas.'}`, 'info');
+      const detalle = chequeo.detalle || 'revisa las celdas marcadas.';
+      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
+      mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
     }
   }
 
@@ -462,6 +498,7 @@
     renderSangria();
     renderTalentos();
     mostrarResultado(nivel, xpGanada, nuevo, talentosNuevos);
+    return { nuevo, xpGanada, talentosNuevos };
   }
 
   /* ============ Auto-sangría (talento desbloqueable) ============ */
@@ -493,6 +530,7 @@
     guardar();
     limpiarConsola();
     ocultarResultado();
+    limpiarEstado();
     pintarMundo(mundoInicial(nivel), nivel);
     el.editor.focus();
   });

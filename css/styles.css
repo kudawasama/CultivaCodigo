@@ -571,6 +571,38 @@ button {
   border: 0;
 }
 
+.estado-ejecucion {
+  margin: 0 0 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radio-pequeno);
+  border: 1px solid var(--borde);
+  border-left-width: 4px;
+  background: var(--fondo-elevado);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.estado-ejecucion.exito {
+  border-color: rgba(111, 207, 106, 0.55);
+  border-left-color: var(--acento);
+  background: var(--exito-fondo);
+  color: var(--exito);
+}
+
+.estado-ejecucion.error {
+  border-color: rgba(255, 139, 125, 0.5);
+  border-left-color: var(--error);
+  background: var(--error-fondo);
+  color: var(--error);
+}
+
+.estado-ejecucion.info {
+  border-color: rgba(140, 196, 242, 0.45);
+  border-left-color: var(--info);
+  background: var(--info-fondo);
+  color: var(--info);
+}
+
 .editor-marco {
   position: relative;
 }

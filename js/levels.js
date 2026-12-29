@@ -76,10 +76,17 @@
       verificar(mundo, entorno) {
         const funcion = validarTierra(entorno);
         if (!funcion.ok) return funcion;
-        if (mundo.estado(0, 0) !== 'tierra') {
-          return { ok: false, detalle: 'La celda (0, 0) todavía no tiene tierra.' };
+        if (mundo.estado(0, 0) === 'tierra') return { ok: true };
+        if (mundo.llamadasPoner === 0) {
+          return {
+            ok: false,
+            detalle: 'Definiste la función tierra(), pero todavía no la has llamado: añade la línea tierra() al final (sin espacios al principio) y vuelve a ejecutar.',
+          };
         }
-        return { ok: true };
+        return {
+          ok: false,
+          detalle: 'La función se ejecutó, pero (0, 0) sigue vacía. Comprueba que dentro de tierra() esté poner(0, 0, "tierra").',
+        };
       },
     },
 
