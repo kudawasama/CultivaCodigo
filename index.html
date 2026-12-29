@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación cultivando tu propio mundo.">
+  <title>CultivaCódigo — RPG para aprender a programar</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21v-8"/>
+          <path d="M12 13c0-4 3-7 8-7 0 4-3 7-8 7z"/>
+          <path d="M12 15c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/>
+          <path d="M8 21h8"/>
+        </svg>
+      </span>
+      <div>
+        <h1>CultivaCódigo</h1>
+        <p class="marca-lema">Aprende a programar cultivando tu mundo</p>
+      </div>
+    </div>
+
+    <div class="jugador" aria-label="Progreso del jugador">
+      <div class="jugador-linea">
+        <span class="jugador-rango" id="jugador-rango">Aprendiz</span>
+        <span class="jugador-nivel" id="jugador-nivel">Nivel 1</span>
+      </div>
+      <div class="xp" id="xp-barra" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+        <span class="xp-relleno" id="xp-relleno"></span>
+      </div>
+      <p class="jugador-xp" id="jugador-xp">0 XP</p>
+    </div>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones del juego">
+    <button type="button" class="pestana activa" id="pestana-jugar" role="tab" aria-selected="true" aria-controls="vista-jugar" data-vista="jugar">Jugar</button>
+    <button type="button" class="pestana" id="pestana-talentos" role="tab" aria-selected="false" aria-controls="vista-talentos" data-vista="talentos">Talentos</button>
+  </nav>
+
+  <main id="contenido" class="contenido">
+    <section id="vista-jugar" class="vista" role="tabpanel" aria-labelledby="pestana-jugar">
+      <aside class="panel panel-mision" aria-labelledby="mision-titulo">
+        <div class="mision-cabecera">
+          <span class="chip" id="mision-numero">Nivel 1 de 5</span>
+          <nav class="niveles" id="niveles-nav" aria-label="Seleccionar nivel"></nav>
+        </div>
+        <h2 id="mision-titulo" class="mision-titulo">El primer hechizo</h2>
+        <p class="mision-concepto">
+          <span class="etiqueta" id="mision-etiqueta">def</span>
+          <span id="mision-concepto">Funciones</span>
+        </p>
+        <p class="mision-historia" id="mision-historia"></p>
+        <div class="mision-objetivo">
+          <strong>Objetivo</strong>
+          <span id="mision-objetivo"></span>
+        </div>
+        <p class="mision-nota" id="mision-nota"></p>
+
+        <h3 class="subtitulo">Pistas</h3>
+        <button type="button" class="boton boton-secundario" id="boton-pista">Ver pista</button>
+        <ol class="pistas" id="lista-pistas"></ol>
+
+        <details class="hechizos">
+          <summary>Hechizos base del mundo</summary>
+          <p class="api-nota">Estas funciones no son propias de Python: son los hechizos que el mundo de CultivaCódigo te presta, como las funciones de una librería o de un motor de juego. Tu código las llama y el mundo reacciona. Las coordenadas empiezan en (0, 0) arriba a la izquierda: x crece hacia la derecha e y hacia abajo.</p>
+          <dl class="api-lista">
+            <dt><code>poner(x, y, tipo)</code></dt>
+            <dd>Coloca un bloque en la celda (x, y). Tipos: <code>"tierra"</code>, <code>"agua"</code> o <code>"semilla"</code> (esta solo sobre tierra).</dd>
+            <dt><code>estado(x, y)</code></dt>
+            <dd>Devuelve qué hay en la celda: <code>"vacio"</code>, <code>"tierra"</code>, <code>"agua"</code>, <code>"semilla"</code>, <code>"brote"</code>, <code>"planta"</code> o <code>"fruto"</code>.</dd>
+            <dt><code>pasar_turno()</code></dt>
+            <dd>Avanza un turno: cada planta crece una etapa si tiene agua en una celda vecina.</dd>
+            <dt><code>cosechar(x, y)</code></dt>
+            <dd>Si hay <code>"fruto"</code>, lo recoge y devuelve <code>True</code>. La celda queda como tierra.</dd>
+          </dl>
+          <p class="api-nota">Palabras clave (en inglés): <code>def</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>in</code>, <code>while</code>, <code>return</code>, <code>break</code>, <code>continue</code>, <code>pass</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>True</code>, <code>False</code>, <code>None</code>.</p>
+        </details>
+
+        <details class="hechizos">
+          <summary>¿Cómo escribo los símbolos?</summary>
+          <ul class="simbolos">
+            <li><code>(</code> y <code>)</code>: paréntesis, con <kbd>Shift</kbd> + <kbd>9</kbd> y <kbd>Shift</kbd> + <kbd>0</kbd>.</li>
+            <li><code>"</code>: comilla doble, con <kbd>Shift</kbd> + la tecla de comilla simple (junto a <kbd>Enter</kbd>).</li>
+            <li><code>,</code>: coma, la tecla de la coma.</li>
+            <li><code>:</code>: dos puntos, con <kbd>Shift</kbd> + <kbd>;</kbd>.</li>
+            <li><code>#</code>: almohadilla, para los comentarios (el editor las pone en gris).</li>
+            <li>Truco: los botones «Insertar en el editor» de las pistas escriben el código por ti.</li>
+          </ul>
+        </details>
+      </aside>
+
+      <section class="panel panel-editor" aria-labelledby="editor-titulo">
+        <div class="editor-cabecera">
+          <h2 id="editor-titulo" class="subtitulo">Tu hechizo</h2>
+          <div class="acciones">
+            <button type="button" class="boton boton-secundario" id="boton-sangria" aria-pressed="true" hidden>Auto-sangría: activada</button>
+            <button type="button" class="boton boton-secundario" id="boton-restaurar">Restaurar</button>
+            <button type="button" class="boton boton-primario" id="boton-ejecutar">Ejecutar <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+          </div>
+        </div>
+        <div class="editor-marco">
+          <pre class="editor-resaltado" aria-hidden="true"><code id="editor-resaltado-codigo"></code></pre>
+          <label class="etiqueta-oculta" for="editor">Código de tu hechizo</label>
+          <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="14"></textarea>
+        </div>
+        <div class="consola-cabecera">
+          <h3 class="subtitulo">Consola</h3>
+        </div>
+        <div id="consola" class="consola" role="log" aria-live="polite"></div>
+      </section>
+
+      <section class="panel panel-mundo" aria-labelledby="mundo-titulo">
+        <div class="mundo-cabecera">
+          <h2 id="mundo-titulo" class="subtitulo">Tu mundo</h2>
+          <span class="mundo-meta" id="mundo-meta">Turno 0</span>
+        </div>
+        <canvas id="mundo" class="mundo" width="480" height="480" aria-label="Mundo de cultivo en cuadrícula de 6 por 6"></canvas>
+        <p class="sr-only" id="mundo-resumen" aria-live="polite"></p>
+        <ul class="leyenda">
+          <li><span class="muestra muestra-vacio" aria-hidden="true"></span>Vacío</li>
+          <li><span class="muestra muestra-tierra" aria-hidden="true"></span>Tierra</li>
+          <li><span class="muestra muestra-agua" aria-hidden="true"></span>Agua</li>
+          <li><span class="muestra muestra-semilla" aria-hidden="true"></span>Semilla</li>
+          <li><span class="muestra muestra-brote" aria-hidden="true"></span>Brote</li>
+          <li><span class="muestra muestra-planta" aria-hidden="true"></span>Planta</li>
+          <li><span class="muestra muestra-fruto" aria-hidden="true"></span>Fruto</li>
+        </ul>
+        <div class="resultado" id="resultado" hidden></div>
+      </section>
+    </section>
+
+    <section id="vista-talentos" class="vista" role="tabpanel" aria-labelledby="pestana-talentos" hidden>
+      <header class="vista-cabecera">
+        <h2>Árbol de talentos</h2>
+        <p>Cada nivel superado desbloquea un talento: el concepto de programación que ya dominas.</p>
+      </header>
+      <ol class="arbol" id="arbol"></ol>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>CultivaCódigo · Pre-alfa · Gratis y abierto. Tu progreso se guarda en este navegador.</p>
+  </footer>
+
+  <script src="js/interpreter.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

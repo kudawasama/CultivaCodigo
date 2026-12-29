@@ -1,0 +1,13 @@
+# Temporales de pruebas locales
+.tmp*
+*.tmp
+
+# Estado local de herramientas (ContextMap)
+.context-map/
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
