@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación cultivando tu propio mundo.">
+  <meta name="description" content="CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación desde cero, nivel a nivel.">
   <title>CultivaCódigo — RPG para aprender a programar</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -22,7 +22,7 @@
       </span>
       <div>
         <h1>CultivaCódigo</h1>
-        <p class="marca-lema">Aprende a programar cultivando tu mundo</p>
+        <p class="marca-lema">Aprende a programar desde cero, nivel a nivel</p>
       </div>
     </div>
 
@@ -59,6 +59,10 @@
         <div class="mision-objetivo">
           <strong>Objetivo</strong>
           <span id="mision-objetivo"></span>
+          <div class="esperado" id="mision-esperado" hidden>
+            <span class="esperado-etiqueta">La pantalla debe mostrar</span>
+            <pre class="esperado-codigo" id="mision-esperado-codigo"></pre>
+          </div>
         </div>
         <p class="mision-nota" id="mision-nota"></p>
 
@@ -67,17 +71,24 @@
         <ol class="pistas" id="lista-pistas"></ol>
 
         <details class="hechizos">
-          <summary>Hechizos base del mundo</summary>
-          <p class="api-nota">Estas funciones no son propias de Python: son los hechizos que el mundo de CultivaCódigo te presta, como las funciones de una librería o de un motor de juego. Tu código las llama y el mundo reacciona. Las coordenadas empiezan en (0, 0) arriba a la izquierda: x crece hacia la derecha e y hacia abajo.</p>
+          <summary>Chuleta de Python</summary>
           <dl class="api-lista">
-            <dt><code>poner(x, y, tipo)</code></dt>
-            <dd>Coloca un bloque en la celda (x, y). Tipos: <code>"tierra"</code>, <code>"agua"</code> o <code>"semilla"</code> (esta solo sobre tierra).</dd>
-            <dt><code>estado(x, y)</code></dt>
-            <dd>Devuelve qué hay en la celda: <code>"vacio"</code>, <code>"tierra"</code>, <code>"agua"</code>, <code>"semilla"</code>, <code>"brote"</code>, <code>"planta"</code> o <code>"fruto"</code>.</dd>
-            <dt><code>pasar_turno()</code></dt>
-            <dd>Avanza un turno: cada planta crece una etapa si tiene agua en una celda vecina.</dd>
-            <dt><code>cosechar(x, y)</code></dt>
-            <dd>Si hay <code>"fruto"</code>, lo recoge y devuelve <code>True</code>. La celda queda como tierra.</dd>
+            <dt><code>print(valor)</code></dt>
+            <dd>Muestra un valor en la pantalla.</dd>
+            <dt>Números y operaciones</dt>
+            <dd><code>+</code> suma, <code>-</code> resta, <code>*</code> multiplicación, <code>/</code> división, <code>//</code> división entera, <code>%</code> resto. Los paréntesis <code>( )</code> agrupan.</dd>
+            <dt>Textos</dt>
+            <dd>Van entre comillas: <code>"hola"</code>. El operador <code>+</code> une dos textos.</dd>
+            <dt>Variables</dt>
+            <dd><code>nombre = valor</code> guarda un dato con nombre.</dd>
+            <dt>Condicionales</dt>
+            <dd><code>if condición:</code>, <code>elif condición:</code>, <code>else:</code>. El bloque va debajo con 4 espacios de sangría.</dd>
+            <dt>Funciones</dt>
+            <dd><code>def nombre(parámetros):</code> … <code>return valor</code>. Se ejecuta al llamarla con <code>nombre(...)</code>.</dd>
+            <dt>Bucles</dt>
+            <dd><code>for i in range(inicio, fin):</code> repite el bloque; <code>fin</code> no se incluye.</dd>
+            <dt>Otras funciones</dt>
+            <dd><code>len(x)</code>, <code>str(x)</code>, <code>int(x)</code>.</dd>
           </dl>
           <p class="api-nota">Palabras clave (en inglés): <code>def</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>in</code>, <code>while</code>, <code>return</code>, <code>break</code>, <code>continue</code>, <code>pass</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>True</code>, <code>False</code>, <code>None</code>.</p>
         </details>
@@ -116,22 +127,14 @@
         <div id="consola" class="consola" role="log" aria-live="polite"></div>
       </section>
 
-      <section class="panel panel-mundo" aria-labelledby="mundo-titulo">
-        <div class="mundo-cabecera">
-          <h2 id="mundo-titulo" class="subtitulo">Tu mundo</h2>
-          <span class="mundo-meta" id="mundo-meta">Turno 0</span>
+      <section class="panel panel-pantalla" aria-labelledby="pantalla-titulo">
+        <div class="pantalla-cabecera">
+          <h2 id="pantalla-titulo" class="subtitulo">Tu pantalla</h2>
+          <span class="pantalla-meta" id="pantalla-meta">Sin ejecutar</span>
         </div>
-        <canvas id="mundo" class="mundo" width="480" height="480" aria-label="Mundo de cultivo en cuadrícula de 6 por 6"></canvas>
-        <p class="sr-only" id="mundo-resumen" aria-live="polite"></p>
-        <ul class="leyenda">
-          <li><span class="muestra muestra-vacio" aria-hidden="true"></span>Vacío</li>
-          <li><span class="muestra muestra-tierra" aria-hidden="true"></span>Tierra</li>
-          <li><span class="muestra muestra-agua" aria-hidden="true"></span>Agua</li>
-          <li><span class="muestra muestra-semilla" aria-hidden="true"></span>Semilla</li>
-          <li><span class="muestra muestra-brote" aria-hidden="true"></span>Brote</li>
-          <li><span class="muestra muestra-planta" aria-hidden="true"></span>Planta</li>
-          <li><span class="muestra muestra-fruto" aria-hidden="true"></span>Fruto</li>
-        </ul>
+        <div id="pantalla" class="pantalla" aria-label="Pantalla de salida de tu programa">
+          <p class="pantalla-vacia">La pantalla está vacía. Pulsa «Ejecutar» para ver el resultado de tu programa.</p>
+        </div>
         <div class="resultado" id="resultado" hidden></div>
       </section>
     </section>
@@ -150,7 +153,6 @@
   </footer>
 
   <script src="js/interpreter.js"></script>
-  <script src="js/world.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>

@@ -260,8 +260,8 @@ button {
   gap: 1rem;
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   grid-template-areas:
-    "mision mundo"
-    "editor mundo";
+    "mision pantalla"
+    "editor pantalla";
   align-items: start;
 }
 
@@ -275,8 +275,8 @@ button {
 
 .panel-mision { grid-area: mision; }
 .panel-editor { grid-area: editor; min-width: 0; }
-.panel-mundo {
-  grid-area: mundo;
+.panel-pantalla {
+  grid-area: pantalla;
   position: sticky;
   top: 1rem;
 }
@@ -398,6 +398,33 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--dorado);
+}
+
+.esperado {
+  margin-top: 0.45rem;
+}
+
+.esperado-etiqueta {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  margin-bottom: 0.2rem;
+}
+
+.esperado-codigo {
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-codigo);
+  color: var(--acento-fuerte);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .mision-nota {
@@ -721,8 +748,8 @@ button {
   border-radius: 0 6px 6px 0;
 }
 
-/* ============ 8. Mundo ============ */
-.mundo-cabecera {
+/* ============ 8. Pantalla de salida ============ */
+.pantalla-cabecera {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -730,63 +757,46 @@ button {
   margin-bottom: 0.65rem;
 }
 
-.mundo-meta {
+.pantalla-meta {
   font-size: 0.8rem;
   color: var(--texto-suave);
 }
 
-.mundo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  height: auto;
+.pantalla {
+  min-height: 14rem;
+  padding: 1rem 1.1rem;
   border-radius: var(--radio-pequeno);
   border: 1px solid var(--borde);
-  background: #18120e;
-}
-
-.leyenda {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  margin: 0.7rem 0 0;
-  padding: 0;
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-}
-
-.leyenda li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.muestra {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 4px;
-  flex: none;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-}
-
-.muestra-vacio { background: #2b211b; }
-.muestra-tierra { background: #8a5a36; }
-.muestra-agua { background: #2f7fd0; }
-.muestra-semilla {
-  background: radial-gradient(circle at 50% 55%, #e6c15a 0 26%, #8a5a36 30% 100%);
-}
-.muestra-brote {
-  background: linear-gradient(180deg, #7ed957 0 45%, #8a5a36 46% 100%);
-}
-.muestra-planta {
-  background: linear-gradient(180deg, #58b03f 0 62%, #8a5a36 63% 100%);
-}
-.muestra-fruto {
   background:
-    radial-gradient(circle at 35% 38%, #ff7a4d 0 22%, transparent 24%),
-    radial-gradient(circle at 66% 46%, #ff7a4d 0 18%, transparent 20%),
-    linear-gradient(180deg, #58b03f 0 58%, #8a5a36 59% 100%);
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 4px),
+    var(--fondo-codigo);
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--acento-fuerte);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  overflow-x: auto;
+}
+
+.pantalla-linea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pantalla-vacia {
+  font-family: var(--fuente);
+  font-size: 0.9rem;
+  color: var(--texto-tenue);
+}
+
+.pantalla.error {
+  border-color: rgba(255, 139, 125, 0.5);
+}
+
+.pantalla.error .pantalla-vacia {
+  color: var(--error);
 }
 
 .resultado {
@@ -952,17 +962,16 @@ button {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "mision"
-      "mundo"
+      "pantalla"
       "editor";
   }
 
-  .panel-mundo {
+  .panel-pantalla {
     position: static;
   }
 
-  .panel-mundo .mundo {
-    max-width: 520px;
-    margin: 0 auto;
+  .pantalla {
+    min-height: 8rem;
   }
 }
 

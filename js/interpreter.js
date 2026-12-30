@@ -955,6 +955,18 @@
     return interprete.ejecutar(programa);
   }
 
+  /** Convierte la salida de print() en líneas limpias, sin líneas vacías al final. */
+  function normalizarSalida(salida) {
+    const lineas = [];
+    for (const item of salida || []) {
+      for (const parte of String(item).split('\n')) {
+        lineas.push(parte.replace(/\s+$/, ''));
+      }
+    }
+    while (lineas.length && lineas[lineas.length - 1] === '') lineas.pop();
+    return lineas;
+  }
+
   function crearHechizo(nombre, aridad, fn) {
     return new HechizoBase(nombre, aridad, fn);
   }
@@ -969,6 +981,7 @@
 
   global.Interpreter = {
     ejecutar,
+    normalizarSalida,
     crearHechizo,
     esFuncion,
     parametrosDe,

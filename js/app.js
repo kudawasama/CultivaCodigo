@@ -1,11 +1,11 @@
 /*
  * CultivaCódigo — Controlador de la interfaz (pre-alfa).
- * Estado único → render de jugador, misión, mundo, consola, talentos.
+ * Estado único → render de jugador, misión, pantalla, consola y talentos.
  */
 (function () {
   'use strict';
 
-  const { ejecutar, crearHechizo } = window.Interpreter;
+  const { ejecutar, normalizarSalida } = window.Interpreter;
 
   const $ = (id) => document.getElementById(id);
 
@@ -25,6 +25,8 @@
     misionConcepto: $('mision-concepto'),
     misionHistoria: $('mision-historia'),
     misionObjetivo: $('mision-objetivo'),
+    misionEsperado: $('mision-esperado'),
+    misionEsperadoCodigo: $('mision-esperado-codigo'),
     misionNota: $('mision-nota'),
     botonPista: $('boton-pista'),
     listaPistas: $('lista-pistas'),
@@ -35,18 +37,16 @@
     botonSangria: $('boton-sangria'),
     estadoEjecucion: $('estado-ejecucion'),
     consola: $('consola'),
-    mundo: $('mundo'),
-    mundoMeta: $('mundo-meta'),
-    mundoResumen: $('mundo-resumen'),
+    pantalla: $('pantalla'),
+    pantallaMeta: $('pantalla-meta'),
     resultado: $('resultado'),
     arbol: $('arbol'),
   };
 
   let estado = window.Progreso.cargar();
-  let mundoVisible = null;
   let pistasMostradas = 0;
   let temporizadorGuardado = null;
-  let temporizadorRedibujo = null;
+  let temporizadorAltura = null;
 
   const totalXP = window.NIVELES.reduce((suma, nivel) => suma + nivel.xp, 0);
 
@@ -56,9 +56,7 @@
     'def', 'if', 'elif', 'else', 'for', 'in', 'while', 'return', 'break', 'continue',
     'pass', 'and', 'or', 'not', 'True', 'False', 'None',
   ]);
-  const HECHIZOS_RESALTADO = new Set([
-    'poner', 'estado', 'pasar_turno', 'cosechar', 'print', 'range', 'len', 'str', 'int',
-  ]);
+  const HECHIZOS_RESALTADO = new Set(['print', 'range', 'len', 'str', 'int']);
 
   function escaparHTML(texto) {
     return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -184,10 +182,6 @@
     return id === 1 || estado.completados.includes(id - 1);
   }
 
-  function mundoInicial(nivel) {
-    return new window.Mundo({ cols: 6, rows: 6, bloques: nivel.bloques || [] });
-  }
-
   function guardar() {
     window.Progreso.guardar(estado);
   }
@@ -290,24 +284,40 @@
     el.estadoEjecucion.className = 'estado-ejecucion';
   }
 
-  /* ============ Mundo ============ */
+  /* ============ Pantalla de salida ============ */
 
-  function pintarMundo(mundo, nivel) {
-    mundoVisible = mundo;
-    window.dibujarMundo(el.mundo, mundo, nivel.resaltar || []);
-    el.mundoMeta.textContent = `Turno ${mundo.turnos} · Frutos cosechados: ${mundo.cosechados}`;
+  const PLANTILLA_VACIA = 'La pantalla está vacía. Pulsa «Ejecutar» para ver el resultado de tu programa.';
 
-    const conteo = {};
-    for (let y = 0; y < mundo.rows; y++) {
-      for (let x = 0; x < mundo.cols; x++) {
-        const tipo = mundo.grid[y][x];
-        conteo[tipo] = (conteo[tipo] || 0) + 1;
-      }
+  function mostrarPantallaVacia(mensaje, tipo) {
+    el.pantalla.replaceChildren();
+    el.pantalla.className = 'pantalla';
+    if (tipo === 'error') el.pantalla.classList.add('error');
+    const vacia = document.createElement('p');
+    vacia.className = 'pantalla-vacia';
+    vacia.textContent = mensaje;
+    el.pantalla.appendChild(vacia);
+    el.pantallaMeta.textContent = tipo === 'error' ? 'Error al ejecutar' : 'Sin resultados';
+  }
+
+  function renderPantalla(lineas, tipo) {
+    if (!lineas || lineas.length === 0) {
+      mostrarPantallaVacia(
+        tipo === 'error'
+          ? 'Tu programa se detuvo antes de mostrar resultados. Revisa el aviso junto al botón Ejecutar.'
+          : PLANTILLA_VACIA,
+        tipo
+      );
+      return;
     }
-    const partes = window.TIPOS_MUNDO
-      .filter((tipo) => conteo[tipo])
-      .map((tipo) => `${conteo[tipo]} de ${tipo === 'vacio' ? 'vacío' : tipo}`);
-    el.mundoResumen.textContent = `Mundo de ${mundo.cols} por ${mundo.rows}. ${partes.join(', ')}. Turno ${mundo.turnos}.`;
+    el.pantalla.replaceChildren();
+    el.pantalla.className = 'pantalla';
+    for (const linea of lineas) {
+      const parrafo = document.createElement('p');
+      parrafo.className = 'pantalla-linea';
+      parrafo.textContent = linea === '' ? ' ' : linea;
+      el.pantalla.appendChild(parrafo);
+    }
+    el.pantallaMeta.textContent = lineas.length === 1 ? '1 línea' : `${lineas.length} líneas`;
   }
 
   /* ============ Resultado ============ */
@@ -362,7 +372,7 @@
       el.resultado.appendChild(boton);
     } else {
       const final = document.createElement('p');
-      final.textContent = '¡Has completado la pre-alfa! Muy pronto: clases, listas y más cultivos.';
+      final.textContent = '¡Has completado la pre-alfa! Muy pronto: listas, más hechizos y el modo granja.';
       el.resultado.appendChild(final);
     }
 
@@ -398,6 +408,10 @@
     el.misionNota.textContent = nivel.nota || '';
     el.misionNota.hidden = !nivel.nota;
 
+    const tieneEsperado = Array.isArray(nivel.esperado) && nivel.esperado.length > 0;
+    el.misionEsperado.hidden = !tieneEsperado;
+    el.misionEsperadoCodigo.textContent = tieneEsperado ? nivel.esperado.join('\n') : '';
+
     const codigoGuardado = estado.codigos[nivel.id];
     el.editor.value = typeof codigoGuardado === 'string' ? codigoGuardado : nivel.codigoInicial;
     refrescarEditor();
@@ -405,54 +419,40 @@
     limpiarConsola();
     ocultarResultado();
     limpiarEstado();
+    mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
     renderNivelesNav();
     renderSangria();
-    pintarMundo(mundoInicial(nivel), nivel);
     renderJugador();
   }
 
   /* ============ Ejecución ============ */
 
-  function crearBuiltinsMundo(mundo) {
-    return {
-      poner: crearHechizo('poner', 3, (args) => {
-        mundo.poner(args[0], args[1], args[2]);
-        return null;
-      }),
-      estado: crearHechizo('estado', 2, (args) => mundo.estado(args[0], args[1])),
-      pasar_turno: crearHechizo('pasar_turno', 0, () => {
-        mundo.pasarTurno();
-        return null;
-      }),
-      cosechar: crearHechizo('cosechar', 2, (args) => mundo.cosechar(args[0], args[1])),
-    };
-  }
-
   function ejecutarCodigo() {
     const nivel = nivelActual();
     limpiarConsola();
     ocultarResultado();
+    limpiarEstado();
 
     estado.codigos[nivel.id] = el.editor.value;
     guardar();
 
-    limpiarEstado();
-    const mundo = mundoInicial(nivel);
+    const codigo = el.editor.value;
     let resultado;
     try {
-      resultado = ejecutar(el.editor.value, { builtins: crearBuiltinsMundo(mundo) });
+      resultado = ejecutar(codigo);
     } catch (error) {
-      pintarMundo(mundoInicial(nivel), nivel);
+      renderPantalla([], 'error');
       mostrarError(error);
       return;
     }
 
-    for (const linea of resultado.salida) agregarConsola(linea, 'salida');
-    pintarMundo(mundo, nivel);
+    const lineas = normalizarSalida(resultado.salida);
+    for (const linea of lineas) agregarConsola(linea, 'salida');
+    renderPantalla(lineas, 'ok');
 
     let chequeo;
     try {
-      chequeo = nivel.verificar(mundo, resultado.entorno);
+      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo });
     } catch (error) {
       chequeo = { ok: false, detalle: 'No pude comprobar el objetivo. Revisa tu código.' };
     }
@@ -466,7 +466,7 @@
       }
       mostrarEstado(aviso, 'exito');
     } else {
-      const detalle = chequeo.detalle || 'revisa las celdas marcadas.';
+      const detalle = chequeo.detalle || 'revisa el objetivo.';
       agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
       mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
     }
@@ -528,7 +528,7 @@
     limpiarConsola();
     ocultarResultado();
     limpiarEstado();
-    pintarMundo(mundoInicial(nivel), nivel);
+    mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
     el.editor.focus();
   });
 
@@ -581,10 +581,7 @@
     el.vistaJugar.hidden = nombre !== 'jugar';
     el.vistaTalentos.hidden = nombre !== 'talentos';
 
-    if (nombre === 'jugar' && mundoVisible) {
-      pintarMundo(mundoVisible, nivelActual());
-      refrescarEditor();
-    }
+    if (nombre === 'jugar') refrescarEditor();
     if (nombre === 'talentos') renderTalentos();
   }
 
@@ -640,12 +637,9 @@
     }
 
     window.addEventListener('resize', () => {
-      if (temporizadorRedibujo) clearTimeout(temporizadorRedibujo);
-      temporizadorRedibujo = setTimeout(() => {
-        if (!el.vistaJugar.hidden) {
-          if (mundoVisible) pintarMundo(mundoVisible, nivelActual());
-          ajustarAlturaEditor();
-        }
+      if (temporizadorAltura) clearTimeout(temporizadorAltura);
+      temporizadorAltura = setTimeout(() => {
+        if (!el.vistaJugar.hidden) ajustarAlturaEditor();
       }, 150);
     });
   }
