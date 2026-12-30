@@ -17,6 +17,7 @@
     jugadorXp: $('jugador-xp'),
     pestanas: Array.from(document.querySelectorAll('.pestana')),
     vistaJugar: $('vista-jugar'),
+    vistaGuia: $('vista-guia'),
     vistaTalentos: $('vista-talentos'),
     misionNumero: $('mision-numero'),
     nivelesNav: $('niveles-nav'),
@@ -27,7 +28,7 @@
     misionObjetivo: $('mision-objetivo'),
     misionEsperado: $('mision-esperado'),
     misionEsperadoCodigo: $('mision-esperado-codigo'),
-    misionNota: $('mision-nota'),
+    botonGuia: $('boton-guia'),
     botonPista: $('boton-pista'),
     listaPistas: $('lista-pistas'),
     editor: $('editor'),
@@ -41,6 +42,13 @@
     pantallaMeta: $('pantalla-meta'),
     resultado: $('resultado'),
     arbol: $('arbol'),
+    guiaActualNumero: $('guia-actual-numero'),
+    guiaActualTitulo: $('guia-actual-titulo'),
+    guiaActualEtiqueta: $('guia-actual-etiqueta'),
+    guiaActualConcepto: $('guia-actual-concepto'),
+    guiaActualCuerpo: $('guia-actual-cuerpo'),
+    guiaActualEjemplo: $('guia-actual-ejemplo'),
+    guiaLecciones: $('guia-lecciones'),
   };
 
   let estado = window.Progreso.cargar();
@@ -405,8 +413,6 @@
     el.misionConcepto.textContent = nivel.concepto;
     el.misionHistoria.textContent = nivel.historia;
     el.misionObjetivo.textContent = nivel.objetivoTexto;
-    el.misionNota.textContent = nivel.nota || '';
-    el.misionNota.hidden = !nivel.nota;
 
     const tieneEsperado = Array.isArray(nivel.esperado) && nivel.esperado.length > 0;
     el.misionEsperado.hidden = !tieneEsperado;
@@ -422,6 +428,7 @@
     mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
     renderNivelesNav();
     renderSangria();
+    renderGuia();
     renderJugador();
   }
 
@@ -494,6 +501,7 @@
     renderNivelesNav();
     renderSangria();
     renderTalentos();
+    renderGuia();
     mostrarResultado(nivel, xpGanada, nuevo, talentosNuevos);
     return { nuevo, xpGanada, talentosNuevos };
   }
@@ -569,6 +577,59 @@
     }
   });
 
+  /* ============ Guía del aprendiz ============ */
+
+  function renderExplicacion(contenedorTexto, contenedorEjemplo, nivel) {
+    contenedorTexto.replaceChildren();
+    for (const parrafo of nivel.explicacion || []) {
+      const p = document.createElement('p');
+      p.textContent = parrafo;
+      contenedorTexto.appendChild(p);
+    }
+    if (nivel.ejemplo) {
+      contenedorEjemplo.innerHTML = resaltarCodigo(nivel.ejemplo);
+      contenedorEjemplo.hidden = false;
+    } else {
+      contenedorEjemplo.hidden = true;
+      contenedorEjemplo.replaceChildren();
+    }
+  }
+
+  function renderGuia() {
+    const nivel = nivelActual();
+    el.guiaActualNumero.textContent = `Nivel ${nivel.id} de ${window.NIVELES.length}`;
+    el.guiaActualTitulo.textContent = nivel.titulo;
+    el.guiaActualEtiqueta.textContent = nivel.etiqueta;
+    el.guiaActualConcepto.textContent = nivel.concepto;
+    renderExplicacion(el.guiaActualCuerpo, el.guiaActualEjemplo, nivel);
+
+    el.guiaLecciones.replaceChildren();
+    const otras = window.NIVELES.filter((n) => estado.completados.includes(n.id) && n.id !== nivel.id);
+    if (otras.length === 0) {
+      const vacio = document.createElement('p');
+      vacio.className = 'guia-vacio';
+      vacio.textContent = 'Las explicaciones de los niveles que vayas superando aparecerán aquí para repasar.';
+      el.guiaLecciones.appendChild(vacio);
+      return;
+    }
+    for (const otra of otras) {
+      const detalles = document.createElement('details');
+      detalles.className = 'guia-leccion';
+
+      const resumen = document.createElement('summary');
+      resumen.textContent = `Nivel ${otra.id} · ${otra.titulo} (${otra.concepto})`;
+      detalles.appendChild(resumen);
+
+      const cuerpo = document.createElement('div');
+      cuerpo.className = 'guia-texto';
+      const ejemplo = document.createElement('pre');
+      ejemplo.className = 'guia-codigo';
+      renderExplicacion(cuerpo, ejemplo, otra);
+      detalles.append(cuerpo, ejemplo);
+      el.guiaLecciones.appendChild(detalles);
+    }
+  }
+
   /* ============ Pestañas ============ */
 
   function mostrarVista(nombre) {
@@ -579,9 +640,11 @@
       pestana.tabIndex = activa ? 0 : -1;
     }
     el.vistaJugar.hidden = nombre !== 'jugar';
+    el.vistaGuia.hidden = nombre !== 'guia';
     el.vistaTalentos.hidden = nombre !== 'talentos';
 
     if (nombre === 'jugar') refrescarEditor();
+    if (nombre === 'guia') renderGuia();
     if (nombre === 'talentos') renderTalentos();
   }
 
@@ -635,6 +698,15 @@
     for (const pestana of el.pestanas) {
       pestana.addEventListener('click', () => mostrarVista(pestana.dataset.vista));
     }
+
+    el.botonGuia.addEventListener('click', () => {
+      mostrarVista('guia');
+      try {
+        el.vistaGuia.scrollIntoView({ block: 'start' });
+      } catch (error) {
+        // Sin scroll automático si el navegador no lo soporta.
+      }
+    });
 
     window.addEventListener('resize', () => {
       if (temporizadorAltura) clearTimeout(temporizadorAltura);

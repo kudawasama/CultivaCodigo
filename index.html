@@ -40,7 +40,8 @@
 
   <nav class="pestanas" aria-label="Secciones del juego">
     <button type="button" class="pestana activa" id="pestana-jugar" role="tab" aria-selected="true" aria-controls="vista-jugar" data-vista="jugar">Jugar</button>
-    <button type="button" class="pestana" id="pestana-talentos" role="tab" aria-selected="false" aria-controls="vista-talentos" data-vista="talentos">Talentos</button>
+    <button type="button" class="pestana" id="pestana-guia" role="tab" aria-selected="false" aria-controls="vista-guia" data-vista="guia" tabindex="-1">Guía</button>
+    <button type="button" class="pestana" id="pestana-talentos" role="tab" aria-selected="false" aria-controls="vista-talentos" data-vista="talentos" tabindex="-1">Talentos</button>
   </nav>
 
   <main id="contenido" class="contenido">
@@ -64,46 +65,13 @@
             <pre class="esperado-codigo" id="mision-esperado-codigo"></pre>
           </div>
         </div>
-        <p class="mision-nota" id="mision-nota"></p>
+        <div class="mision-atajo">
+          <button type="button" class="boton boton-secundario boton-pequeno" id="boton-guia">¿No entiendes el concepto? Léelo explicado paso a paso</button>
+        </div>
 
         <h3 class="subtitulo">Pistas</h3>
         <button type="button" class="boton boton-secundario" id="boton-pista">Ver pista</button>
         <ol class="pistas" id="lista-pistas"></ol>
-
-        <details class="hechizos">
-          <summary>Chuleta de Python</summary>
-          <dl class="api-lista">
-            <dt><code>print(valor)</code></dt>
-            <dd>Muestra un valor en la pantalla.</dd>
-            <dt>Números y operaciones</dt>
-            <dd><code>+</code> suma, <code>-</code> resta, <code>*</code> multiplicación, <code>/</code> división, <code>//</code> división entera, <code>%</code> resto. Los paréntesis <code>( )</code> agrupan.</dd>
-            <dt>Textos</dt>
-            <dd>Van entre comillas: <code>"hola"</code>. El operador <code>+</code> une dos textos.</dd>
-            <dt>Variables</dt>
-            <dd><code>nombre = valor</code> guarda un dato con nombre.</dd>
-            <dt>Condicionales</dt>
-            <dd><code>if condición:</code>, <code>elif condición:</code>, <code>else:</code>. El bloque va debajo con 4 espacios de sangría.</dd>
-            <dt>Funciones</dt>
-            <dd><code>def nombre(parámetros):</code> … <code>return valor</code>. Se ejecuta al llamarla con <code>nombre(...)</code>.</dd>
-            <dt>Bucles</dt>
-            <dd><code>for i in range(inicio, fin):</code> repite el bloque; <code>fin</code> no se incluye.</dd>
-            <dt>Otras funciones</dt>
-            <dd><code>len(x)</code>, <code>str(x)</code>, <code>int(x)</code>.</dd>
-          </dl>
-          <p class="api-nota">Palabras clave (en inglés): <code>def</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>in</code>, <code>while</code>, <code>return</code>, <code>break</code>, <code>continue</code>, <code>pass</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>True</code>, <code>False</code>, <code>None</code>.</p>
-        </details>
-
-        <details class="hechizos">
-          <summary>¿Cómo escribo los símbolos?</summary>
-          <ul class="simbolos">
-            <li><code>(</code> y <code>)</code>: paréntesis, con <kbd>Shift</kbd> + <kbd>9</kbd> y <kbd>Shift</kbd> + <kbd>0</kbd>.</li>
-            <li><code>"</code>: comilla doble, con <kbd>Shift</kbd> + la tecla de comilla simple (junto a <kbd>Enter</kbd>).</li>
-            <li><code>,</code>: coma, la tecla de la coma.</li>
-            <li><code>:</code>: dos puntos, con <kbd>Shift</kbd> + <kbd>;</kbd>.</li>
-            <li><code>#</code>: almohadilla, para los comentarios (el editor las pone en gris).</li>
-            <li>Truco: los botones «Usar este código» de las pistas cargan el programa completo en el editor por ti.</li>
-          </ul>
-        </details>
       </aside>
 
       <section class="panel panel-editor" aria-labelledby="editor-titulo">
@@ -136,6 +104,84 @@
           <p class="pantalla-vacia">La pantalla está vacía. Pulsa «Ejecutar» para ver el resultado de tu programa.</p>
         </div>
         <div class="resultado" id="resultado" hidden></div>
+      </section>
+    </section>
+
+    <section id="vista-guia" class="vista" role="tabpanel" aria-labelledby="pestana-guia" hidden>
+      <header class="vista-cabecera">
+        <h2>Guía del aprendiz</h2>
+        <p>Explicaciones paso a paso y material de consulta. No hace falta memorizar: vuelve aquí cuando lo necesites.</p>
+      </header>
+
+      <section class="guia-bloque" aria-labelledby="guia-actual-titulo">
+        <span class="chip" id="guia-actual-numero">Nivel 1</span>
+        <h3 id="guia-actual-titulo">Operaciones básicas</h3>
+        <p class="guia-concepto"><span class="etiqueta" id="guia-actual-etiqueta">print(7 + 5)</span> <span id="guia-actual-concepto">Operaciones</span></p>
+        <div class="guia-texto" id="guia-actual-cuerpo"></div>
+        <pre class="guia-codigo" id="guia-actual-ejemplo" aria-label="Ejemplo de código"></pre>
+      </section>
+
+      <section class="guia-bloque" aria-labelledby="guia-anteriores-titulo">
+        <h3 id="guia-anteriores-titulo">Lecciones superadas</h3>
+        <p class="guia-intro">Repasa aquí las explicaciones de los niveles que ya has superado.</p>
+        <div id="guia-lecciones" class="guia-lecciones"></div>
+      </section>
+
+      <section class="guia-bloque" aria-labelledby="guia-chuleta-titulo">
+        <h3 id="guia-chuleta-titulo">Chuleta de Python</h3>
+        <dl class="api-lista">
+          <dt><code>print(valor)</code></dt>
+          <dd>Muestra un valor en la pantalla.</dd>
+          <dt>Números y operaciones</dt>
+          <dd><code>+</code> suma, <code>-</code> resta, <code>*</code> multiplicación, <code>/</code> división, <code>//</code> división entera, <code>%</code> resto. Los paréntesis <code>( )</code> agrupan.</dd>
+          <dt>Textos</dt>
+          <dd>Van entre comillas: <code>"hola"</code>. El operador <code>+</code> une dos textos.</dd>
+          <dt>Variables</dt>
+          <dd><code>nombre = valor</code> guarda un dato con nombre.</dd>
+          <dt>Condicionales</dt>
+          <dd><code>if condición:</code>, <code>elif condición:</code>, <code>else:</code>. El bloque va debajo con 4 espacios de sangría.</dd>
+          <dt>Funciones</dt>
+          <dd><code>def nombre(parámetros):</code> … <code>return valor</code>. Se ejecuta al llamarla con <code>nombre(...)</code>.</dd>
+          <dt>Bucles</dt>
+          <dd><code>for i in range(inicio, fin):</code> repite el bloque; <code>fin</code> no se incluye.</dd>
+          <dt>Otras funciones</dt>
+          <dd><code>len(x)</code>, <code>str(x)</code>, <code>int(x)</code>.</dd>
+        </dl>
+        <p class="api-nota">Palabras clave (en inglés): <code>def</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>in</code>, <code>while</code>, <code>return</code>, <code>break</code>, <code>continue</code>, <code>pass</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>True</code>, <code>False</code>, <code>None</code>.</p>
+      </section>
+
+      <section class="guia-bloque" aria-labelledby="guia-simbolos-titulo">
+        <h3 id="guia-simbolos-titulo">¿Cómo escribo los símbolos?</h3>
+        <ul class="simbolos">
+          <li><code>(</code> y <code>)</code>: paréntesis, con <kbd>Shift</kbd> + <kbd>9</kbd> y <kbd>Shift</kbd> + <kbd>0</kbd>.</li>
+          <li><code>"</code>: comilla doble, con <kbd>Shift</kbd> + la tecla de comilla simple (junto a <kbd>Enter</kbd>).</li>
+          <li><code>,</code>: coma, la tecla de la coma.</li>
+          <li><code>:</code>: dos puntos, con <kbd>Shift</kbd> + <kbd>;</kbd>.</li>
+          <li><code>#</code>: almohadilla, para los comentarios (el editor las pone en gris).</li>
+          <li>Truco: los botones «Usar este código» de las pistas cargan el programa completo en el editor por ti.</li>
+        </ul>
+      </section>
+
+      <section class="guia-bloque" aria-labelledby="guia-glosario-titulo">
+        <h3 id="guia-glosario-titulo">Glosario rápido</h3>
+        <dl class="api-lista">
+          <dt>Programa</dt>
+          <dd>Lista de órdenes que la computadora ejecuta de arriba hacia abajo, una por una.</dd>
+          <dt>Ejecutar</dt>
+          <dd>Pedirle a la computadora que lea tu código y haga lo que dice. En este juego: botón «Ejecutar» o Ctrl+Enter.</dd>
+          <dt>Pantalla</dt>
+          <dd>Donde ves el resultado de tu programa: lo que muestran los print(...).</dd>
+          <dt>Sangría</dt>
+          <dd>Los 4 espacios al principio de una línea. Indican que esa línea pertenece al bloque de arriba (de un if, un for o un def).</dd>
+          <dt>Bloque</dt>
+          <dd>Conjunto de líneas sangradas que van juntas dentro de un if, un for o un def.</dd>
+          <dt>Comentario</dt>
+          <dd>Línea que empieza por #. La computadora la ignora; sirve para explicar el código.</dd>
+          <dt>Error de sintaxis</dt>
+          <dd>El programa no puede ni empezar porque algo está mal escrito (falta un paréntesis, los dos puntos, comillas...). El aviso te dice la línea.</dd>
+          <dt>Error de ejecución</dt>
+          <dd>El programa empezó pero se detuvo a mitad de camino; por ejemplo, usar una variable que no existe.</dd>
+        </dl>
       </section>
     </section>
 

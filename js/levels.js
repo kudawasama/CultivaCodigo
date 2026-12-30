@@ -49,7 +49,14 @@
       xp: 50,
       historia: 'Bienvenido, aprendiz. Tu primer hechizo es ordenar al oráculo que calcule. Escribe un programa que muestre en pantalla el resultado de 7 + 5 y el de 10 - 3.',
       objetivoTexto: 'La pantalla debe mostrar 12 y 7, cada número en una línea.',
-      nota: 'Los números se escriben tal cual, sin comillas. print(...) muestra en pantalla el resultado de lo que pongas dentro de los paréntesis. Los operadores básicos son + (suma), - (resta), * (multiplicación) y / (división).',
+      explicacion: [
+        'Un programa es una lista de órdenes que la computadora ejecuta en orden: primero la línea 1, luego la 2, y así hacia abajo.',
+        'print(...) significa «imprime»: muestra en la pantalla lo que pongas dentro de los paréntesis. Es la forma de ver lo que tu programa calcula. Por ejemplo, print(2 + 2) muestra 4.',
+        'Los números se escriben tal cual: 7, 5, 10. No llevan comillas, porque las comillas son solo para los textos.',
+        'Las operaciones funcionan como en matemáticas: + suma, - resta, * multiplica (con asterisco, no con la letra equis) y / divide.',
+        'Para este reto escribes dos líneas, una con print(7 + 5) y otra con print(10 - 3). Cada print(...) muestra su resultado en una línea nueva de la pantalla.',
+      ],
+      ejemplo: 'print(7 + 5)\nprint(10 - 3)',
       pistas: [
         {
           texto: 'Así se resuelve: cada print(...) muestra una línea con el resultado de su operación.',
@@ -87,7 +94,13 @@
       xp: 75,
       historia: 'El oráculo mezcla operaciones. Demuestra que controlas el orden: primero muestra el resultado de 2 + 3 * 4 y después el de (2 + 3) * 4.',
       objetivoTexto: 'La pantalla debe mostrar 14 y 20, en ese orden.',
-      nota: 'La multiplicación se hace antes que la suma. Los paréntesis cambian el orden: lo que está dentro de ( ) se calcula primero.',
+      explicacion: [
+        'Cuando una operación tiene varias partes, la computadora sigue el mismo orden que aprendiste en matemáticas: primero multiplicaciones y divisiones, después sumas y restas, y siempre de izquierda a derecha.',
+        'Por eso 2 + 3 * 4 da 14 y no 20: primero se hace 3 * 4 (que es 12) y luego 2 + 12.',
+        'Si quieres cambiar ese orden, usa paréntesis ( y ). Lo que está dentro de los paréntesis se calcula antes que todo lo demás: (2 + 3) * 4 da 20 porque primero 2 + 3 = 5 y después 5 * 4 = 20.',
+        'Cuidado con no confundir dos cosas: los paréntesis de print(...) son los de la función, y los que van dentro de la operación son los que agrupan. En print((2 + 3) * 4) hay dos pares, uno dentro del otro.',
+      ],
+      ejemplo: 'print(2 + 3 * 4)\nprint((2 + 3) * 4)',
       pistas: [
         {
           texto: 'Solución: la primera línea calcula primero la multiplicación; la segunda usa paréntesis para sumar antes.',
@@ -124,7 +137,13 @@
       xp: 100,
       historia: 'Todo RPG empieza con un saludo. Haz que la pantalla muestre exactamente: Hola, mundo',
       objetivoTexto: 'La pantalla debe mostrar «Hola, mundo», con la coma y el espacio.',
-      nota: 'Los textos (strings) van entre comillas: "Hola". El operador + también une dos textos en uno.',
+      explicacion: [
+        'Un texto (también llamado string o cadena) es cualquier secuencia de letras, espacios y signos. Para que la computadora sepa que es un texto y no un nombre de variable, se escribe entre comillas: "Hola".',
+        'Las comillas pueden ser dobles (" ") o simples (\' \'), pero deben abrir y cerrar el texto. Las comillas no se ven en la pantalla: solo marcan dónde empieza y termina el texto.',
+        'El signo + sirve para dos cosas: sumar números y unir textos. Si juntas dos textos con +, los pega uno detrás del otro: "Hola, " + "mundo" produce "Hola, mundo".',
+        'A este primer programa se le llama «Hola, mundo» y es tradición en la programación. Fíjate en el espacio después de la coma dentro de las comillas: si lo olvidas, todo queda pegado.',
+      ],
+      ejemplo: 'print("Hola, " + "mundo")',
       pistas: [
         {
           texto: 'Solución: une dos textos con +. También funcionaría print("Hola, mundo") en una sola pieza.',
@@ -162,7 +181,13 @@
       xp: 125,
       historia: 'Un buen hechicero guarda sus datos. Crea una variable, guárdale un nombre y muestra el saludo «Hola, Ada» en la pantalla.',
       objetivoTexto: 'La pantalla debe mostrar «Hola, Ada», usando al menos una variable propia.',
-      nota: 'Una variable es un nombre que guarda un valor: nombre = "Ada". Después puedes usar nombre en cualquier sitio en vez del valor. El signo = significa «guarda esto en».',
+      explicacion: [
+        'Una variable es como una caja con nombre en la memoria de la computadora: dentro guardas un valor (un texto, un número...) para usarlo más tarde cuando lo necesites.',
+        'Se crea con el signo =: nombre = "Ada" se lee «guarda el texto "Ada" en la caja llamada nombre». El signo = no significa «igual que» como en matemáticas; es una orden: «guarda esto en».',
+        'Las comillas van solo en el valor. El nombre de la variable nunca lleva comillas. Cada vez que escribes nombre, la computadora lo sustituye por lo que hay dentro de la caja.',
+        'Para este reto: guarda un nombre en una variable y luego arma el saludo uniendo el texto "Hola, " con tu variable.',
+      ],
+      ejemplo: 'nombre = "Ada"\nprint("Hola, " + nombre)',
       pistas: [
         {
           texto: 'Solución: guarda el texto en una variable y luego úsala dentro de print(...).',
@@ -204,7 +229,13 @@
       xp: 150,
       historia: 'El mercado del pueblo necesita una calculadora. Crea dos variables numéricas, multiplícalas y muestra el resultado: debe ser 15.',
       objetivoTexto: 'La pantalla debe mostrar 15, usando al menos dos variables propias.',
-      nota: 'Las variables también guardan números. Puedes combinar variables y operaciones en una expresión: total = precio * cantidad.',
+      explicacion: [
+        'Las variables también guardan números: precio = 5 guarda el número 5 en la caja llamada precio.',
+        'Puedes usar variables dentro de operaciones como si fueran números normales: total = precio * cantidad multiplica lo que hay en las dos cajas y guarda el resultado en una tercera variable llamada total.',
+        'En este reto debes usar al menos dos variables propias. El objetivo no es solo mostrar 15, sino lograrlo calculando con las variables, para que si cambias precio o cantidad el resultado se actualice solo.',
+        'Puedes llamar a tus variables como quieras (por ejemplo a y b), pero nombres con significado como precio y cantidad hacen el código más fácil de leer.',
+      ],
+      ejemplo: 'precio = 5\ncantidad = 3\ntotal = precio * cantidad\nprint(total)',
       pistas: [
         {
           texto: 'Solución: dos variables numéricas, una tercera con su producto y print(total).',
@@ -246,7 +277,14 @@
       xp: 175,
       historia: 'El oráculo solo saluda según la hora. Declara hora = 14 y haz que el programa muestre «Buenos días» si hora < 12, «Buenas tardes» si hora < 20 y «Buenas noches» en otro caso.',
       objetivoTexto: 'La pantalla debe mostrar «Buenas tardes» usando if/elif/else, con la variable hora = 14.',
-      nota: 'Con if ejecutas un bloque solo cuando se cumple una condición. elif añade otra condición y else es el caso final. Cada bloque va en las líneas siguientes, con 4 espacios de sangría, y la condición termina en «:».',
+      explicacion: [
+        'Hasta ahora tu programa hace siempre lo mismo. Con un if (que significa «si») le enseñas a elegir: un bloque de código solo se ejecuta cuando una condición es verdadera.',
+        'Una condición es una comparación entre dos valores: hora < 12 se lee «hora es menor que 12». Otras comparaciones: > (mayor), <= (menor o igual), >= (mayor o igual), == (igual) y != (distinto). Ojo: para comparar se usan dos iguales (==), no uno.',
+        'La línea del if termina con dos puntos (:). Las instrucciones que van dentro se escriben en las líneas siguientes, con 4 espacios al principio: esa sangría (el margen) es lo que le dice a la computadora qué instrucciones pertenecen al if.',
+        'elif significa «si no se cumplió lo anterior, comprueba esto otro». else significa «en cualquier otro caso». Solo se ejecuta el primer bloque que coincida: con hora = 14, la condición 14 < 12 es falsa y la siguiente, 14 < 20, es verdadera.',
+        'Al superar este nivel desbloqueas la «Auto-sangría»: un botón en el editor que colocará esos 4 espacios por ti al pulsar Enter después de «:».',
+      ],
+      ejemplo: 'hora = 14\n\nif hora < 12:\n    print("Buenos días")\nelif hora < 20:\n    print("Buenas tardes")\nelse:\n    print("Buenas noches")',
       pistas: [
         {
           texto: 'Solución: una cadena if/elif/else. Fíjate en los 4 espacios de sangría dentro de cada bloque (puedes pulsar Tab para ponerlos).',
@@ -309,7 +347,13 @@
       xp: 200,
       historia: 'Es hora de crear tu propia habilidad. Define una función doble(n) que devuelva el doble de n, y muestra doble(8) en pantalla: debe salir 16.',
       objetivoTexto: 'La pantalla debe mostrar 16, usando una función llamada doble con return.',
-      nota: 'Una función es un hechizo con nombre: se define con def, recibe datos entre paréntesis (parámetros) y devuelve un resultado con return. No se ejecuta hasta que la llamas.',
+      explicacion: [
+        'Una función es un bloque de código con nombre que puedes reutilizar todas las veces que quieras. Es como un hechizo que preparas una vez y luego invocas cuando lo necesitas.',
+        'Se define con def: def doble(n):. El nombre es doble y entre paréntesis va el parámetro n, un valor que la función recibe cada vez que la llamas.',
+        'La línea del def termina en «:» y el cuerpo de la función va debajo con 4 espacios de sangría. return (devolver) entrega el resultado a quien llamó a la función: return n * 2 devuelve el doble de n.',
+        'Definir la función no la ejecuta. Se ejecuta cuando la llamas: doble(8) le pasa el número 8 como n, y el resultado (16) se puede usar dentro de print(...) para que aparezca en la pantalla.',
+      ],
+      ejemplo: 'def doble(n):\n    return n * 2\n\nprint(doble(8))',
       pistas: [
         {
           texto: 'Solución: define doble con el parámetro n, devuelve n * 2 y llámala dentro de print(...).',
@@ -353,7 +397,13 @@
       xp: 250,
       historia: 'El oráculo quiere contar hasta cinco: muestra los números del 1 al 5, uno por línea. Un bucle for lo hace en dos líneas.',
       objetivoTexto: 'La pantalla debe mostrar 1, 2, 3, 4 y 5, cada número en una línea, usando un bucle for.',
-      nota: 'Un bucle for repite el bloque para cada valor de la secuencia. range(1, 6) genera 1, 2, 3, 4 y 5 (el final no se incluye). No olvides los dos puntos «:» y la sangría de 4 espacios.',
+      explicacion: [
+        'Un bucle repite un bloque de código varias veces. En lugar de copiar y pegar la misma instrucción, la escribes una vez y le dices al programa cuántas veces repetirla.',
+        'for i in range(1, 6): se lee «para cada valor de i en la secuencia que genera range(1, 6), haz lo siguiente». i es una variable que va tomando cada número de la secuencia, un valor por vuelta.',
+        'range(1, 6) genera los números 1, 2, 3, 4 y 5: empieza en 1 y se detiene justo antes del segundo número (el 6 no se incluye).',
+        'Otra vez, la línea del for termina en «:» y lo que se repite va debajo con 4 espacios de sangría. En este reto, print(i) se ejecuta cinco veces y muestra un número por línea.',
+      ],
+      ejemplo: 'for i in range(1, 6):\n    print(i)',
       pistas: [
         {
           texto: 'Solución: recorre la variable i de 1 a 5 con range(1, 6) e imprime i en cada vuelta.',

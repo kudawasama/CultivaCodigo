@@ -427,12 +427,8 @@ button {
   overflow-wrap: anywhere;
 }
 
-.mision-nota {
-  font-size: 0.88rem;
-  color: var(--texto-suave);
-  padding-left: 0.7rem;
-  border-left: 2px solid var(--borde);
-  margin-bottom: 0.8rem;
+.mision-atajo {
+  margin-bottom: 0.7rem;
 }
 
 .panel-mision .subtitulo {
@@ -823,7 +819,98 @@ button {
   color: var(--dorado);
 }
 
-/* ============ 9. Talentos ============ */
+/* ============ 9. Guía ============ */
+.guia-bloque {
+  max-width: 860px;
+  margin-bottom: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo-panel);
+  box-shadow: var(--sombra);
+}
+
+.guia-bloque h3 {
+  font-size: 1.15rem;
+  margin: 0.4rem 0 0.35rem;
+}
+
+.guia-concepto {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+  margin-bottom: 0.7rem;
+}
+
+.guia-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  color: var(--texto);
+}
+
+.guia-texto p {
+  margin: 0;
+}
+
+.guia-codigo {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radio-pequeno);
+  border: 1px solid var(--borde);
+  background: var(--fondo-codigo);
+  color: var(--texto);
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guia-intro {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  margin-bottom: 0.7rem;
+}
+
+.guia-lecciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.guia-leccion {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  background: var(--fondo-elevado);
+}
+
+.guia-leccion summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+
+.guia-leccion[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.guia-leccion .guia-texto {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.guia-vacio {
+  color: var(--texto-tenue);
+  font-size: 0.9rem;
+}
+
+/* ============ 10. Talentos ============ */
 .vista-cabecera {
   margin-bottom: 1.1rem;
 }
@@ -934,7 +1021,7 @@ button {
   color: var(--texto-suave);
 }
 
-/* ============ 10. Pie ============ */
+/* ============ 11. Pie ============ */
 .pie {
   max-width: var(--ancho-max);
   margin: 0 auto;
@@ -943,7 +1030,7 @@ button {
   color: var(--texto-tenue);
 }
 
-/* ============ 11. Utilidades ============ */
+/* ============ 12. Utilidades ============ */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -956,7 +1043,7 @@ button {
   border: 0;
 }
 
-/* ============ 12. Responsive ============ */
+/* ============ 13. Responsive ============ */
 @media (max-width: 900px) {
   #vista-jugar {
     grid-template-columns: minmax(0, 1fr);

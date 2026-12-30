@@ -27,7 +27,8 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Evaluación por salida**: la «pantalla» muestra lo que imprime tu programa y se compara con la salida esperada; algunos retos exigen además usar variables, la variable `hora`, la función `doble` o un `for`/`if` reales.
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
-- **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué. Incluye guía de teclado para `( ) " , : #` y chuleta de Python.
+- **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
+- **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
 - **Sangría automática desbloqueable**: se aprende a poner los 4 espacios a mano en el nivel 6 y, al superarlo, se desbloquea el talento «Sangría automática» (botón en la barra del editor para auto-indentar tras `:`).
 - **RPG**: XP por nivel (total 1125), 6 rangos (Aprendiz → Maestro del Código) y árbol de 9 talentos.
 - **Persistencia** en `localStorage` (progreso, nivel actual y código por nivel), aislada en `js/storage.js` con punto de integración para backend.
