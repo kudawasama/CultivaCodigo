@@ -3,16 +3,15 @@
  * En la pre-alfa se guarda en localStorage; la capa está aislada para conectar un backend
  * (cuentas de usuario) más adelante sin tocar el resto del juego.
  *
- * v4: ejercicios aleatorios por nivel (variantes) y registro por ejercicio
- * (mejor marca + último código que dio XP). Migra desde v3 conservando XP,
- * niveles completados, talentos y códigos.
+ * v5: añade modo activo ('fundamentos' | 'granja') y progreso del modo granja.
+ * Migra desde v4 (y v3) conservando XP, completados, talentos, códigos y ejercicios.
  */
 (function (global) {
   'use strict';
 
-  const CLAVE = 'cultivacodigo.progreso.v4';
-  const CLAVE_ANTERIOR = 'cultivacodigo.progreso.v3';
-  const VERSION = 4;
+  const CLAVE = 'cultivacodigo.progreso.v5';
+  const CLAVES_ANTERIORES = ['cultivacodigo.progreso.v4', 'cultivacodigo.progreso.v3'];
+  const VERSION = 5;
 
   function estadoInicial() {
     return {
@@ -25,6 +24,8 @@
       autoSangria: true,
       variantes: {},   // { [nivelId]: semilla }
       ejercicios: {},  // { 'nivelId:semilla': { mejorXP, codigo } }
+      modo: 'fundamentos',
+      granja: { actualId: 101, completados: [] },
     };
   }
 
@@ -50,11 +51,53 @@
       : [];
   }
 
+  function limpiarVariantes(datos) {
+    const variantes = {};
+    if (datos && datos.variantes && typeof datos.variantes === 'object') {
+      for (const clave of Object.keys(datos.variantes)) {
+        const semilla = Number(datos.variantes[clave]);
+        if (Number.isInteger(Number(clave)) && Number.isInteger(semilla) && semilla > 0) {
+          variantes[clave] = semilla;
+        }
+      }
+    }
+    return variantes;
+  }
+
+  function limpiarEjercicios(datos) {
+    const ejercicios = {};
+    if (datos && datos.ejercicios && typeof datos.ejercicios === 'object') {
+      for (const clave of Object.keys(datos.ejercicios)) {
+        const registro = datos.ejercicios[clave];
+        if (!/^\d+:\d+$/.test(clave) || !registro || typeof registro !== 'object') continue;
+        const mejorXP = Number(registro.mejorXP);
+        if (!Number.isFinite(mejorXP) || mejorXP < 0 || typeof registro.codigo !== 'string') continue;
+        ejercicios[clave] = { mejorXP: Math.floor(mejorXP), codigo: registro.codigo };
+      }
+    }
+    return ejercicios;
+  }
+
+  function limpiarGranja(datos) {
+    const granja = { actualId: 101, completados: [] };
+    if (datos && datos.granja && typeof datos.granja === 'object') {
+      if (Number.isInteger(datos.granja.actualId) && datos.granja.actualId >= 101 && datos.granja.actualId <= 200) {
+        granja.actualId = datos.granja.actualId;
+      }
+      if (Array.isArray(datos.granja.completados)) {
+        granja.completados = Array.from(new Set(
+          datos.granja.completados.filter((id) => Number.isInteger(id) && id >= 101 && id <= 200)
+        ));
+      }
+    }
+    return granja;
+  }
+
   function normalizar(datos) {
     const base = estadoInicial();
     if (!datos || typeof datos !== 'object') return base;
 
-    // Migración desde v3 (se conserva la parte de RPG y se vacían los ejercicios).
+    // v3: solo se conserva la parte de RPG (Fundamentos).
     if (datos.version === 3) {
       return {
         ...base,
@@ -67,40 +110,24 @@
       };
     }
 
-    if (datos.version !== VERSION) return base;
-
-    const variantes = {};
-    if (datos.variantes && typeof datos.variantes === 'object') {
-      for (const clave of Object.keys(datos.variantes)) {
-        const semilla = Number(datos.variantes[clave]);
-        if (Number.isInteger(Number(clave)) && Number.isInteger(semilla) && semilla > 0) {
-          variantes[clave] = semilla;
-        }
-      }
+    // v4: se conserva todo y se añade modo/granja.
+    if (datos.version === 4 || datos.version === VERSION) {
+      return {
+        version: VERSION,
+        xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
+        nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
+        completados: limpiarCompletados(datos),
+        talentosComprados: limpiarTalentos(datos),
+        codigos: limpiarCodigos(datos),
+        autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
+        variantes: limpiarVariantes(datos),
+        ejercicios: limpiarEjercicios(datos),
+        modo: datos.modo === 'granja' ? 'granja' : 'fundamentos',
+        granja: limpiarGranja(datos),
+      };
     }
 
-    const ejercicios = {};
-    if (datos.ejercicios && typeof datos.ejercicios === 'object') {
-      for (const clave of Object.keys(datos.ejercicios)) {
-        const registro = datos.ejercicios[clave];
-        if (!/^\d+:\d+$/.test(clave) || !registro || typeof registro !== 'object') continue;
-        const mejorXP = Number(registro.mejorXP);
-        if (!Number.isFinite(mejorXP) || mejorXP < 0 || typeof registro.codigo !== 'string') continue;
-        ejercicios[clave] = { mejorXP: Math.floor(mejorXP), codigo: registro.codigo };
-      }
-    }
-
-    return {
-      version: VERSION,
-      xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
-      nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
-      completados: limpiarCompletados(datos),
-      talentosComprados: limpiarTalentos(datos),
-      codigos: limpiarCodigos(datos),
-      autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
-      variantes,
-      ejercicios,
-    };
+    return base;
   }
 
   const Progreso = {
@@ -111,10 +138,10 @@
 
     cargar() {
       try {
-        const texto = global.localStorage.getItem(CLAVE);
-        if (texto) return normalizar(JSON.parse(texto));
-        const anterior = global.localStorage.getItem(CLAVE_ANTERIOR);
-        if (anterior) return normalizar(JSON.parse(anterior));
+        for (const clave of [CLAVE, ...CLAVES_ANTERIORES]) {
+          const texto = global.localStorage.getItem(clave);
+          if (texto) return normalizar(JSON.parse(texto));
+        }
         return estadoInicial();
       } catch (error) {
         return estadoInicial();
@@ -132,17 +159,8 @@
     },
 
     /*
-     * Punto de integración futuro para cuentas en servidor:
-     *
-     * async sincronizar(estado) {
-     *   const respuesta = await fetch('/api/progreso', {
-     *     method: 'PUT',
-     *     headers: { 'Content-Type': 'application/json' },
-     *     body: JSON.stringify(estado),
-     *   });
-     *   if (!respuesta.ok) throw new Error('No se pudo guardar el progreso');
-     *   return respuesta.json();
-     * }
+     * Punto de integración para cuentas en servidor: la sincronización real vive en
+     * js/core/api.js y js/ui/auth.js (sube el progreso con PUT /api/progress).
      */
   };
 

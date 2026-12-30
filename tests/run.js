@@ -12,6 +12,8 @@ global.window = global;
 require(path.join(__dirname, '..', 'js', 'core', 'interpreter.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'levels.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'progression.js'));
+require(path.join(__dirname, '..', 'js', 'game', 'world.js'));
+require(path.join(__dirname, '..', 'js', 'game', 'farm.js'));
 const Progression = global.Progresion;
 
 let pasadas = 0;
@@ -525,6 +527,62 @@ grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
     assert.strictEqual(r4.mismoCodigo, false);
     assert.strictEqual(r4.mejorXP, 60);
     assert.strictEqual(r4.nuevoRegistro.codigo, 'a = 7\nb = 5\nprint(a + b)');
+  });
+});
+
+grupo('Granja — retos del modo granja', () => {
+  function correrGranja(ejercicio, codigo) {
+    const mundo = new global.Mundo({ cols: 6, rows: 6, bloques: ejercicio.bloques || [] });
+    const builtins = {
+      poner: Interpreter.crearHechizo('poner', 3, (a) => { mundo.poner(a[0], a[1], a[2]); return null; }),
+      estado: Interpreter.crearHechizo('estado', 2, (a) => mundo.estado(a[0], a[1])),
+      pasar_turno: Interpreter.crearHechizo('pasar_turno', 0, () => { mundo.pasarTurno(); return null; }),
+      cosechar: Interpreter.crearHechizo('cosechar', 2, (a) => mundo.cosechar(a[0], a[1])),
+    };
+    const r = Interpreter.ejecutar(codigo, { builtins });
+    return { mundo, lineas: Interpreter.normalizarSalida(r.salida), salida: r.salida, entorno: r.entorno, codigo, ast: r.ast };
+  }
+
+  prueba('5 retos con estructura completa', () => {
+    assert.strictEqual(GRANJA_NIVELES.length, 5);
+    GRANJA_NIVELES.forEach((g, i) => {
+      assert.strictEqual(g.id, 101 + i);
+      assert.ok(g.titulo && g.concepto && g.historia && g.objetivoTexto && g.etiqueta);
+      assert.ok(Array.isArray(g.explicacion) && g.explicacion.length >= 4);
+      assert.ok(Array.isArray(g.pistas) && g.pistas.length >= 2 && g.pistas[0].codigo);
+      assert.ok(g.ejemplo && g.codigoInicial);
+      assert.strictEqual(typeof g.verificar, 'function');
+    });
+  });
+
+  for (const g of GRANJA_NIVELES) {
+    prueba(`granja ${g.id} · ${g.titulo}: pista y ejemplo resuelven`, () => {
+      const pista = g.pistas.find((p) => p.codigo);
+      const rp = g.verificar(correrGranja(g, pista.codigo));
+      assert.ok(rp.ok, rp.detalle || 'la pista no cumple');
+      const re = g.verificar(correrGranja(g, g.ejemplo));
+      assert.ok(re.ok, re.detalle || 'el ejemplo no cumple');
+    });
+  }
+
+  prueba('granja 101 rechaza granja vacía', () => {
+    const r = GRANJA_NIVELES[0].verificar(correrGranja(GRANJA_NIVELES[0], 'pass'));
+    assert.strictEqual(r.ok, false);
+  });
+
+  prueba('granja 103: cosechar antes de tiempo no cumple', () => {
+    const r = GRANJA_NIVELES[2].verificar(correrGranja(GRANJA_NIVELES[2], 'pasar_turno()\ncosechar(0, 0)'));
+    assert.strictEqual(r.ok, false);
+  });
+
+  prueba('granja 104: exige 3 frutos', () => {
+    const codigo = 'for x in range(3):\n    poner(x, 0, "tierra")\n    poner(x, 1, "agua")\n    poner(x, 0, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(2):\n    cosechar(x, 0)';
+    const r = GRANJA_NIVELES[3].verificar(correrGranja(GRANJA_NIVELES[3], codigo));
+    assert.strictEqual(r.ok, false);
+  });
+
+  prueba('granja: error amable al plantar semilla sin tierra', () => {
+    assert.throws(() => correrGranja(GRANJA_NIVELES[0], 'poner(0, 0, "semilla")'), /tierra/);
   });
 });
 

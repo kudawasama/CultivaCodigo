@@ -39,6 +39,11 @@
       </div>
     </div>
 
+    <div class="modos" role="group" aria-label="Modo de juego">
+      <button type="button" class="modo activo" id="modo-fundamentos" aria-pressed="true">Fundamentos</button>
+      <button type="button" class="modo" id="modo-granja" aria-pressed="false">Granja</button>
+    </div>
+
     <div class="jugador" aria-label="Progreso del jugador">
       <div class="jugador-linea">
         <span class="jugador-rango" id="jugador-rango">Aprendiz</span>
@@ -122,6 +127,7 @@
           <h2 id="pantalla-titulo" class="subtitulo">Tu pantalla</h2>
           <span class="pantalla-meta" id="pantalla-meta">Sin ejecutar</span>
         </div>
+        <canvas id="granja" class="granja" width="480" height="480" aria-label="Granja en cuadrícula de 6 por 6" hidden></canvas>
         <div id="pantalla" class="pantalla" aria-label="Pantalla de salida de tu programa">
           <p class="pantalla-vacia">La pantalla está vacía. Pulsa «Ejecutar» para ver el resultado de tu programa.</p>
         </div>
@@ -176,6 +182,21 @@
           <dd><code>len(x)</code>, <code>str(x)</code>, <code>int(x)</code>.</dd>
         </dl>
         <p class="api-nota">Palabras clave (en inglés): <code>def</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>in</code>, <code>while</code>, <code>return</code>, <code>break</code>, <code>continue</code>, <code>pass</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>True</code>, <code>False</code>, <code>None</code>.</p>
+      </section>
+
+      <section class="guia-bloque" aria-labelledby="guia-granja-titulo">
+        <h3 id="guia-granja-titulo">Hechizos de la granja (modo Granja)</h3>
+        <p class="guia-intro">El modo Granja es un escenario 2D con su propia API. Cada reto te pide preparar tierra, agua, semillas, turnos y cosecha.</p>
+        <dl class="api-lista">
+          <dt><code>poner(x, y, tipo)</code></dt>
+          <dd>Coloca <code>"tierra"</code>, <code>"agua"</code> o <code>"semilla"</code> (solo sobre tierra) en la celda (x, y). Coordenadas de 0 a 5: x hacia la derecha, y hacia abajo.</dd>
+          <dt><code>estado(x, y)</code></dt>
+          <dd>Devuelve qué hay en la celda: <code>"vacio"</code>, <code>"tierra"</code>, <code>"agua"</code>, <code>"semilla"</code>, <code>"brote"</code>, <code>"planta"</code> o <code>"fruto"</code>.</dd>
+          <dt><code>pasar_turno()</code></dt>
+          <dd>Avanza un turno: cada semilla, brote o planta con agua en una celda vecina crece una etapa.</dd>
+          <dt><code>cosechar(x, y)</code></dt>
+          <dd>Recoge un <code>"fruto"</code> (la celda queda como tierra) y devuelve <code>True</code>; si no hay fruto, devuelve <code>False</code>.</dd>
+        </dl>
       </section>
 
       <section class="guia-bloque" aria-labelledby="guia-simbolos-titulo">
@@ -261,6 +282,8 @@
 
   <script src="js/core/interpreter.js"></script>
   <script src="js/game/levels.js"></script>
+  <script src="js/game/farm.js"></script>
+  <script src="js/game/world.js"></script>
   <script src="js/game/progression.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/api.js"></script>

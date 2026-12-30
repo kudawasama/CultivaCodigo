@@ -26,7 +26,7 @@ async function prueba(nombre, fn) {
 
 function progresoDemo(extra) {
   return {
-    version: 4,
+    version: 5,
     xp: 150,
     nivelActual: 2,
     completados: [1, 2],
@@ -35,6 +35,8 @@ function progresoDemo(extra) {
     autoSangria: true,
     variantes: { 1: 12345 },
     ejercicios: { '1:12345': { mejorXP: 60, codigo: 'print(7 + 5)\nprint(10 - 3)' } },
+    modo: 'fundamentos',
+    granja: { actualId: 101, completados: [] },
     ...(extra || {}),
   };
 }
@@ -228,11 +230,23 @@ function progresoDemo(extra) {
     assert.strictEqual(datos.sesiones.length >= 1, true);
   });
 
+  await prueba('guarda y devuelve el modo granja', async () => {
+    const r = await pedir('/api/progress', {
+      metodo: 'PUT',
+      token: tokenSegundo,
+      cuerpo: { progreso: progresoDemo({ modo: 'granja', granja: { actualId: 102, completados: [101] } }) },
+    });
+    assert.strictEqual(r.estado, 200);
+    assert.strictEqual(r.json.progreso.modo, 'granja');
+    assert.strictEqual(r.json.progreso.granja.actualId, 102);
+    assert.deepStrictEqual(r.json.progreso.granja.completados, [101]);
+  });
+
   await prueba('normalización ignora campos inválidos sueltos de códigos/variantes', async () => {
     const r = await pedir('/api/progress', {
       metodo: 'PUT',
       token: tokenSegundo,
-      cuerpo: { progreso: progresoDemo({ codigos: { 99: 'x', 2: 'print(1)' }, variantes: { 1: 55 }, ejercicios: {} }) },
+      cuerpo: { progreso: progresoDemo({ codigos: { 999: 'x', 2: 'print(1)' }, variantes: { 1: 55, 999: 5 }, ejercicios: {} }) },
     });
     assert.strictEqual(r.estado, 200);
     assert.deepStrictEqual(Object.keys(r.json.progreso.codigos), ['2']);

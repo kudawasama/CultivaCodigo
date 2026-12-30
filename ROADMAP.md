@@ -17,7 +17,8 @@
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
 - [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
-- [x] Persistencia local (`localStorage`, versión 4, con migración desde v3) aislada en `js/core/storage.js`.
+- [x] Persistencia local (`localStorage`, versión 5, con migración desde v4 y v3) aislada en `js/core/storage.js`.
+- [x] **Modo Granja (Fase 5)**: mundo 6x6 en canvas (`js/game/world.js`), 5 retos con API `poner/estado/pasar_turno/cosechar` (`js/game/farm.js`), selector de modo en cabecera, XP/chispas/pistas compartidas y persistencia v5 (`modo` + `granja`).
 - [x] **Backend de cuentas (Fase 3)**: servidor Node sin dependencias con capas (`http/`, `auth/`, `repositories/`, `services/`), registro/login/logout, sesiones con token (hash en servidor), contraseñas `scrypt`, validación/saneado del progreso, rate limit, estáticos seguros y cliente de sincronización en el frontend (`js/core/api.js`, `js/ui/auth.js`).
 - [x] Arquitectura frontend modular por carpetas: `css/`, `js/core/`, `js/game/`, `js/ui/`, `server/`, `tests/`.
 - [x] Publicado con GitHub Pages.
@@ -84,12 +85,12 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 5 — Modo granja (futuro dentro de la pre-alfa)
 
-- [ ] **5.1 Reconectar `js/world.js`** como modo escenario, reutilizando editor, consola y pistas.
-- [ ] **5.2 API de la granja**: `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()`, `cosechar(x, y)` inyectada solo en los niveles de este modo.
-- [ ] **5.3 Niveles del modo**: desbloqueable tras `for`/`while`; siembra, riego, turnos, cosecha y automatización.
-- [ ] **5.4 Selector de modo** (Fundamentos / Granja) y persistencia separada.
+- [x] **5.1 Reconectar `js/game/world.js`** como modo escenario, reutilizando editor, consola y pistas.
+- [x] **5.2 API de la granja**: `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()`, `cosechar(x, y)` inyectada solo en los retos de este modo.
+- [x] **5.3 Niveles del modo**: 5 retos (tierra, siembra y riego, turnos y cosecha, granja automática con bucles y jefe de 4 parcelas).
+- [x] **5.4 Selector de modo** (Fundamentos / Granja) en la cabecera y persistencia separada (`modo` + `granja` en v5).
 
-**Hecho cuando:** el modo granja se juega de principio a fin sin tocar el modo fundamentos.
+**Hecho cuando:** el modo granja se juega de principio a fin sin tocar el modo fundamentos. ✅
 
 ---
 
@@ -158,7 +159,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
 - [x] Tests automatizados en CI (126 núcleo + 18 servidor).
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
-- [ ] Modo granja jugable.
+- [x] Modo granja jugable (5 retos con canvas).
 - [ ] Al menos 3 habilidades RPG usables.
 - [x] Offline/instalable (PWA) y jugable por teclado; [~] falta probar en móvil físico.
 - [x] Licencia MIT y README/CONTRIBUTING cerrados.

@@ -619,3 +619,35 @@
   font-size: 0.85rem;
   color: var(--info);
 }
+
+/* ===== Selector de modo ===== */
+.modos {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-panel);
+}
+
+.modo {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modo:hover {
+  color: var(--texto);
+}
+
+.modo.activo {
+  background: var(--acento);
+  color: var(--acento-tinta);
+}

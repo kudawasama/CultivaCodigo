@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const { ejecutar, normalizarSalida } = window.Interpreter;
+  const { ejecutar, normalizarSalida, crearHechizo } = window.Interpreter;
   const P = window.Progresion;
 
   const $ = (id) => document.getElementById(id);
@@ -43,8 +43,12 @@
     botonSangria: $('boton-sangria'),
     estadoEjecucion: $('estado-ejecucion'),
     consola: $('consola'),
+    pantallaTitulo: $('pantalla-titulo'),
     pantalla: $('pantalla'),
     pantallaMeta: $('pantalla-meta'),
+    canvasGranja: $('granja'),
+    botonModoFundamentos: $('modo-fundamentos'),
+    botonModoGranja: $('modo-granja'),
     resultado: $('resultado'),
     talentosNivel: $('talentos-nivel'),
     talentosPuntos: $('talentos-puntos'),
@@ -63,6 +67,8 @@
   let temporizadorGuardado = null;
   let temporizadorAltura = null;
   let varianteActual = null;
+  let granjaActual = null;
+  let mundoGranjaVisible = null;
 
   /* Sesión del reto actual (no se persiste) */
   let chispas = 3;
@@ -87,10 +93,20 @@
 
   /* ============ Editor: carga de código y guardado ============ */
 
+  function idEjercicioActual() {
+    if (estado.modo === 'granja' && granjaActual) return granjaActual.id;
+    return nivelActual().id;
+  }
+
+  function codigoInicialActual() {
+    if (estado.modo === 'granja' && granjaActual) return granjaActual.codigoInicial;
+    return varianteActual ? varianteActual.codigoInicial : '';
+  }
+
   function alEscribirEditor(valor) {
     if (temporizadorGuardado) clearTimeout(temporizadorGuardado);
     temporizadorGuardado = setTimeout(() => {
-      estado.codigos[nivelActual().id] = valor;
+      estado.codigos[idEjercicioActual()] = valor;
       guardar();
     }, 350);
   }
@@ -98,7 +114,7 @@
   function cargarCodigoEnEditor(codigo) {
     solucionCargada = true;
     CultivaEditor.ponerValor(codigo);
-    estado.codigos[nivelActual().id] = codigo;
+    estado.codigos[idEjercicioActual()] = codigo;
     guardar();
     CultivaEditor.enfocar();
     CultivaEditor.seleccionarFinal();
@@ -130,7 +146,18 @@
     if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
     renderJugador();
     renderTalentos();
-    cargarNivel(estado.nivelActual);
+    if (estado.modo === 'granja' && granjaLista().length) {
+      let id = estado.granja.actualId;
+      if (!granjaPorId(id) || !granjaDesbloqueada(id)) id = granjaLista()[0].id;
+      estado.granja.actualId = id;
+      cargarGranja(id);
+    } else {
+      estado.modo = 'fundamentos';
+      cargarNivel(estado.nivelActual);
+    }
+
+    if (el.botonModoFundamentos) el.botonModoFundamentos.addEventListener('click', () => cambiarModo('fundamentos'));
+    if (el.botonModoGranja) el.botonModoGranja.addEventListener('click', () => cambiarModo('granja'));
   }
 
   /** Decide si se aplica el progreso remoto o se sube el local (gana el de más XP). */
@@ -187,6 +214,7 @@
   }
 
   function pedirOtroEjercicio() {
+    if (estado.modo === 'granja') return;
     const nivel = nivelActual();
     rotarVariante(nivel.id);
     cargarNivel(nivel.id);
@@ -433,25 +461,22 @@
     el.resultado.className = 'resultado';
   }
 
-  function mostrarResultado(datos) {
+  function construirResultado(datos, config) {
     const { nivel, nuevoNivel, recompensa, xpGanada, mismoCodigo, mejorXP, puntosGanados, nivelDespues } = datos;
     el.resultado.replaceChildren();
     el.resultado.className = 'resultado';
 
     const titulo = document.createElement('p');
     titulo.className = 'resultado-titulo';
-    if (nuevoNivel) titulo.textContent = '¡Nivel completado!';
+    if (nuevoNivel) titulo.textContent = config.tituloNuevo || '¡Nivel completado!';
     else if (xpGanada > 0) titulo.textContent = '¡Objetivo cumplido!';
     else titulo.textContent = '¡Correcto, pero sin XP nueva!';
     el.resultado.appendChild(titulo);
 
     const xp = document.createElement('p');
     xp.className = 'resultado-xp';
-    if (xpGanada > 0) {
-      xp.textContent = `+${xpGanada} XP acreditada`;
-    } else {
-      xp.textContent = 'Sin XP nueva: este ejercicio ya te dio XP con este mismo código';
-    }
+    if (xpGanada > 0) xp.textContent = `+${xpGanada} XP acreditada`;
+    else xp.textContent = 'Sin XP nueva: este ejercicio ya te dio XP con este mismo código';
     el.resultado.appendChild(xp);
 
     const marca = document.createElement('p');
@@ -467,7 +492,7 @@
     if (mismoCodigo) {
       const nota = document.createElement('p');
       nota.className = 'resultado-detalle';
-      nota.textContent = 'Para volver a ganar XP en este mismo ejercicio cambia tu código (y que siga siendo correcto), o pulsa «Otro ejercicio» para recibir una variante nueva del mismo nivel.';
+      nota.textContent = config.notaMismoCodigo || 'Para volver a ganar XP en este mismo ejercicio cambia tu código (y que siga siendo correcto), o pulsa «Otro ejercicio» para recibir una variante nueva del mismo nivel.';
       el.resultado.appendChild(nota);
     }
 
@@ -487,30 +512,28 @@
     const botones = document.createElement('div');
     botones.className = 'resultado-botones';
 
-    const botonOtro = document.createElement('button');
-    botonOtro.type = 'button';
-    botonOtro.className = 'boton boton-secundario';
-    botonOtro.textContent = 'Otro ejercicio de este nivel';
-    botonOtro.addEventListener('click', () => {
-      mostrarVista('jugar');
-      pedirOtroEjercicio();
-    });
-    botones.appendChild(botonOtro);
+    if (config.incluirOtroEjercicio) {
+      const botonOtro = document.createElement('button');
+      botonOtro.type = 'button';
+      botonOtro.className = 'boton boton-secundario';
+      botonOtro.textContent = 'Otro ejercicio de este nivel';
+      botonOtro.addEventListener('click', () => {
+        mostrarVista('jugar');
+        pedirOtroEjercicio();
+      });
+      botones.appendChild(botonOtro);
+    }
 
-    const siguiente = nivelPorId(nivel.id + 1);
-    if (siguiente) {
+    if (config.alHacerClicSiguiente && config.etiquetaSiguiente) {
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'boton boton-primario';
-      boton.textContent = `Siguiente nivel: ${siguiente.titulo} →`;
-      boton.addEventListener('click', () => {
-        mostrarVista('jugar');
-        cargarNivel(siguiente.id);
-      });
+      boton.textContent = config.etiquetaSiguiente;
+      boton.addEventListener('click', config.alHacerClicSiguiente);
       botones.appendChild(boton);
-    } else {
+    } else if (config.textoFinal) {
       const final = document.createElement('p');
-      final.textContent = '¡Has completado la pre-alfa! Muy pronto: el modo granja y más retos.';
+      final.textContent = config.textoFinal;
       botones.appendChild(final);
     }
     el.resultado.appendChild(botones);
@@ -524,6 +547,271 @@
     }
   }
 
+  function mostrarResultado(datos) {
+    const siguiente = nivelPorId(datos.nivel.id + 1);
+    construirResultado(datos, {
+      incluirOtroEjercicio: true,
+      etiquetaSiguiente: siguiente ? `Siguiente nivel: ${siguiente.titulo} →` : null,
+      alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); cargarNivel(siguiente.id); } : null,
+      textoFinal: siguiente ? null : '¡Has completado los retos de Fundamentos! Prueba el modo Granja o repite ejercicios con «Otro ejercicio».',
+    });
+  }
+
+  function mostrarResultadoGranja(datos) {
+    const lista = granjaLista();
+    const indice = lista.findIndex((g) => g.id === datos.nivel.id);
+    const siguiente = indice >= 0 ? lista[indice + 1] : null;
+    construirResultado(datos, {
+      incluirOtroEjercicio: false,
+      tituloNuevo: '¡Reto completado!',
+      notaMismoCodigo: 'Para volver a ganar XP en este reto de la granja cambia tu código (y que siga siendo correcto).',
+      etiquetaSiguiente: siguiente ? `Siguiente reto de la granja: ${siguiente.titulo} →` : null,
+      alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); cargarGranja(siguiente.id); } : null,
+      textoFinal: siguiente ? null : '¡Has completado el modo Granja! El oráculo te nombra Granjero del Código.',
+    });
+  }
+
+  /* ============ Modo granja ============ */
+
+  function granjaLista() {
+    return window.GRANJA_NIVELES || [];
+  }
+
+  function granjaPorId(id) {
+    return granjaLista().find((g) => g.id === id) || null;
+  }
+
+  function granjaDesbloqueada(id) {
+    const lista = granjaLista();
+    const indice = lista.findIndex((g) => g.id === id);
+    if (indice <= 0) return indice === 0;
+    return estado.granja.completados.includes(lista[indice - 1].id);
+  }
+
+  function mundoDeGranja(ejercicio) {
+    return new window.Mundo({ cols: ejercicio.cols || 6, rows: ejercicio.rows || 6, bloques: ejercicio.bloques || [] });
+  }
+
+  function crearBuiltinsGranja(mundo) {
+    return {
+      poner: crearHechizo('poner', 3, (args) => { mundo.poner(args[0], args[1], args[2]); return null; }),
+      estado: crearHechizo('estado', 2, (args) => mundo.estado(args[0], args[1])),
+      pasar_turno: crearHechizo('pasar_turno', 0, () => { mundo.pasarTurno(); return null; }),
+      cosechar: crearHechizo('cosechar', 2, (args) => mundo.cosechar(args[0], args[1])),
+    };
+  }
+
+  function renderGranjaNav() {
+    el.nivelesNav.replaceChildren();
+    granjaLista().forEach((ejercicio, indice) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      const completado = estado.granja.completados.includes(ejercicio.id);
+      const actual = estado.granja.actualId === ejercicio.id;
+      boton.className = 'nivel-pildora';
+      if (completado) boton.classList.add('completada');
+      if (actual) boton.classList.add('actual');
+      boton.textContent = completado ? `${indice + 1} ✓` : String(indice + 1);
+      boton.disabled = !granjaDesbloqueada(ejercicio.id);
+      boton.setAttribute('aria-label', `Granja: reto ${indice + 1}, ${ejercicio.titulo}${completado ? ' (completado)' : ''}`);
+      if (actual) boton.setAttribute('aria-current', 'true');
+      boton.addEventListener('click', () => cargarGranja(ejercicio.id));
+      el.nivelesNav.appendChild(boton);
+    });
+  }
+
+  function renderModo() {
+    const esGranja = estado.modo === 'granja';
+    if (el.botonModoFundamentos) {
+      el.botonModoFundamentos.classList.toggle('activo', !esGranja);
+      el.botonModoFundamentos.setAttribute('aria-pressed', String(!esGranja));
+    }
+    if (el.botonModoGranja) {
+      el.botonModoGranja.classList.toggle('activo', esGranja);
+      el.botonModoGranja.setAttribute('aria-pressed', String(esGranja));
+    }
+    if (el.canvasGranja) el.canvasGranja.hidden = !esGranja;
+    if (el.pantallaTitulo) el.pantallaTitulo.textContent = esGranja ? 'Tu granja' : 'Tu pantalla';
+    if (el.botonVariante) el.botonVariante.hidden = esGranja;
+  }
+
+  function pintarGranja(mundo, ejercicio) {
+    mundoGranjaVisible = mundo;
+    window.dibujarMundo(el.canvasGranja, mundo, ejercicio.resaltar || []);
+  }
+
+  function cargarGranja(id) {
+    const ejercicio = granjaPorId(id);
+    if (!ejercicio || !granjaDesbloqueada(id)) return;
+    estado.granja.actualId = id;
+    granjaActual = ejercicio;
+    varianteActual = null;
+    guardar();
+
+    pistasMostradas = 0;
+    el.listaPistas.replaceChildren();
+    el.botonPista.disabled = false;
+    el.botonPista.textContent = 'Ver pista';
+
+    const indice = granjaLista().indexOf(ejercicio) + 1;
+    el.misionNumero.textContent = `Granja · reto ${indice} de ${granjaLista().length}`;
+    el.misionTitulo.textContent = ejercicio.titulo;
+    el.misionEtiqueta.textContent = ejercicio.etiqueta;
+    el.misionConcepto.textContent = ejercicio.concepto;
+    el.misionHistoria.textContent = ejercicio.historia;
+    el.misionObjetivo.textContent = ejercicio.objetivoTexto;
+    el.misionEsperado.hidden = true;
+
+    const codigoGuardado = estado.codigos[ejercicio.id];
+    CultivaEditor.ponerValor(typeof codigoGuardado === 'string' ? codigoGuardado : ejercicio.codigoInicial);
+
+    limpiarConsola();
+    ocultarResultado();
+    limpiarEstado();
+    mostrarPantallaVacia('La granja está lista. Pulsa «Ejecutar» para ver el resultado de tu programa.', 'vacio');
+    iniciarSesionReto();
+    renderModo();
+    renderGranjaNav();
+    renderSangria();
+    renderGuia();
+    renderJugador();
+    pintarGranja(mundoDeGranja(ejercicio), ejercicio);
+  }
+
+  function cambiarModo(modo) {
+    if (modo !== 'granja' && modo !== 'fundamentos') return;
+    if (estado.modo === modo) return;
+    estado.modo = modo;
+    guardar();
+    renderModo();
+    if (modo === 'granja') {
+      let id = estado.granja.actualId;
+      if (!granjaPorId(id) || !granjaDesbloqueada(id)) {
+        id = granjaLista().length ? granjaLista()[0].id : 101;
+        estado.granja.actualId = id;
+        guardar();
+      }
+      cargarGranja(id);
+    } else {
+      cargarNivel(estado.nivelActual);
+    }
+  }
+
+  function calcularRecompensaEjercicio(ejercicio) {
+    return P.calcularRecompensa({
+      base: ejercicio.xp,
+      rama: ejercicio.rama,
+      chispas,
+      chispasMax: chispasMaxSesion,
+      pistasUsadas,
+      solucionCargada,
+      reintentos,
+      talentos: estado.talentosComprados,
+    });
+  }
+
+  function completarGranja(ejercicio, recompensa, codigo) {
+    const clave = claveEjercicio(ejercicio.id, 1);
+    const registro = estado.ejercicios[clave] || null;
+    const entrega = P.registrarSolucion(registro, codigo, recompensa.xp);
+    estado.ejercicios[clave] = entrega.nuevoRegistro;
+
+    const nivelAntes = nivelJugador();
+    const nuevoReto = !estado.granja.completados.includes(ejercicio.id);
+    if (nuevoReto) estado.granja.completados.push(ejercicio.id);
+    estado.xp += entrega.xpGanada;
+    guardar();
+
+    const nivelDespues = nivelJugador();
+    const puntosGanados = nivelDespues - nivelAntes;
+
+    renderJugador();
+    renderGranjaNav();
+    renderSangria();
+    renderTalentos();
+    renderGuia();
+    mostrarResultadoGranja({
+      nivel: ejercicio,
+      nuevoNivel: nuevoReto,
+      recompensa,
+      xpGanada: entrega.xpGanada,
+      mismoCodigo: entrega.mismoCodigo,
+      mejorXP: entrega.mejorXP,
+      puntosGanados,
+      nivelDespues,
+    });
+    return { nuevoReto, xpGanada: entrega.xpGanada, mismoCodigo: entrega.mismoCodigo, puntosGanados };
+  }
+
+  function ejecutarGranja() {
+    const ejercicio = granjaActual;
+    if (!ejercicio || chispas <= 0) return;
+
+    limpiarConsola();
+    ocultarResultado();
+    limpiarEstado();
+
+    estado.codigos[ejercicio.id] = CultivaEditor.valor();
+    guardar();
+    CultivaEditor.limpiarError();
+    const codigo = CultivaEditor.valor();
+
+    if (tieneTalento('revisor')) {
+      const avisos = revisarDescuidos(codigo);
+      if (avisos.length) {
+        const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
+        agregarConsola(texto, 'info');
+        mostrarEstado(texto, 'info');
+        const coincidencia = avisos[0].match(/^línea (\d+)/);
+        if (coincidencia) CultivaEditor.marcarError(Number(coincidencia[1]));
+        return;
+      }
+    }
+
+    const mundo = mundoDeGranja(ejercicio);
+    let resultado;
+    try {
+      resultado = ejecutar(codigo, { builtins: crearBuiltinsGranja(mundo) });
+    } catch (error) {
+      pintarGranja(mundoDeGranja(ejercicio), ejercicio);
+      renderPantalla([], 'error');
+      perderChispa();
+      const mensaje = formatearError(error);
+      agregarConsola(`✖ ${mensaje}`, 'error');
+      mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
+      if (error && error.name === 'ProgramError' && error.linea) CultivaEditor.marcarError(error.linea);
+      return;
+    }
+
+    const lineas = normalizarSalida(resultado.salida);
+    for (const linea of lineas) agregarConsola(linea, 'salida');
+    renderPantalla(lineas, 'ok');
+    pintarGranja(mundo, ejercicio);
+
+    let chequeo;
+    try {
+      chequeo = ejercicio.verificar({ mundo, lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
+    } catch (error) {
+      chequeo = { ok: false, detalle: 'No pude comprobar la granja. Revisa tu código.' };
+    }
+
+    if (chequeo.ok) {
+      agregarConsola('✔ Objetivo cumplido.', 'exito');
+      const recompensa = calcularRecompensaEjercicio(ejercicio);
+      const info = completarGranja(ejercicio, recompensa, codigo);
+      let aviso;
+      if (info.xpGanada > 0) aviso = info.nuevoReto ? `✔ ¡Reto completado! +${info.xpGanada} XP` : `✔ ¡Objetivo cumplido! +${info.xpGanada} XP`;
+      else aviso = '✔ Correcto, pero sin XP nueva: este reto ya te dio XP con este mismo código.';
+      if (info.puntosGanados > 0) aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
+      mostrarEstado(aviso, 'exito');
+    } else {
+      perderChispa();
+      const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
+      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
+      mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
+    }
+  }
+
   /* ============ Carga de nivel ============ */
 
   function cargarNivel(id) {
@@ -533,6 +821,8 @@
     estado.nivelActual = id;
     const semilla = semillaDeNivel(nivel);
     varianteActual = nivel.generar(semilla);
+    granjaActual = null;
+    renderModo();
     guardar();
 
     pistasMostradas = 0;
@@ -567,6 +857,24 @@
 
   /* ============ Pistas (con talento «Cuaderno») ============ */
 
+  function pistasDeGranja(ejercicio) {
+    const lista = ejercicio.pistas.map((pista) => ({ ...pista }));
+    if (tieneTalento('cuaderno')) {
+      lista.push({
+        texto: `Consejo del Cuaderno: ${(ejercicio.explicacion || [])[0] || 'Repasa la explicación en la Guía.'}`,
+        codigo: ejercicio.ejemplo,
+      });
+    }
+    return lista;
+  }
+
+  function pistasActuales() {
+    if (estado.modo === 'granja' && granjaActual) {
+      return { pistas: pistasDeGranja(granjaActual), originales: granjaActual.pistas.length };
+    }
+    return { pistas: pistasDelNivel(nivelActual()), originales: varianteActual ? varianteActual.pistas.length : 0 };
+  }
+
   function pistasDelNivel(nivel) {
     const lista = varianteActual.pistas.map((pista) => ({ ...pista }));
     if (tieneTalento('cuaderno')) {
@@ -579,8 +887,7 @@
   }
 
   el.botonPista.addEventListener('click', () => {
-    const nivel = nivelActual();
-    const pistas = pistasDelNivel(nivel);
+    const { pistas, originales } = pistasActuales();
     if (pistasMostradas >= pistas.length) return;
     const pista = pistas[pistasMostradas];
 
@@ -608,7 +915,6 @@
     }
 
     el.listaPistas.appendChild(item);
-    const originales = varianteActual.pistas.length;
     if (pistasMostradas < originales) {
       pistasUsadas++;
       mostrarEstado(`Pista ${pistasMostradas + 1} de ${originales} revelada. Ojo: usar pistas quita el bonus «sin pistas» (+10 % de XP) en este ejercicio.`, 'info');
@@ -672,6 +978,10 @@
   }
 
   function ejecutarCodigo() {
+    if (estado.modo === 'granja') {
+      ejecutarGranja();
+      return;
+    }
     const nivel = nivelActual();
     if (chispas <= 0) return;
 
@@ -772,9 +1082,9 @@
   el.botonEjecutar.addEventListener('click', ejecutarCodigo);
 
   el.botonRestaurar.addEventListener('click', () => {
-    const nivel = nivelActual();
-    CultivaEditor.ponerValor(varianteActual ? varianteActual.codigoInicial : '');
-    delete estado.codigos[nivel.id];
+    const id = idEjercicioActual();
+    CultivaEditor.ponerValor(codigoInicialActual());
+    delete estado.codigos[id];
     guardar();
     limpiarConsola();
     ocultarResultado();
@@ -901,12 +1211,16 @@
   }
 
   function renderGuia() {
-    const nivel = nivelActual();
-    el.guiaActualNumero.textContent = `Nivel ${nivel.id} de ${window.NIVELES.length}`;
+    const esGranja = estado.modo === 'granja' && granjaActual;
+    const nivel = esGranja ? granjaActual : nivelActual();
+    const listaGranja = granjaLista();
+    el.guiaActualNumero.textContent = esGranja
+      ? `Granja · reto ${listaGranja.indexOf(nivel) + 1} de ${listaGranja.length}`
+      : `Nivel ${nivel.id} de ${window.NIVELES.length}`;
     el.guiaActualTitulo.textContent = nivel.titulo;
     el.guiaActualEtiqueta.textContent = nivel.etiqueta;
     el.guiaActualConcepto.textContent = nivel.concepto;
-    renderExplicacion(el.guiaActualCuerpo, el.guiaActualEjemplo, nivel, varianteActual ? varianteActual.ejemplo : '');
+    renderExplicacion(el.guiaActualCuerpo, el.guiaActualEjemplo, nivel, esGranja ? nivel.ejemplo : (varianteActual ? varianteActual.ejemplo : ''));
 
     el.guiaLecciones.replaceChildren();
     const otras = window.NIVELES.filter((n) => estado.completados.includes(n.id) && n.id !== nivel.id);
@@ -966,7 +1280,18 @@
 
     renderJugador();
     renderTalentos();
-    cargarNivel(estado.nivelActual);
+    if (estado.modo === 'granja' && granjaLista().length) {
+      let id = estado.granja.actualId;
+      if (!granjaPorId(id) || !granjaDesbloqueada(id)) id = granjaLista()[0].id;
+      estado.granja.actualId = id;
+      cargarGranja(id);
+    } else {
+      estado.modo = 'fundamentos';
+      cargarNivel(estado.nivelActual);
+    }
+
+    if (el.botonModoFundamentos) el.botonModoFundamentos.addEventListener('click', () => cambiarModo('fundamentos'));
+    if (el.botonModoGranja) el.botonModoGranja.addEventListener('click', () => cambiarModo('granja'));
 
     for (const pestana of el.pestanas) {
       pestana.addEventListener('click', () => mostrarVista(pestana.dataset.vista));

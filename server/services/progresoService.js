@@ -2,8 +2,11 @@
 
 const { ErrorHttp } = require('../http/errors');
 
-const VERSION = 4;
+const VERSION = 5;
 const MAX_NIVELES = 21;
+const MAX_ID = 200;
+const GRANJA_MIN = 101;
+const GRANJA_MAX = 200;
 const LIMITE_CODIGO = 20000;
 const MAX_TALENTOS = 50;
 const MAX_XP = 100000000;
@@ -23,6 +26,8 @@ function progresoVacio() {
     autoSangria: true,
     variantes: {},
     ejercicios: {},
+    modo: 'fundamentos',
+    granja: { actualId: 101, completados: [] },
   };
 }
 
@@ -43,7 +48,7 @@ function normalizarProgreso(entrada) {
 
   if (!Array.isArray(entrada.completados)) invalido('completados');
   const completados = Array.from(new Set(entrada.completados.map(Number)))
-    .filter((id) => Number.isInteger(id) && id >= 1 && id <= MAX_NIVELES)
+    .filter((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ID)
     .sort((a, b) => a - b);
 
   if (!Array.isArray(entrada.talentosComprados)) invalido('talentosComprados');
@@ -54,7 +59,7 @@ function normalizarProgreso(entrada) {
   const codigos = {};
   if (entrada.codigos !== undefined && !esObjetoPlano(entrada.codigos)) invalido('codigos');
   for (const [clave, valor] of Object.entries(entrada.codigos || {})) {
-    if (!/^\d+$/.test(clave) || Number(clave) < 1 || Number(clave) > MAX_NIVELES) continue;
+    if (!/^\d+$/.test(clave) || Number(clave) < 1 || Number(clave) > MAX_ID) continue;
     if (typeof valor !== 'string' || valor.length > LIMITE_CODIGO) invalido(`código del nivel ${clave}`);
     codigos[clave] = valor;
   }
@@ -80,6 +85,19 @@ function normalizarProgreso(entrada) {
   }
 
   const autoSangria = typeof entrada.autoSangria === 'boolean' ? entrada.autoSangria : true;
+  const modo = entrada.modo === 'granja' ? 'granja' : 'fundamentos';
+
+  const granja = { actualId: 101, completados: [] };
+  if (entrada.granja !== undefined && !esObjetoPlano(entrada.granja)) invalido('granja');
+  if (entrada.granja) {
+    const actual = Number(entrada.granja.actualId);
+    if (Number.isInteger(actual) && actual >= GRANJA_MIN && actual <= GRANJA_MAX) granja.actualId = actual;
+    if (Array.isArray(entrada.granja.completados)) {
+      granja.completados = Array.from(new Set(entrada.granja.completados.map(Number)))
+        .filter((id) => Number.isInteger(id) && id >= GRANJA_MIN && id <= GRANJA_MAX)
+        .sort((a, b) => a - b);
+    }
+  }
 
   return {
     version: VERSION,
@@ -91,6 +109,8 @@ function normalizarProgreso(entrada) {
     autoSangria,
     variantes,
     ejercicios,
+    modo,
+    granja,
   };
 }
 
