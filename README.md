@@ -49,6 +49,10 @@ js/world.js         (Reservado) mundo de granja 6x6 en canvas para un modo futur
 
 La granja (`poner`, `estado`, `pasar_turno`, `cosechar` y el canvas de `js/world.js`) era la primera versión de la pre-alfa. Queda **reservada para una implementación futura** como modo dentro del RPG; no se carga en la versión actual.
 
+## Plan de desarrollo
+
+Todo lo que falta para cerrar la pre-alfa (currículo, evaluación, cuentas, RPG, modo granja y pulido) está en [`ROADMAP.md`](ROADMAP.md).
+
 ## Próximos pasos
 
 - Cuentas y progreso en servidor (backend + base de datos).

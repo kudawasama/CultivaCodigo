@@ -1,0 +1,156 @@
+# Plan de desarrollo — Pre-alfa de CultivaCódigo
+
+> Estado: **pre-alfa jugable** · 8 niveles · demo en https://kudawasama.github.io/CultivaCodigo/
+> Este documento ordena todo lo que falta para considerar la pre-alfa «cerrada» y lista para una beta.
+> Al final está el sprint sugerido para empezar.
+
+---
+
+## Estado actual (lo que ya está)
+
+- [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
+- [x] 8 niveles: operaciones, precedencia, textos, variables, expresiones, condicionales, funciones y bucles.
+- [x] Evaluación por salida esperada + comprobaciones de variables, función `doble` e `if`/`for` (por regex).
+- [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
+- [x] Pistas con programa completo cargable («Usar este código»).
+- [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
+- [x] RPG: XP (1125), 6 rangos, 9 talentos, árbol de talentos.
+- [x] Persistencia local (`localStorage`, versión 2) aislada en `js/storage.js`.
+- [x] Publicado con GitHub Pages.
+- [x] `js/world.js` (granja 6×6) reservado y desconectado para un modo futuro.
+
+---
+
+## Fase 1 — Ampliar el currículo de fundamentos
+
+Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
+
+- [ ] **1.1 Operadores numéricos**: `//` (división entera), `%` (resto), `**` (potencia). 1–2 niveles + talento.
+- [ ] **1.2 Lógica**: `and`, `or`, `not`, comparaciones completas (`==`, `!=`, `>=`, `<=`). 1–2 niveles + talento.
+- [ ] **1.3 Repetición indefinida**: `while`, `break`, `continue` (el intérprete ya los soporta). 1–2 niveles + talento.
+- [ ] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. 2 niveles + talento.
+- [ ] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. 1–2 niveles + talento.
+- [ ] **1.6 Refuerzo**: retos extra opcionales por bloque (XP extra) y 2 «jefes» de bloque sin tiempo (mezcla de conceptos).
+- [ ] **1.7 Mapa de conceptos**: asignar cada nivel a un bloque temático (Datos / Control / Funciones / Estructuras) y ordenar los IDs nuevos desde el 9 (sin renumerar los existentes).
+- [ ] **1.8 Coherencia didáctica**: cada nivel nuevo con historia, objetivo, salida esperada, explicación detallada (Guía), ejemplo, pista completa + explicación, talento.
+
+**Hecho cuando:** ~16–18 niveles, todos con lo mismo que los 8 actuales, y la Guía explica cada uno para principiantes.
+
+---
+
+## Fase 2 — Evaluación robusta, editor y tests
+
+- [ ] **2.1 Evaluación anti-trampa**: comprobar el **uso real** de operaciones/variables con el AST del parser (no con regex) — p. ej. nivel 1 exige una operación `+` y una `-`, no `print(12)`.
+- [ ] **2.2 Casos de prueba ocultos**: ejecutar el programa igual que lo haría la plataforma esperando la salida, y comprobaciones de variables/valores clave (`hora`, `doble`, salida).
+- [ ] **2.3 Contrato de verificación** claro y documentado: `{ salida, lineas, entorno, codigo, ast }`.
+- [ ] **2.4 Editor**: marcar la línea del error, `Shift+Tab` (quitar sangría), `Ctrl+Z`/deshacer robusto, atajos visibles.
+- [ ] **2.5 Mensajes de error con pista**: detectar faltas comunes (`:` olvidado, paréntesis sin cerrar, `=` en vez de `==` en un `if`, indentación irregular).
+- [ ] **2.6 Tests automatizados** en `tests/` (Node) para intérprete, niveles, trampas y flujo de UI en headless + GitHub Actions.
+- [ ] **2.7 Autocompletado básico** (keywords, `print`, `range`, `len`, `str`, `int`) opcional y sin estorbar.
+
+**Hecho cuando:** `npm test` (o equivalente sin dependencias) corre en CI y una solución copiada a medias/hardcodeada no supera el nivel.
+
+---
+
+## Fase 3 — Cuentas y progreso en servidor
+
+- [ ] **3.1 Decisión de stack** (propuesta: Node + Express/Fastify + SQLite/Postgres) y diseño de datos: usuario, progreso, XP, completados, talentos, código por nivel.
+- [ ] **3.2 Autenticación**: registro/login (email + contraseña o enlace mágico / OAuth GitHub), sesión con cookie segura o token.
+- [ ] **3.3 Sincronización**: subir progreso al servidor, cargar al iniciar sesión, jugar como anónimo en local y fusionar al entrar (migración v2 → servidor).
+- [ ] **3.4 `js/storage.js`**: implementar `sincronizar()` real y estados de carga/error.
+- [ ] **3.5 Seguridad mínima**: validación de datos, límites, no ejecutar código de usuario en el servidor, protección CSRF/abuso.
+- [ ] **3.6 Opcional**: rankings y retos diarios.
+
+**Hecho cuando:** el mismo jugador ve su XP y su código en dos dispositivos y el progreso sobrevive a borrar la caché.
+
+---
+
+## Fase 4 — RPG y motivación
+
+- [ ] **4.1 Talentos con habilidades jugables**: pista extra, «revisar errores» antes de ejecutar, deshacer, temas visuales, mascota que reacciona.
+- [ ] **4.2 Mapa de niveles/mundos** por bloques temáticos en lugar de las píldoras 1..N.
+- [ ] **4.3 Sonido y animaciones suaves** (respetando `prefers-reduced-motion`) al ejecutar, acertar y subir de nivel.
+- [ ] **4.4 Insignias/logros**: sin errores, racha de niveles, primer `def`, primer bucle, etc.
+- [ ] **4.5 Balance**: revisar XP y rangos con el currículo ampliado.
+
+**Hecho cuando:** existen al menos 3 habilidades desbloqueables que se usan de verdad dentro del juego.
+
+---
+
+## Fase 5 — Modo granja (futuro dentro de la pre-alfa)
+
+- [ ] **5.1 Reconectar `js/world.js`** como modo escenario, reutilizando editor, consola y pistas.
+- [ ] **5.2 API de la granja**: `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()`, `cosechar(x, y)` inyectada solo en los niveles de este modo.
+- [ ] **5.3 Niveles del modo**: desbloqueable tras `for`/`while`; siembra, riego, turnos, cosecha y automatización.
+- [ ] **5.4 Selector de modo** (Fundamentos / Granja) y persistencia separada.
+
+**Hecho cuando:** el modo granja se juega de principio a fin sin tocar el modo fundamentos.
+
+---
+
+## Fase 6 — Pulido técnico y publicación
+
+- [ ] **6.1 Accesibilidad**: navegación con flechas en pestañas, foco visible, contraste, revisión con lector de pantalla, `Esc` para salir del editor.
+- [ ] **6.2 Móvil real**: probar editor con capa de resaltado en iOS/Android, teclado virtual y botón de ejecutar al alcance.
+- [ ] **6.3 PWA/offline**: service worker, instalable, funcionar sin conexión.
+- [ ] **6.4 Licencia**: elegir y añadir `LICENSE` (propuesta: MIT) — decisión del autor.
+- [ ] **6.5 Repo**: CONTRIBUTING, plantilla de issues, descripción/etiquetas del repo, `og:` y favicon.
+- [ ] **6.6 ADR de lenguaje**: mantener el intérprete propio o migrar a Python real (Pyodide) — evaluar peso, arranque y soporte.
+- [ ] **6.7 Rendimiento**: tamaño de assets, primera carga y pruebas con conexión lenta.
+
+**Hecho cuando:** accesible por teclado, jugable en móvil, instalable/offline y con licencia.
+
+---
+
+## Fuera de pre-alfa (beta o después)
+
+- `class`, `try/except`, f-strings, expresiones multilínea, diccionarios.
+- Cuentas sociales, foros, retos entre usuarios.
+- Backend escalado y analítica.
+- Traducción de la interfaz a otros idiomas.
+
+---
+
+## Priorización propuesta
+
+| Orden | Fase | Valor para el jugador | Esfuerzo | Depende de |
+|---|---|---|---|---|
+| 1 | Fase 1 (currículo) | Alto | Medio | — |
+| 2 | Fase 2 (evaluación + tests) | Alto | Medio | Fase 1 |
+| 3 | Fase 4.1 (habilidades RPG) | Medio | Bajo | Fase 1 |
+| 4 | Fase 3 (cuentas) | Alto | Alto | — |
+| 5 | Fase 5 (modo granja) | Medio | Medio | Fase 1 |
+| 6 | Fase 6 (pulido) | Medio | Bajo/Medio | transversal |
+
+---
+
+## Sprint sugerido para empezar (2–3 iteraciones)
+
+1. **Iteración A — Operadores y lógica** (niveles 9–11): `//`, `%` y `**`; `and`/`or`/`not` y comparaciones; primer jefe de bloque con mezcla de operaciones.
+2. **Iteración B — Control y listas** (niveles 12–15): `while` con `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`.
+3. **Iteración C — Evaluación y tests**: 2.1/2.2 (AST + casos), 2.6 (tests en CI), 2.4/2.5 (editor y mensajes de error).
+
+Después: Fase 3 (backend) para abrir a usuarios reales.
+
+---
+
+## Riesgos y decisiones abiertas
+
+- **Frescura vs. evaluación**: exigir el «cómo» (operaciones reales) puede rechazar soluciones válidas; hay que definir qué se comprueba exactamente por nivel.
+- **Stack del backend** y forma de autenticación (correo/contraseña, enlace mágico, OAuth).
+- **Licencia** (MIT propuesta) y política de contribuciones.
+- **Lenguaje real**: migrar a Python/Pyodide o quedarse con el intérprete propio.
+- **Sangría en móvil**: los espacios son incómodos en pantallas táctiles; valorar inserción de bloques guiada.
+- **Alcance del modo granja**: no debe retrasar cuentas ni el currículo.
+
+---
+
+## Definición de «pre-alfa terminada»
+
+- [ ] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta.
+- [ ] Tests automatizados en CI.
+- [ ] Cuentas con progreso sincronizado.
+- [ ] Modo granja jugable.
+- [ ] Al menos 3 habilidades RPG usables.
+- [ ] Jugable por teclado y en móvil real, offline/instalable.
+- [ ] Licencia y README cerrados.
