@@ -345,3 +345,212 @@
   border: 1px solid var(--borde);
   background: #18120e;
 }
+
+/* ===== Mapa de aventura ===== */
+.mapa {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 960px;
+}
+
+.bloque {
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo-panel);
+}
+
+.bloque-cabecera {
+  margin-bottom: 0.75rem;
+}
+
+.bloque-cabecera h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.15rem;
+}
+
+.bloque-cabecera p {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.mapa-nodos {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.mapa-nodo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  background: var(--fondo-elevado);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.05s ease;
+}
+
+.mapa-nodo:hover:not(:disabled) {
+  border-color: var(--acento);
+}
+
+.mapa-nodo:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mapa-nodo.completado {
+  border-color: rgba(111, 207, 106, 0.55);
+  background: rgba(111, 207, 106, 0.07);
+}
+
+.mapa-nodo.actual {
+  border-color: var(--dorado);
+  box-shadow: 0 0 0 1px rgba(240, 180, 41, 0.45);
+}
+
+.mapa-nodo.bloqueado {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mapa-nodo-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.mapa-nodo-runa {
+  display: grid;
+  place-items: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.35rem;
+  border-radius: 8px;
+  background: var(--fondo-panel);
+  border: 1px solid var(--borde);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.mapa-nodo.completado .mapa-nodo-runa {
+  background: var(--acento);
+  border-color: transparent;
+  color: var(--acento-tinta);
+}
+
+.mapa-nodo.actual .mapa-nodo-runa {
+  background: var(--dorado);
+  border-color: transparent;
+  color: var(--acento-tinta);
+}
+
+.mapa-nodo-estado {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-tenue);
+}
+
+.mapa-nodo.completado .mapa-nodo-estado {
+  color: var(--acento-fuerte);
+}
+
+.mapa-nodo-titulo {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.mapa-nodo-sub {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+/* ===== Insignias ===== */
+.insignias-bloque {
+  max-width: 900px;
+  margin-top: 1.4rem;
+}
+
+.insignias-bloque h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+
+.insignias {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.insignia {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  background: var(--fondo-panel);
+}
+
+.insignia.ganada {
+  border-color: rgba(240, 180, 41, 0.55);
+  background: rgba(240, 180, 41, 0.06);
+}
+
+.insignia-runa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--fondo-elevado);
+  color: var(--texto-tenue);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.insignia.ganada .insignia-runa {
+  background: var(--dorado);
+  border-color: transparent;
+  color: var(--acento-tinta);
+}
+
+.insignia-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.insignia-estado {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-tenue);
+}
+
+.insignia.ganada .insignia-estado {
+  color: var(--dorado);
+}
+
+.insignia-nombre {
+  font-size: 0.95rem;
+}
+
+.insignia-descripcion {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}

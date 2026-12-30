@@ -56,6 +56,7 @@
     </div>
 
     <div class="cuenta" id="cuenta">
+      <button type="button" class="boton boton-secundario boton-pequeno" id="boton-sonido" aria-pressed="true">Sonido: sí</button>
       <span class="cuenta-sesion" id="cuenta-sesion" hidden></span>
       <button type="button" class="boton boton-secundario boton-pequeno" id="boton-cuenta" hidden>Entrar / Crear cuenta</button>
       <p class="cuenta-estado" id="cuenta-estado" hidden></p>
@@ -64,6 +65,7 @@
 
   <nav class="pestanas" role="tablist" aria-label="Secciones del juego">
     <button type="button" class="pestana activa" id="pestana-jugar" role="tab" aria-selected="true" aria-controls="vista-jugar" data-vista="jugar">Jugar</button>
+    <button type="button" class="pestana" id="pestana-mapa" role="tab" aria-selected="false" aria-controls="vista-mapa" data-vista="mapa" tabindex="-1">Mapa</button>
     <button type="button" class="pestana" id="pestana-guia" role="tab" aria-selected="false" aria-controls="vista-guia" data-vista="guia" tabindex="-1">Guía</button>
     <button type="button" class="pestana" id="pestana-talentos" role="tab" aria-selected="false" aria-controls="vista-talentos" data-vista="talentos" tabindex="-1">Talentos</button>
   </nav>
@@ -133,6 +135,14 @@
         </div>
         <div class="resultado" id="resultado" hidden></div>
       </section>
+    </section>
+
+    <section id="vista-mapa" class="vista" role="tabpanel" aria-labelledby="pestana-mapa" hidden>
+      <header class="vista-cabecera">
+        <h2>Mapa de aventura</h2>
+        <p>Tu recorrido por bloques temáticos. Pulsa un nivel o reto desbloqueado para jugarlo; los bloqueados se abren al superar el anterior. El mapa cambia según el modo activo (Fundamentos o Granja).</p>
+      </header>
+      <div id="mapa-contenedor" class="mapa"></div>
     </section>
 
     <section id="vista-guia" class="vista" role="tabpanel" aria-labelledby="pestana-guia" hidden>
@@ -255,6 +265,12 @@
         <strong id="talentos-puntos">0 puntos disponibles</strong>
       </div>
       <div id="arbol" class="ramas"></div>
+
+      <section class="insignias-bloque" aria-labelledby="insignias-titulo">
+        <h3 id="insignias-titulo">Insignias</h3>
+        <p class="guia-intro">Logros que consigues al avanzar en Fundamentos y Granja.</p>
+        <div id="insignias" class="insignias"></div>
+      </section>
     </section>
   </main>
 
@@ -289,6 +305,9 @@
   <script src="js/core/api.js"></script>
   <script src="js/ui/highlight.js"></script>
   <script src="js/ui/editor.js"></script>
+  <script src="js/ui/sonido.js"></script>
+  <script src="js/ui/mapa.js"></script>
+  <script src="js/ui/insignias.js"></script>
   <script src="js/ui/auth.js"></script>
   <script src="js/ui/pwa.js"></script>
   <script src="js/ui/app.js"></script>

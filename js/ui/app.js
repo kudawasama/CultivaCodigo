@@ -49,6 +49,10 @@
     canvasGranja: $('granja'),
     botonModoFundamentos: $('modo-fundamentos'),
     botonModoGranja: $('modo-granja'),
+    botonSonido: $('boton-sonido'),
+    vistaMapa: $('vista-mapa'),
+    mapaContenedor: $('mapa-contenedor'),
+    insigniasContenedor: $('insignias'),
     resultado: $('resultado'),
     talentosNivel: $('talentos-nivel'),
     talentosPuntos: $('talentos-puntos'),
@@ -220,6 +224,70 @@
     cargarNivel(nivel.id);
     mostrarEstado('Nuevo ejercicio aleatorio cargado. ¡A por él!', 'info');
     CultivaEditor.enfocar();
+  }
+
+  /* ============ Sonido, insignias y mapa ============ */
+
+  function sonar(nombre) {
+    if (window.CultivaSonido) window.CultivaSonido.sonar(nombre);
+  }
+
+  function renderSonido() {
+    if (!el.botonSonido) return;
+    const activo = estado.sonido !== false;
+    el.botonSonido.textContent = activo ? 'Sonido: sí' : 'Sonido: no';
+    el.botonSonido.setAttribute('aria-pressed', String(activo));
+    if (window.CultivaSonido) window.CultivaSonido.activar(activo);
+  }
+
+  function reclamarInsignias() {
+    if (!window.CultivaInsignias) return [];
+    estado.insignias = Array.isArray(estado.insignias) ? estado.insignias : [];
+    const nuevas = window.CultivaInsignias.evaluar(estado);
+    if (nuevas.length) {
+      estado.insignias = Array.from(new Set([...estado.insignias, ...nuevas]));
+      guardar();
+      renderInsignias();
+      sonar('insignia');
+    }
+    return nuevas;
+  }
+
+  function renderInsignias() {
+    if (el.insigniasContenedor && window.CultivaInsignias) {
+      window.CultivaInsignias.render(el.insigniasContenedor, estado);
+    }
+  }
+
+  function renderMapa() {
+    if (!el.mapaContenedor || !window.CultivaMapa) return;
+    window.CultivaMapa.render(el.mapaContenedor, {
+      modo: estado.modo,
+      estado,
+      niveles: window.NIVELES,
+      granja: window.GRANJA_NIVELES || [],
+      estaDesbloqueado,
+      granjaDesbloqueada,
+      alElegir: (modo, id) => {
+        mostrarVista('jugar');
+        if (modo === 'granja') {
+          if (estado.modo !== 'granja') cambiarModo('granja');
+          if (granjaDesbloqueada(id)) cargarGranja(id);
+        } else {
+          if (estado.modo !== 'fundamentos') cambiarModo('fundamentos');
+          cargarNivel(id);
+        }
+      },
+    });
+  }
+
+  if (el.botonSonido) {
+    el.botonSonido.addEventListener('click', () => {
+      estado.sonido = estado.sonido === false;
+      guardar();
+      renderSonido();
+      if (estado.sonido !== false) sonar('talento');
+    });
   }
 
   /* ============ Render del jugador ============ */
@@ -502,6 +570,17 @@
       el.resultado.appendChild(concepto);
     }
 
+    if (datos.insigniasNuevas && datos.insigniasNuevas.length) {
+      const nombres = datos.insigniasNuevas.map((id) => {
+        const def = window.CultivaInsignias && window.CultivaInsignias.definicion(id);
+        return def ? def.nombre : id;
+      }).join(', ');
+      const linea = document.createElement('p');
+      linea.className = 'resultado-subida';
+      linea.textContent = `Insignia${datos.insigniasNuevas.length > 1 ? 's' : ''} desbloqueada${datos.insigniasNuevas.length > 1 ? 's' : ''}: ${nombres}.`;
+      el.resultado.appendChild(linea);
+    }
+
     if (puntosGanados > 0) {
       const subida = document.createElement('p');
       subida.className = 'resultado-subida';
@@ -725,6 +804,8 @@
     const nivelDespues = nivelJugador();
     const puntosGanados = nivelDespues - nivelAntes;
 
+    const insigniasNuevas = reclamarInsignias();
+
     renderJugador();
     renderGranjaNav();
     renderSangria();
@@ -739,6 +820,7 @@
       mejorXP: entrega.mejorXP,
       puntosGanados,
       nivelDespues,
+      insigniasNuevas,
     });
     return { nuevoReto, xpGanada: entrega.xpGanada, mismoCodigo: entrega.mismoCodigo, puntosGanados };
   }
@@ -776,6 +858,7 @@
       pintarGranja(mundoDeGranja(ejercicio), ejercicio);
       renderPantalla([], 'error');
       perderChispa();
+      sonar('error');
       const mensaje = formatearError(error);
       agregarConsola(`✖ ${mensaje}`, 'error');
       mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
@@ -803,9 +886,11 @@
       if (info.xpGanada > 0) aviso = info.nuevoReto ? `✔ ¡Reto completado! +${info.xpGanada} XP` : `✔ ¡Objetivo cumplido! +${info.xpGanada} XP`;
       else aviso = '✔ Correcto, pero sin XP nueva: este reto ya te dio XP con este mismo código.';
       if (info.puntosGanados > 0) aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
+      sonar(info.puntosGanados > 0 ? 'nivel' : 'exito');
       mostrarEstado(aviso, 'exito');
     } else {
       perderChispa();
+      sonar('error');
       const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
       agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
       mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
@@ -958,6 +1043,8 @@
     const nivelDespues = nivelJugador();
     const puntosGanados = nivelDespues - nivelAntes;
 
+    const insigniasNuevas = reclamarInsignias();
+
     renderJugador();
     renderNivelesNav();
     renderSangria();
@@ -973,6 +1060,7 @@
       mejorXP: entrega.mejorXP,
       puntosGanados,
       nivelDespues,
+      insigniasNuevas,
     });
     return { nuevoNivel, xpGanada: entrega.xpGanada, mismoCodigo: entrega.mismoCodigo, mejorXP: entrega.mejorXP, puntosGanados };
   }
@@ -1016,6 +1104,7 @@
     } catch (error) {
       renderPantalla([], 'error');
       perderChispa();
+      sonar('error');
       const mensaje = formatearError(error);
       agregarConsola(`✖ ${mensaje}`, 'error');
       mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
@@ -1051,9 +1140,11 @@
       if (info.puntosGanados > 0) {
         aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
       }
+      sonar(info.puntosGanados > 0 ? 'nivel' : 'exito');
       mostrarEstado(aviso, 'exito');
     } else {
       perderChispa();
+      sonar('error');
       const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
       agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
       mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
@@ -1109,6 +1200,10 @@
     renderJugador();
     renderTalentos();
     renderSangria();
+    renderInsignias();
+    sonar('talento');
+    reclamarInsignias();
+    mostrarEstado(`Talento aprendido: ${talento.nombre}.`, 'exito');
   }
 
   function renderTalentos() {
@@ -1259,12 +1354,14 @@
       pestana.tabIndex = activa ? 0 : -1;
     }
     el.vistaJugar.hidden = nombre !== 'jugar';
+    el.vistaMapa.hidden = nombre !== 'mapa';
     el.vistaGuia.hidden = nombre !== 'guia';
     el.vistaTalentos.hidden = nombre !== 'talentos';
 
     if (nombre === 'jugar') CultivaEditor.refrescar();
+    if (nombre === 'mapa') renderMapa();
     if (nombre === 'guia') renderGuia();
-    if (nombre === 'talentos') renderTalentos();
+    if (nombre === 'talentos') { renderTalentos(); renderInsignias(); }
   }
 
   /* ============ Inicio ============ */
@@ -1277,6 +1374,18 @@
       autoSangriaActiva: () => tieneTalento('auto-sangria') && estado.autoSangria,
       alEscribir: alEscribirEditor,
     });
+
+    if (window.CultivaSonido) window.CultivaSonido.init({ activo: estado.sonido !== false });
+    if (el.botonSonido) renderSonido();
+
+    if (window.CultivaInsignias) {
+      estado.insignias = Array.isArray(estado.insignias) ? estado.insignias : [];
+      const iniciales = window.CultivaInsignias.evaluar(estado);
+      if (iniciales.length) {
+        estado.insignias = Array.from(new Set([...estado.insignias, ...iniciales]));
+        guardar();
+      }
+    }
 
     renderJugador();
     renderTalentos();

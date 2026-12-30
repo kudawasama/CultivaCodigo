@@ -26,6 +26,8 @@
       ejercicios: {},  // { 'nivelId:semilla': { mejorXP, codigo } }
       modo: 'fundamentos',
       granja: { actualId: 101, completados: [] },
+      sonido: true,
+      insignias: [],
     };
   }
 
@@ -124,6 +126,10 @@
         ejercicios: limpiarEjercicios(datos),
         modo: datos.modo === 'granja' ? 'granja' : 'fundamentos',
         granja: limpiarGranja(datos),
+        sonido: typeof datos.sonido === 'boolean' ? datos.sonido : true,
+        insignias: Array.isArray(datos.insignias)
+          ? Array.from(new Set(datos.insignias.filter((i) => typeof i === 'string' && i.length <= 40)))
+          : [],
       };
     }
 

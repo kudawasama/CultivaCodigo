@@ -47,11 +47,12 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Progresión por experiencia (no por ejercicio)**: cada ejercicio da XP base (50–500) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código.
 - **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (9 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo)… Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
-- **Persistencia local** en `localStorage` (versión 5: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel, modo activo y progreso de la granja; migra desde v4 y v3).
+- **Persistencia local** en `localStorage` (versión 5: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel, modo activo, progreso de la granja, sonido e insignias; migra desde v4 y v3).
 - **Cuentas y progreso en servidor (opcional)**: registro/login, sesión con token (hash SHA-256 en servidor, contraseñas con `scrypt`), sincronización del progreso entre dispositivos y modo local si no hay servidor. La demo estática de GitHub Pages funciona sin cuentas; para usarlas hay que ejecutar el servidor incluido (ver abajo).
 - **PWA / offline**: `manifest.webmanifest`, iconos PNG/SVG y service worker (`sw.js`) que precarga el shell; navegación red-primero con respaldo en caché, estáticos caché-primero y la API nunca se cachea. Instalable y jugable sin conexión (se registra en https/localhost).
 - **Accesibilidad y móvil**: pestañas navegables con flechas/`Home`/`End`, `Esc` sale del editor, diálogo nativo de cuenta, foco visible, y en móvil inputs a 16 px (sin zoom en iOS) y objetivos táctiles de 44 px.
 - **Modo Granja (Fase 5)**: escenario 2D en canvas con 5 retos propios (tierra, siembra y riego, turnos y cosecha, granja automática y jefe) usando la API `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()` y `cosechar(x, y)`. Selector de modo (Fundamentos / Granja) en la cabecera; comparte editor, chispas, pistas, XP y talentos.
+- **RPG (Fase 4)**: **sonido** sintetizado con Web Audio (sin archivos; botón Sonido sí/no persistido), **mapa de aventura** por 5 bloques temáticos (pestaña Mapa; en modo Granja muestra sus 5 retos), e **insignias** (9 logros que se reclaman solos al cumplir condiciones y se muestran en Talentos).
 - **Licencia MIT** (`LICENSE`), guía de contribución (`CONTRIBUTING.md`) y ADR del lenguaje (`docs/adr/0001-interprete-propio.md`).
 
 ## Cuentas y backend
@@ -75,7 +76,7 @@ npm test
 # equivale a: node tests/run.js && node tests/server.test.js
 ```
 
-- `tests/run.js`: **136 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas y 5 retos del modo Granja).
+- `tests/run.js`: **141 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas, 5 retos del modo Granja e insignias).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
 
 Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
@@ -105,6 +106,9 @@ js/
     highlight.js        Resaltado de sintaxis (puro)
     editor.js           Editor: resaltado, altura, Tab/Shift+Tab, auto-sangría, línea de error
     auth.js             UI de cuenta y sincronización con el servidor
+    sonido.js           Efectos de sonido sintetizados (Web Audio)
+    mapa.js             Mapa de niveles/retos por bloques temáticos
+    insignias.js        Definiciones, evaluación y render de insignias
     app.js              Estado, misión, pantalla, consola, guía, talentos, variantes
 server/
   index.js              Arranque HTTP
@@ -137,7 +141,7 @@ Todo lo que falta para cerrar la pre-alfa (currículo, evaluación, cuentas, RPG
 
 - Desplegar el backend de cuentas en un hosting (hoy se ejecuta en local con `npm start`).
 - Probar en un dispositivo móvil real y revisar con lector de pantalla (queda pendiente de verificación física).
-- RPG: habilidades restantes (temas visuales, mascota), sonido, mapa de niveles e insignias.
+- RPG: habilidades restantes (temas visuales, mascota, deshacer).
 - Opcional: autocompletado, plantilla de issues, más retos de granja.
 - Revisar al cambiar el shell: subir `VERSION` en `sw.js` y actualizar `RECURSOS`.
 

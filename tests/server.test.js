@@ -37,6 +37,8 @@ function progresoDemo(extra) {
     ejercicios: { '1:12345': { mejorXP: 60, codigo: 'print(7 + 5)\nprint(10 - 3)' } },
     modo: 'fundamentos',
     granja: { actualId: 101, completados: [] },
+    sonido: true,
+    insignias: [],
     ...(extra || {}),
   };
 }

@@ -28,6 +28,8 @@ function progresoVacio() {
     ejercicios: {},
     modo: 'fundamentos',
     granja: { actualId: 101, completados: [] },
+    sonido: true,
+    insignias: [],
   };
 }
 
@@ -86,6 +88,11 @@ function normalizarProgreso(entrada) {
 
   const autoSangria = typeof entrada.autoSangria === 'boolean' ? entrada.autoSangria : true;
   const modo = entrada.modo === 'granja' ? 'granja' : 'fundamentos';
+  const sonido = typeof entrada.sonido === 'boolean' ? entrada.sonido : true;
+  if (entrada.insignias !== undefined && !Array.isArray(entrada.insignias)) invalido('insignias');
+  const insignias = Array.isArray(entrada.insignias)
+    ? Array.from(new Set(entrada.insignias.filter((i) => typeof i === 'string' && /^[a-z0-9-]{1,40}$/.test(i)))).slice(0, 50)
+    : [];
 
   const granja = { actualId: 101, completados: [] };
   if (entrada.granja !== undefined && !esObjetoPlano(entrada.granja)) invalido('granja');
@@ -111,6 +118,8 @@ function normalizarProgreso(entrada) {
     ejercicios,
     modo,
     granja,
+    sonido,
+    insignias,
   };
 }
 

@@ -14,6 +14,7 @@ require(path.join(__dirname, '..', 'js', 'game', 'levels.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'progression.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'world.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'farm.js'));
+require(path.join(__dirname, '..', 'js', 'ui', 'insignias.js'));
 const Progression = global.Progresion;
 
 let pasadas = 0;
@@ -583,6 +584,55 @@ grupo('Granja — retos del modo granja', () => {
 
   prueba('granja: error amable al plantar semilla sin tierra', () => {
     assert.throws(() => correrGranja(GRANJA_NIVELES[0], 'poner(0, 0, "semilla")'), /tierra/);
+  });
+});
+
+grupo('Insignias — definiciones y desbloqueo', () => {
+  const base = (extra) => ({
+    xp: 0,
+    completados: [],
+    talentosComprados: [],
+    ejercicios: {},
+    granja: { actualId: 101, completados: [] },
+    insignias: [],
+    ...(extra || {}),
+  });
+
+  prueba('9 definiciones únicas con textos y comprobación', () => {
+    assert.strictEqual(CultivaInsignias.DEFINICIONES.length, 9);
+    const ids = CultivaInsignias.DEFINICIONES.map((d) => d.id);
+    assert.strictEqual(new Set(ids).size, ids.length);
+    for (const d of CultivaInsignias.DEFINICIONES) {
+      assert.ok(d.nombre && d.descripcion && d.runa, 'textos de ' + d.id);
+      assert.strictEqual(typeof d.comprobar, 'function', 'comprobar de ' + d.id);
+    }
+  });
+
+  prueba('estado vacío no desbloquea insignias', () => {
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base()), []);
+  });
+
+  prueba('primer nivel y práctica (5 ejercicios distintos)', () => {
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [1] })), ['primer-hechizo']);
+    const ejercicios = {};
+    for (let i = 1; i <= 5; i++) ejercicios[i + ':1'] = { mejorXP: 10, codigo: 'x' };
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ ejercicios })), ['practicante']);
+  });
+
+  prueba('jefes, granja, talentos y leyenda', () => {
+    assert.ok(CultivaInsignias.evaluar(base({ completados: [12] })).includes('jefe-operaciones'));
+    assert.ok(CultivaInsignias.evaluar(base({ completados: [17] })).includes('jefe-control'));
+    assert.ok(CultivaInsignias.evaluar(base({ completados: [21] })).includes('jefe-funciones'));
+    assert.ok(CultivaInsignias.evaluar(base({ granja: { actualId: 101, completados: [101] } })).includes('granjero'));
+    assert.ok(CultivaInsignias.evaluar(base({ granja: { actualId: 105, completados: [101, 102, 103, 104, 105] } })).includes('cosecha-maestra'));
+    assert.ok(CultivaInsignias.evaluar(base({ talentosComprados: ['revisor', 'cuaderno', 'mochila'] })).includes('coleccionista'));
+    assert.ok(CultivaInsignias.evaluar(base({ xp: Progression.xpParaNivel(12) })).includes('leyenda'));
+  });
+
+  prueba('evaluar no repite insignias ya ganadas', () => {
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [1], insignias: ['primer-hechizo'] })), []);
+    assert.strictEqual(CultivaInsignias.definicion('primer-hechizo').nombre, 'Primer hechizo');
+    assert.strictEqual(CultivaInsignias.definicion('no-existe'), null);
   });
 });
 
