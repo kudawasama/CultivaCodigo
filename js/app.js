@@ -193,7 +193,7 @@
     el.editor.focus();
     const fin = el.editor.value.length;
     el.editor.setSelectionRange(fin, fin);
-    mostrarEstado('Código cargado en el editor. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo.', 'info');
+    mostrarEstado('Código cargado en el editor. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo. Ojo: cargar la solución quita el bonus «sin cargar solución» (+10 % de XP) en este reto.', 'info');
   }
 
   el.editor.addEventListener('keydown', (evento) => {
@@ -303,8 +303,27 @@
   /* ============ Chispas (intentos con XP en riesgo) ============ */
 
   function renderChispas() {
-    el.chispas.textContent = chispas > 0 ? `Chispas: ${chispas}/${chispasMaxSesion}` : `Sin chispas (0/${chispasMaxSesion})`;
+    el.chispas.replaceChildren();
+    const texto = document.createElement('span');
+    texto.className = 'chispas-texto';
+    texto.textContent = chispas > 0 ? 'Chispas' : 'Sin chispas';
+    el.chispas.appendChild(texto);
+
+    for (let i = 0; i < chispasMaxSesion; i++) {
+      const punto = document.createElement('span');
+      punto.className = `chispa-punto${i < chispas ? '' : ' apagada'}`;
+      punto.setAttribute('aria-hidden', 'true');
+      punto.textContent = '●';
+      el.chispas.appendChild(punto);
+    }
+
+    const contador = document.createElement('span');
+    contador.className = 'chispas-contador';
+    contador.textContent = `${chispas}/${chispasMaxSesion}`;
+    el.chispas.appendChild(contador);
+
     el.chispas.classList.toggle('sin-chispas', chispas <= 0);
+    el.chispas.setAttribute('aria-label', `Chispas restantes: ${chispas} de ${chispasMaxSesion}`);
     el.botonEjecutar.disabled = chispas <= 0;
     el.botonReintentar.hidden = chispas > 0;
   }
@@ -478,16 +497,28 @@
     const xp = document.createElement('p');
     xp.className = 'resultado-xp';
     if (mejora > 0) {
-      xp.textContent = `+${mejora} XP${nuevo ? '' : ' (mejoraste tu marca)'}`;
+      xp.textContent = `+${mejora} XP acreditada${nuevo ? '' : ' (mejoraste tu marca)'}`;
     } else {
-      xp.textContent = `Sin XP nueva · tu mejor marca en este reto es ${mejorAnterior} XP`;
+      xp.textContent = `Sin XP nueva · esta ronda daba ${recompensa.xp} XP`;
     }
     el.resultado.appendChild(xp);
+
+    const marca = document.createElement('p');
+    marca.className = 'resultado-detalle';
+    marca.textContent = `Recompensa de esta ronda: ${recompensa.xp} XP · mejor marca del reto: ${Math.max(mejorAnterior, recompensa.xp)} XP`;
+    el.resultado.appendChild(marca);
 
     const detalle = document.createElement('p');
     detalle.className = 'resultado-detalle';
     detalle.textContent = recompensa.detalle;
     el.resultado.appendChild(detalle);
+
+    if (!nuevo && mejora === 0) {
+      const nota = document.createElement('p');
+      nota.className = 'resultado-detalle';
+      nota.textContent = 'Este reto ya estaba superado: solo se acredita XP si superas tu mejor marca. Las chispas y pistas sí cambian la recompensa de la ronda (se ve arriba).';
+      el.resultado.appendChild(nota);
+    }
 
     if (nuevo) {
       const concepto = document.createElement('p');
@@ -612,7 +643,12 @@
     }
 
     el.listaPistas.appendChild(item);
-    if (pistasMostradas < nivel.pistas.length) pistasUsadas++;
+    if (pistasMostradas < nivel.pistas.length) {
+      pistasUsadas++;
+      mostrarEstado(`Pista ${pistasMostradas + 1} de ${nivel.pistas.length} revelada. Ojo: usar pistas quita el bonus «sin pistas» (+10 % de XP) en este reto.`, 'info');
+    } else {
+      mostrarEstado('Consejo del Cuaderno revelado (no cuenta como pista para el bonus de XP).', 'info');
+    }
     pistasMostradas++;
     if (pistasMostradas >= pistas.length) {
       el.botonPista.disabled = true;
@@ -654,7 +690,7 @@
     renderTalentos();
     renderGuia();
     mostrarResultado({ nivel, nuevo, recompensa, mejora, mejorAnterior, puntosGanados, nivelDespues });
-    return { nuevo, mejora, puntosGanados };
+    return { nuevo, mejora, puntosGanados, mejorAnterior, recompensa };
   }
 
   function ejecutarCodigo() {
@@ -725,7 +761,7 @@
           ? `✔ ¡Nivel completado! +${info.mejora} XP`
           : `✔ ¡Objetivo cumplido! +${info.mejora} XP (mejoraste tu marca)`;
       } else {
-        aviso = '✔ Objetivo cumplido. Sin XP nueva: ya tenías esa marca o mejor.';
+        aviso = `✔ Objetivo cumplido. Esta ronda daba ${info.recompensa.xp} XP, pero tu mejor marca es ${info.mejorAnterior} XP: no se acredita XP nueva.`;
       }
       if (info.puntosGanados > 0) {
         aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;

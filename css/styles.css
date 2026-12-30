@@ -544,6 +544,7 @@ button {
 .chispas {
   display: inline-flex;
   align-items: center;
+  gap: 0.12rem;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--borde);
@@ -552,6 +553,27 @@ button {
   font-weight: 700;
   color: var(--dorado);
   white-space: nowrap;
+}
+
+.chispas-texto {
+  margin-right: 0.25rem;
+}
+
+.chispas-contador {
+  margin-left: 0.25rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.chispa-punto {
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--dorado);
+}
+
+.chispa-punto.apagada {
+  color: var(--texto-tenue);
+  opacity: 0.45;
 }
 
 .chispas.sin-chispas {
