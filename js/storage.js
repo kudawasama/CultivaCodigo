@@ -3,14 +3,16 @@
  * En la pre-alfa se guarda en localStorage; la capa está aislada para conectar un backend
  * (cuentas de usuario) más adelante sin tocar el resto del juego.
  *
- * v3: progresión por XP con talentos por puntos (la v2 era el currículo de
- * fundamentos sin talentos comprables; se descarta al cambiar de versión).
+ * v4: ejercicios aleatorios por nivel (variantes) y registro por ejercicio
+ * (mejor marca + último código que dio XP). Migra desde v3 conservando XP,
+ * niveles completados, talentos y códigos.
  */
 (function (global) {
   'use strict';
 
-  const CLAVE = 'cultivacodigo.progreso.v3';
-  const VERSION = 3;
+  const CLAVE = 'cultivacodigo.progreso.v4';
+  const CLAVE_ANTERIOR = 'cultivacodigo.progreso.v3';
+  const VERSION = 4;
 
   function estadoInicial() {
     return {
@@ -21,53 +23,83 @@
       talentosComprados: [],
       codigos: {},
       autoSangria: true,
-      mejorXP: {},
+      variantes: {},   // { [nivelId]: semilla }
+      ejercicios: {},  // { 'nivelId:semilla': { mejorXP, codigo } }
     };
+  }
+
+  function limpiarCodigos(datos) {
+    const codigos = {};
+    if (datos && datos.codigos && typeof datos.codigos === 'object') {
+      for (const clave of Object.keys(datos.codigos)) {
+        if (typeof datos.codigos[clave] === 'string') codigos[clave] = datos.codigos[clave];
+      }
+    }
+    return codigos;
+  }
+
+  function limpiarTalentos(datos) {
+    return Array.isArray(datos && datos.talentosComprados)
+      ? Array.from(new Set(datos.talentosComprados.filter((t) => typeof t === 'string')))
+      : [];
+  }
+
+  function limpiarCompletados(datos) {
+    return Array.isArray(datos && datos.completados)
+      ? datos.completados.filter((id) => Number.isInteger(id))
+      : [];
   }
 
   function normalizar(datos) {
     const base = estadoInicial();
-    if (!datos || typeof datos !== 'object' || datos.version !== VERSION) return base;
+    if (!datos || typeof datos !== 'object') return base;
 
-    const xp = Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0;
-    const nivelActual = Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1;
-    const completados = Array.isArray(datos.completados)
-      ? datos.completados.filter((id) => Number.isInteger(id))
-      : [];
-    const talentosComprados = Array.isArray(datos.talentosComprados)
-      ? Array.from(new Set(datos.talentosComprados.filter((t) => typeof t === 'string')))
-      : [];
+    // Migración desde v3 (se conserva la parte de RPG y se vacían los ejercicios).
+    if (datos.version === 3) {
+      return {
+        ...base,
+        xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
+        nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
+        completados: limpiarCompletados(datos),
+        talentosComprados: limpiarTalentos(datos),
+        codigos: limpiarCodigos(datos),
+        autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
+      };
+    }
 
-    const codigos = {};
-    if (datos.codigos && typeof datos.codigos === 'object') {
-      for (const clave of Object.keys(datos.codigos)) {
-        if (typeof datos.codigos[clave] === 'string') {
-          codigos[clave] = datos.codigos[clave];
+    if (datos.version !== VERSION) return base;
+
+    const variantes = {};
+    if (datos.variantes && typeof datos.variantes === 'object') {
+      for (const clave of Object.keys(datos.variantes)) {
+        const semilla = Number(datos.variantes[clave]);
+        if (Number.isInteger(Number(clave)) && Number.isInteger(semilla) && semilla > 0) {
+          variantes[clave] = semilla;
         }
       }
     }
 
-    const mejorXP = {};
-    if (datos.mejorXP && typeof datos.mejorXP === 'object') {
-      for (const clave of Object.keys(datos.mejorXP)) {
-        const valor = datos.mejorXP[clave];
-        if (Number.isInteger(Number(clave)) && Number.isFinite(valor) && valor >= 0) {
-          mejorXP[clave] = Math.floor(valor);
-        }
+    const ejercicios = {};
+    if (datos.ejercicios && typeof datos.ejercicios === 'object') {
+      for (const clave of Object.keys(datos.ejercicios)) {
+        const registro = datos.ejercicios[clave];
+        if (!/^\d+:\d+$/.test(clave) || !registro || typeof registro !== 'object') continue;
+        const mejorXP = Number(registro.mejorXP);
+        if (!Number.isFinite(mejorXP) || mejorXP < 0 || typeof registro.codigo !== 'string') continue;
+        ejercicios[clave] = { mejorXP: Math.floor(mejorXP), codigo: registro.codigo };
       }
     }
-
-    const autoSangria = typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true;
 
     return {
       version: VERSION,
-      xp,
-      nivelActual,
-      completados,
-      talentosComprados,
-      codigos,
-      autoSangria,
-      mejorXP,
+      xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
+      nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
+      completados: limpiarCompletados(datos),
+      talentosComprados: limpiarTalentos(datos),
+      codigos: limpiarCodigos(datos),
+      autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
+      variantes,
+      ejercicios,
     };
   }
 
@@ -79,8 +111,10 @@
     cargar() {
       try {
         const texto = global.localStorage.getItem(CLAVE);
-        if (!texto) return estadoInicial();
-        return normalizar(JSON.parse(texto));
+        if (texto) return normalizar(JSON.parse(texto));
+        const anterior = global.localStorage.getItem(CLAVE_ANTERIOR);
+        if (anterior) return normalizar(JSON.parse(anterior));
+        return estadoInicial();
       } catch (error) {
         return estadoInicial();
       }

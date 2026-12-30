@@ -31,6 +31,7 @@
     misionEsperado: $('mision-esperado'),
     misionEsperadoCodigo: $('mision-esperado-codigo'),
     botonGuia: $('boton-guia'),
+    botonVariante: $('boton-variante'),
     botonPista: $('boton-pista'),
     listaPistas: $('lista-pistas'),
     editor: $('editor'),
@@ -62,6 +63,7 @@
   let temporizadorGuardado = null;
   let temporizadorAltura = null;
   let lineaError = null;
+  let varianteActual = null;
 
   /* Sesión del reto actual (no se persiste) */
   let chispas = 3;
@@ -250,6 +252,41 @@
     window.Progreso.guardar(estado);
   }
 
+  /* ============ Ejercicios aleatorios (variantes) ============ */
+
+  function nuevaSemilla() {
+    return Math.floor(Math.random() * 0x7FFFFFFF) + 1;
+  }
+
+  function claveEjercicio(nivelId, semilla) {
+    return `${nivelId}:${semilla}`;
+  }
+
+  function semillaDeNivel(nivel) {
+    let semilla = estado.variantes[nivel.id];
+    if (!Number.isInteger(semilla) || semilla <= 0) {
+      semilla = nuevaSemilla();
+      estado.variantes[nivel.id] = semilla;
+    }
+    return semilla;
+  }
+
+  function rotarVariante(nivelId) {
+    let semilla = nuevaSemilla();
+    while (semilla === estado.variantes[nivelId]) semilla = nuevaSemilla();
+    estado.variantes[nivelId] = semilla;
+    delete estado.codigos[nivelId];
+    guardar();
+  }
+
+  function pedirOtroEjercicio() {
+    const nivel = nivelActual();
+    rotarVariante(nivel.id);
+    cargarNivel(nivel.id);
+    mostrarEstado('Nuevo ejercicio aleatorio cargado. ¡A por él!', 'info');
+    el.editor.focus();
+  }
+
   /* ============ Render del jugador ============ */
 
   function renderJugador() {
@@ -295,7 +332,12 @@
       boton.disabled = !estaDesbloqueado(nivel.id);
       boton.setAttribute('aria-label', `Nivel ${nivel.id}: ${nivel.titulo}${completado ? ' (completado)' : ''}`);
       if (actual) boton.setAttribute('aria-current', 'true');
-      boton.addEventListener('click', () => cargarNivel(nivel.id));
+      boton.addEventListener('click', () => {
+        if (nivel.id !== estado.nivelActual && estado.completados.includes(nivel.id)) {
+          rotarVariante(nivel.id);
+        }
+        cargarNivel(nivel.id);
+      });
       el.nivelesNav.appendChild(boton);
     }
   }
@@ -485,27 +527,29 @@
   }
 
   function mostrarResultado(datos) {
-    const { nivel, nuevo, recompensa, mejora, mejorAnterior, puntosGanados, nivelDespues } = datos;
+    const { nivel, nuevoNivel, recompensa, xpGanada, mismoCodigo, mejorXP, puntosGanados, nivelDespues } = datos;
     el.resultado.replaceChildren();
     el.resultado.className = 'resultado';
 
     const titulo = document.createElement('p');
     titulo.className = 'resultado-titulo';
-    titulo.textContent = nuevo ? '¡Nivel completado!' : '¡Objetivo cumplido!';
+    if (nuevoNivel) titulo.textContent = '¡Nivel completado!';
+    else if (xpGanada > 0) titulo.textContent = '¡Objetivo cumplido!';
+    else titulo.textContent = '¡Correcto, pero sin XP nueva!';
     el.resultado.appendChild(titulo);
 
     const xp = document.createElement('p');
     xp.className = 'resultado-xp';
-    if (mejora > 0) {
-      xp.textContent = `+${mejora} XP acreditada${nuevo ? '' : ' (mejoraste tu marca)'}`;
+    if (xpGanada > 0) {
+      xp.textContent = `+${xpGanada} XP acreditada`;
     } else {
-      xp.textContent = `Sin XP nueva · esta ronda daba ${recompensa.xp} XP`;
+      xp.textContent = 'Sin XP nueva: este ejercicio ya te dio XP con este mismo código';
     }
     el.resultado.appendChild(xp);
 
     const marca = document.createElement('p');
     marca.className = 'resultado-detalle';
-    marca.textContent = `Recompensa de esta ronda: ${recompensa.xp} XP · mejor marca del reto: ${Math.max(mejorAnterior, recompensa.xp)} XP`;
+    marca.textContent = `Recompensa de esta ronda: ${recompensa.xp} XP · Mejor marca de este ejercicio: ${mejorXP} XP`;
     el.resultado.appendChild(marca);
 
     const detalle = document.createElement('p');
@@ -513,14 +557,14 @@
     detalle.textContent = recompensa.detalle;
     el.resultado.appendChild(detalle);
 
-    if (!nuevo && mejora === 0) {
+    if (mismoCodigo) {
       const nota = document.createElement('p');
       nota.className = 'resultado-detalle';
-      nota.textContent = 'Este reto ya estaba superado: solo se acredita XP si superas tu mejor marca. Las chispas y pistas sí cambian la recompensa de la ronda (se ve arriba).';
+      nota.textContent = 'Para volver a ganar XP en este mismo ejercicio cambia tu código (y que siga siendo correcto), o pulsa «Otro ejercicio» para recibir una variante nueva del mismo nivel.';
       el.resultado.appendChild(nota);
     }
 
-    if (nuevo) {
+    if (nuevoNivel) {
       const concepto = document.createElement('p');
       concepto.textContent = `Concepto dominado: ${nivel.concepto}.`;
       el.resultado.appendChild(concepto);
@@ -533,6 +577,19 @@
       el.resultado.appendChild(subida);
     }
 
+    const botones = document.createElement('div');
+    botones.className = 'resultado-botones';
+
+    const botonOtro = document.createElement('button');
+    botonOtro.type = 'button';
+    botonOtro.className = 'boton boton-secundario';
+    botonOtro.textContent = 'Otro ejercicio de este nivel';
+    botonOtro.addEventListener('click', () => {
+      mostrarVista('jugar');
+      pedirOtroEjercicio();
+    });
+    botones.appendChild(botonOtro);
+
     const siguiente = nivelPorId(nivel.id + 1);
     if (siguiente) {
       const boton = document.createElement('button');
@@ -543,12 +600,13 @@
         mostrarVista('jugar');
         cargarNivel(siguiente.id);
       });
-      el.resultado.appendChild(boton);
+      botones.appendChild(boton);
     } else {
       const final = document.createElement('p');
       final.textContent = '¡Has completado la pre-alfa! Muy pronto: el modo granja y más retos.';
-      el.resultado.appendChild(final);
+      botones.appendChild(final);
     }
+    el.resultado.appendChild(botones);
 
     el.resultado.hidden = false;
     try {
@@ -566,27 +624,29 @@
     if (!nivel || !estaDesbloqueado(id)) return;
 
     estado.nivelActual = id;
+    const semilla = semillaDeNivel(nivel);
+    varianteActual = nivel.generar(semilla);
     guardar();
 
     pistasMostradas = 0;
     el.listaPistas.replaceChildren();
-    el.botonPista.disabled = nivel.pistas.length === 0;
+    el.botonPista.disabled = false;
     el.botonPista.textContent = 'Ver pista';
 
-    el.misionNumero.textContent = `Nivel ${nivel.id} de ${window.NIVELES.length}`;
+    el.misionNumero.textContent = `Nivel ${nivel.id} de ${window.NIVELES.length} · ejercicio ${(semilla % 9000) + 1000}`;
     el.misionTitulo.textContent = nivel.titulo;
     el.misionEtiqueta.textContent = nivel.etiqueta;
     el.misionConcepto.textContent = nivel.concepto;
-    el.misionHistoria.textContent = nivel.historia;
-    el.misionObjetivo.textContent = nivel.objetivoTexto;
+    el.misionHistoria.textContent = varianteActual.historia;
+    el.misionObjetivo.textContent = varianteActual.objetivoTexto;
 
-    const tieneEsperado = Array.isArray(nivel.esperado) && nivel.esperado.length > 0;
+    const tieneEsperado = Array.isArray(varianteActual.esperado) && varianteActual.esperado.length > 0;
     el.misionEsperado.hidden = !tieneEsperado;
-    el.misionEsperadoCodigo.textContent = tieneEsperado ? nivel.esperado.join('\n') : '';
+    el.misionEsperadoCodigo.textContent = tieneEsperado ? varianteActual.esperado.join('\n') : '';
 
     lineaError = null;
     const codigoGuardado = estado.codigos[nivel.id];
-    el.editor.value = typeof codigoGuardado === 'string' ? codigoGuardado : nivel.codigoInicial;
+    el.editor.value = typeof codigoGuardado === 'string' ? codigoGuardado : varianteActual.codigoInicial;
     refrescarEditor();
 
     limpiarConsola();
@@ -603,11 +663,11 @@
   /* ============ Pistas (con talento «Cuaderno») ============ */
 
   function pistasDelNivel(nivel) {
-    const lista = nivel.pistas.slice();
+    const lista = varianteActual.pistas.map((pista) => ({ ...pista }));
     if (tieneTalento('cuaderno')) {
       lista.push({
         texto: `Consejo del Cuaderno: ${(nivel.explicacion || [])[0] || 'Repasa la lección en la Guía.'}`,
-        codigo: nivel.ejemplo,
+        codigo: varianteActual.ejemplo,
       });
     }
     return lista;
@@ -643,9 +703,10 @@
     }
 
     el.listaPistas.appendChild(item);
-    if (pistasMostradas < nivel.pistas.length) {
+    const originales = varianteActual.pistas.length;
+    if (pistasMostradas < originales) {
       pistasUsadas++;
-      mostrarEstado(`Pista ${pistasMostradas + 1} de ${nivel.pistas.length} revelada. Ojo: usar pistas quita el bonus «sin pistas» (+10 % de XP) en este reto.`, 'info');
+      mostrarEstado(`Pista ${pistasMostradas + 1} de ${originales} revelada. Ojo: usar pistas quita el bonus «sin pistas» (+10 % de XP) en este ejercicio.`, 'info');
     } else {
       mostrarEstado('Consejo del Cuaderno revelado (no cuenta como pista para el bonus de XP).', 'info');
     }
@@ -671,14 +732,16 @@
     });
   }
 
-  function completarNivel(nivel, recompensa) {
-    const nuevo = !estado.completados.includes(nivel.id);
+  function completarNivel(nivel, variante, recompensa, codigo) {
+    const clave = claveEjercicio(nivel.id, variante.semilla);
+    const registro = estado.ejercicios[clave] || null;
+    const entrega = P.registrarSolucion(registro, codigo, recompensa.xp);
+    estado.ejercicios[clave] = entrega.nuevoRegistro;
+
     const nivelAntes = nivelJugador();
-    const mejorAnterior = estado.mejorXP[nivel.id] || 0;
-    const mejora = Math.max(0, recompensa.xp - mejorAnterior);
-    if (recompensa.xp > mejorAnterior) estado.mejorXP[nivel.id] = recompensa.xp;
-    if (nuevo) estado.completados.push(nivel.id);
-    estado.xp += mejora;
+    const nuevoNivel = !estado.completados.includes(nivel.id);
+    if (nuevoNivel) estado.completados.push(nivel.id);
+    estado.xp += entrega.xpGanada;
     guardar();
 
     const nivelDespues = nivelJugador();
@@ -689,8 +752,18 @@
     renderSangria();
     renderTalentos();
     renderGuia();
-    mostrarResultado({ nivel, nuevo, recompensa, mejora, mejorAnterior, puntosGanados, nivelDespues });
-    return { nuevo, mejora, puntosGanados, mejorAnterior, recompensa };
+    mostrarResultado({
+      nivel,
+      variante,
+      nuevoNivel,
+      recompensa,
+      xpGanada: entrega.xpGanada,
+      mismoCodigo: entrega.mismoCodigo,
+      mejorXP: entrega.mejorXP,
+      puntosGanados,
+      nivelDespues,
+    });
+    return { nuevoNivel, xpGanada: entrega.xpGanada, mismoCodigo: entrega.mismoCodigo, mejorXP: entrega.mejorXP, puntosGanados };
   }
 
   function ejecutarCodigo() {
@@ -746,7 +819,7 @@
 
     let chequeo;
     try {
-      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
+      chequeo = varianteActual.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
     } catch (error) {
       chequeo = { ok: false, detalle: 'No pude comprobar el objetivo. Revisa tu código.' };
     }
@@ -754,14 +827,14 @@
     if (chequeo.ok) {
       agregarConsola('✔ Objetivo cumplido.', 'exito');
       const recompensa = calcularRecompensa(nivel);
-      const info = completarNivel(nivel, recompensa);
+      const info = completarNivel(nivel, varianteActual, recompensa, codigo);
       let aviso;
-      if (info.mejora > 0) {
-        aviso = info.nuevo
-          ? `✔ ¡Nivel completado! +${info.mejora} XP`
-          : `✔ ¡Objetivo cumplido! +${info.mejora} XP (mejoraste tu marca)`;
+      if (info.xpGanada > 0) {
+        aviso = info.nuevoNivel
+          ? `✔ ¡Nivel completado! +${info.xpGanada} XP`
+          : `✔ ¡Objetivo cumplido! +${info.xpGanada} XP`;
       } else {
-        aviso = `✔ Objetivo cumplido. Esta ronda daba ${info.recompensa.xp} XP, pero tu mejor marca es ${info.mejorAnterior} XP: no se acredita XP nueva.`;
+        aviso = '✔ Correcto, pero sin XP nueva: este ejercicio ya te dio XP con este mismo código. Cámbialo o pide «Otro ejercicio».';
       }
       if (info.puntosGanados > 0) {
         aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
@@ -799,7 +872,7 @@
   el.botonRestaurar.addEventListener('click', () => {
     const nivel = nivelActual();
     lineaError = null;
-    el.editor.value = nivel.codigoInicial;
+    el.editor.value = varianteActual ? varianteActual.codigoInicial : '';
     refrescarEditor();
     delete estado.codigos[nivel.id];
     guardar();
@@ -911,15 +984,15 @@
 
   /* ============ Guía del aprendiz ============ */
 
-  function renderExplicacion(contenedorTexto, contenedorEjemplo, nivel) {
+  function renderExplicacion(contenedorTexto, contenedorEjemplo, nivel, ejemploCodigo) {
     contenedorTexto.replaceChildren();
     for (const parrafo of nivel.explicacion || []) {
       const p = document.createElement('p');
       p.textContent = parrafo;
       contenedorTexto.appendChild(p);
     }
-    if (nivel.ejemplo) {
-      contenedorEjemplo.innerHTML = resaltarCodigo(nivel.ejemplo);
+    if (ejemploCodigo) {
+      contenedorEjemplo.innerHTML = resaltarCodigo(ejemploCodigo);
       contenedorEjemplo.hidden = false;
     } else {
       contenedorEjemplo.hidden = true;
@@ -933,7 +1006,7 @@
     el.guiaActualTitulo.textContent = nivel.titulo;
     el.guiaActualEtiqueta.textContent = nivel.etiqueta;
     el.guiaActualConcepto.textContent = nivel.concepto;
-    renderExplicacion(el.guiaActualCuerpo, el.guiaActualEjemplo, nivel);
+    renderExplicacion(el.guiaActualCuerpo, el.guiaActualEjemplo, nivel, varianteActual ? varianteActual.ejemplo : '');
 
     el.guiaLecciones.replaceChildren();
     const otras = window.NIVELES.filter((n) => estado.completados.includes(n.id) && n.id !== nivel.id);
@@ -956,7 +1029,7 @@
       cuerpo.className = 'guia-texto';
       const ejemplo = document.createElement('pre');
       ejemplo.className = 'guia-codigo';
-      renderExplicacion(cuerpo, ejemplo, otra);
+      renderExplicacion(cuerpo, ejemplo, otra, otra.generar(1).ejemplo);
       detalles.append(cuerpo, ejemplo);
       el.guiaLecciones.appendChild(detalles);
     }
@@ -1001,6 +1074,8 @@
         // Sin scroll automático si el navegador no lo soporta.
       }
     });
+
+    el.botonVariante.addEventListener('click', pedirOtroEjercicio);
 
     window.addEventListener('resize', () => {
       if (temporizadorAltura) clearTimeout(temporizadorAltura);

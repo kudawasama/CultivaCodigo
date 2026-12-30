@@ -9,14 +9,15 @@
 ## Estado actual (lo que ya está)
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
-- [x] 17 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **dos jefes de bloque**.
+- [x] 17 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **dos jefes de bloque**. Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
+- [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (123 pruebas) + CI en GitHub Actions.
+- [x] Tests automatizados en `tests/run.js` (114 pruebas, incluye 8 variantes aleatorias por nivel) + CI en GitHub Actions.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
 - [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
-- [x] Persistencia local (`localStorage`, versión 3) aislada en `js/storage.js`.
+- [x] Persistencia local (`localStorage`, versión 4, con migración desde v3) aislada en `js/storage.js`.
 - [x] Publicado con GitHub Pages.
 - [x] `js/world.js` (granja 6×6) reservado y desconectado para un modo futuro.
 
@@ -46,7 +47,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **2.3 Contrato de verificación** documentado en `js/levels.js`: `{ lineas, salida, entorno, codigo, ast }`.
 - [x] **2.4 Editor**: línea del error resaltada en el resaltado, `Shift+Tab` para quitar sangría, deshacer nativo del navegador.
 - [x] **2.5 Mensajes de error con pista**: `=` en vez de `==` en condiciones, paréntesis olvidados en llamadas, sangría inesperada, dos puntos olvidados, bucle infinito y recursión.
-- [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 123 pruebas) + GitHub Actions; flujo de UI verificado en headless.
+- [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 114 pruebas) + GitHub Actions; flujo de UI verificado en headless.
 - [ ] **2.7 Autocompletado básico** (keywords, `print`, `range`, `len`, `str`, `int`) opcional y sin estorbar.
 - [x] **2.8 Nota de alcance**: el intérprete asigna variables en el ámbito actual (como Python: asignar dentro de una función crea una local).
 

@@ -230,6 +230,48 @@
     return { xp, factorChispas, multiplicador, detalle };
   }
 
+  /* ===== Ejercicios: mismo código no paga dos veces ===== */
+
+  /** Normaliza el código para comparar: une espacios y quita líneas vacías. */
+  function normalizarCodigo(codigo) {
+    return String(codigo || '')
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+      .map((linea) => linea.replace(/[ \t]+/g, ' ').trim())
+      .filter((linea) => linea !== '')
+      .join('\n');
+  }
+
+  /**
+   * Decide cuánta XP acredita una solución.
+   * Si el ejercicio ya se resolvió con el mismo código, no da XP.
+   * Si el código cambia (y es correcto), acredita la recompensa de la ronda.
+   *
+   * @param {{mejorXP:number, codigo:string}|null} registro
+   * @param {string} codigo
+   * @param {number} recompensaXP
+   * @returns {{xpGanada:number, mismoCodigo:boolean, mejorXP:number, nuevoRegistro:{mejorXP:number, codigo:string}}}
+   */
+  function registrarSolucion(registro, codigo, recompensaXP) {
+    const codigoNorm = normalizarCodigo(codigo);
+    const mismoCodigo = !!registro && registro.codigo === codigoNorm;
+    if (mismoCodigo) {
+      return {
+        xpGanada: 0,
+        mismoCodigo: true,
+        mejorXP: registro.mejorXP,
+        nuevoRegistro: registro,
+      };
+    }
+    const mejorXP = Math.max(registro ? registro.mejorXP : 0, recompensaXP);
+    return {
+      xpGanada: recompensaXP,
+      mismoCodigo: false,
+      mejorXP,
+      nuevoRegistro: { mejorXP, codigo: codigoNorm },
+    };
+  }
+
   global.Progresion = {
     RAMAS,
     TALENTOS,
@@ -243,5 +285,7 @@
     puntosDisponibles,
     chispasMaximas,
     calcularRecompensa,
+    normalizarCodigo,
+    registrarSolucion,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

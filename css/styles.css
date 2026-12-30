@@ -434,6 +434,9 @@ button {
 }
 
 .mision-atajo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   margin-bottom: 0.7rem;
 }
 
@@ -907,6 +910,12 @@ button {
 .resultado-subida {
   font-weight: 600;
   color: var(--dorado);
+}
+
+.resultado-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 /* ============ 9. Guía ============ */

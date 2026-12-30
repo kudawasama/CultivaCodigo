@@ -256,24 +256,25 @@ grupo('Niveles — estructura', () => {
     NIVELES.forEach((n, i) => assert.strictEqual(n.id, i + 1));
   });
 
-  prueba('campos didácticos completos en cada nivel', () => {
+  prueba('campos base y generador en cada nivel', () => {
     for (const n of NIVELES) {
-      assert.ok(n.titulo && n.concepto && n.etiqueta && n.historia && n.objetivoTexto, 'textos del nivel ' + n.id);
+      assert.ok(n.titulo && n.concepto && n.etiqueta, 'textos base del nivel ' + n.id);
       assert.ok(Array.isArray(n.explicacion) && n.explicacion.length >= 4, 'explicación detallada del nivel ' + n.id);
-      assert.ok(typeof n.ejemplo === 'string' && n.ejemplo.length > 0, 'ejemplo del nivel ' + n.id);
-      assert.ok(Array.isArray(n.esperado) && n.esperado.length > 0, 'salida esperada del nivel ' + n.id);
-      assert.ok(Array.isArray(n.pistas) && n.pistas.length >= 2, 'pistas del nivel ' + n.id);
-      assert.ok(n.pistas[0].codigo, 'pista con código en el nivel ' + n.id);
-      assert.strictEqual(typeof n.verificar, 'function', 'verificar en el nivel ' + n.id);
-    }
-  });
-
-  prueba('cada nivel pertenece a una rama de talento válida', () => {
-    for (const n of NIVELES) {
-      assert.ok(Progression.RAMAS[n.rama], `rama desconocida en nivel ${n.id}: ${n.rama}`);
+      assert.ok(Progression.RAMAS[n.rama], 'rama válida del nivel ' + n.id);
+      assert.ok(Number.isInteger(n.xp) && n.xp > 0, 'xp del nivel ' + n.id);
+      assert.strictEqual(typeof n.generar, 'function', 'generador del nivel ' + n.id);
     }
     const usadas = new Set(NIVELES.map((n) => n.rama));
     assert.strictEqual(usadas.size, Object.keys(Progression.RAMAS).length, 'todas las ramas tienen niveles');
+  });
+
+  prueba('misma semilla genera el mismo ejercicio (determinista)', () => {
+    for (const n of NIVELES) {
+      const a = n.generar(12345);
+      const b = n.generar(12345);
+      assert.deepStrictEqual(a.esperado, b.esperado);
+      assert.strictEqual(a.historia, b.historia);
+    }
   });
 
   prueba('XP base total de los 17 retos', () => {
@@ -282,7 +283,117 @@ grupo('Niveles — estructura', () => {
   });
 });
 
-grupo('Progresión — XP, talentos y recompensa', () => {
+const SEMILLAS = [1, 7, 42, 1234, 99999, 555, 2024, 88];
+const NUMERICO = /^-?\d+(\.\d+)?$/;
+
+grupo('Niveles — ejercicios aleatorios (pista y ejemplo resuelven)', () => {
+  for (const n of NIVELES) {
+    prueba(`nivel ${n.id} · ${n.titulo}: 8 variantes con pista y ejemplo`, () => {
+      for (const semilla of SEMILLAS) {
+        const v = n.generar(semilla);
+        assert.strictEqual(v.semilla, semilla, 'semilla');
+        assert.ok(v.historia && v.objetivoTexto && v.codigoInicial, 'textos de la variante');
+        assert.ok(Array.isArray(v.esperado) && v.esperado.length > 0, 'esperado');
+        assert.ok(Array.isArray(v.pistas) && v.pistas.length >= 2 && v.pistas[0].codigo, 'pistas con código');
+        assert.strictEqual(typeof v.verificar, 'function', 'verificar');
+        const ctxPista = ejecutar(v.pistas[0].codigo);
+        const rp = v.verificar(ctxPista);
+        assert.ok(rp.ok, `semilla ${semilla}: la pista no pasa (${rp.detalle})`);
+        const ctxEj = ejecutar(v.ejemplo);
+        assert.deepStrictEqual(ctxEj.lineas, v.esperado.slice(), `semilla ${semilla}: salida del ejemplo`);
+        const re = v.verificar(ctxEj);
+        assert.ok(re.ok, `semilla ${semilla}: el ejemplo no pasa (${re.detalle})`);
+      }
+    });
+  }
+});
+
+grupo('Niveles — las variantes cambian de ejercicio', () => {
+  for (const n of NIVELES) {
+    prueba(`nivel ${n.id} · ${n.titulo}: al menos 2 ejercicios distintos`, () => {
+      const salidas = new Set();
+      for (const semilla of SEMILLAS) salidas.add(JSON.stringify(n.generar(semilla).esperado));
+      assert.ok(salidas.size >= 2, `solo ${salidas.size} variante(s) distinta(s) en ${SEMILLAS.length} semillas`);
+    });
+  }
+});
+
+grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
+  const variante = (id, semilla = 42) => nivel(id).generar(semilla);
+  const codigoHardcodeado = (esperado) => esperado.map((linea) => {
+    if (NUMERICO.test(linea) || linea === 'True' || linea === 'False') return `print(${linea})`;
+    return `print("${linea}")`;
+  }).join('\n');
+
+  const trampas = [
+    [1, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'usa + y -' })],
+    [2, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'multiplicación' })],
+    [3, (v) => ({ codigo: 'print(12)', fragmento: 'Tu programa mostró' })],
+    [4, (v) => ({ codigo: `print("${v.esperado[0]}")`, fragmento: 'variable' })],
+    [5, (v) => ({ codigo: `print(${v.esperado[0]})`, fragmento: 'dos variables' })],
+    [6, (v) => ({ codigo: `hora = ${v.datos.hora}\nprint("${v.esperado[0]}")`, fragmento: 'if' })],
+    [7, (v) => ({ codigo: `def doble(n):\n    print(n * 2)\ndoble(${v.datos.n})`, fragmento: 'return' })],
+    [8, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'for' })],
+    [9, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: '//' })],
+    [10, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: '**' })],
+    [11, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'edad' })],
+    [12, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: '**' })],
+    [13, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'while' })],
+    [14, (v) => ({ codigo: `for i in range(1, ${v.datos.total + 1}):\n    if i == ${v.datos.saltar}:\n        continue\n    print(i)`, fragmento: 'break' })],
+    [15, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'frutas' })],
+    [16, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'equipo' })],
+    [17, (v) => ({ codigo: `numeros = [${v.datos.numeros.join(', ')}]\nfor numero in numeros:\n    if numero % 2 == 0:\n        print(numero)\nfor n in range(${v.datos.cuenta}, 0, -1):\n    print(n)`, fragmento: 'while' })],
+  ];
+
+  for (const [id, construir] of trampas) {
+    prueba(`nivel ${id} rechaza solución tramposa`, () => {
+      const v = variante(id);
+      const { codigo, fragmento } = construir(v);
+      const r = v.verificar(ejecutar(codigo));
+      assert.strictEqual(r.ok, false, 'no debería superar el nivel');
+      assert.ok(r.detalle && r.detalle.includes(fragmento), `detalle inesperado: ${r.detalle}`);
+    });
+  }
+
+  prueba('nivel 13: bucle infinito se corta con aviso', () => {
+    const e = errorDe('n = 5\nwhile n >= 1:\n    print(n)');
+    assert.ok(/demasiadas instrucciones/.test(e.message), e.message);
+  });
+
+  prueba('nivel 6: una variante de noche espera «Buenas noches»', () => {
+    for (const semilla of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+      const v = variante(6, semilla);
+      if (v.datos.hora >= 20) {
+        assert.deepStrictEqual(v.esperado, ['Buenas noches']);
+        return;
+      }
+    }
+    assert.fail('ninguna semilla dio hora de noche');
+  });
+
+  prueba('nivel 11: una variante con carnet False espera «Revisión pendiente»', () => {
+    for (const semilla of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      const v = variante(11, semilla);
+      if (v.datos.carnet === false) {
+        assert.strictEqual(v.esperado[1], 'Revisión pendiente');
+        if (v.datos.edad < 18) assert.strictEqual(v.esperado[0], 'No puede conducir');
+        return;
+      }
+    }
+    assert.fail('ninguna semilla dio carnet False');
+  });
+
+  prueba('soluciones alternativas válidas (nivel 1 y 8)', () => {
+    const v1 = variante(1);
+    const codigo1 = `print(${v1.datos.a} + ${v1.datos.b})\nprint(${v1.datos.c} - ${v1.datos.d})`;
+    assert.ok(v1.verificar(ejecutar(codigo1)).ok);
+    const v8 = variante(8);
+    const codigo8 = `for n in range(${v8.datos.inicio}, ${v8.datos.fin + 1}):\n    print(n)`;
+    assert.ok(v8.verificar(ejecutar(codigo8)).ok);
+  });
+});
+
+grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
   prueba('curva de XP: 100, 300, 600, 1000, 1500…', () => {
     assert.strictEqual(Progression.xpParaNivel(1), 0);
     assert.strictEqual(Progression.xpParaNivel(2), 100);
@@ -384,91 +495,31 @@ grupo('Progresión — XP, talentos y recompensa', () => {
     assert.strictEqual(cuatro.factorChispas, 1);
     assert.strictEqual(cuatro.xp, 120);
   });
-});
 
-grupo('Niveles — pista y ejemplo resuelven', () => {
-  for (const n of NIVELES) {
-    prueba(`nivel ${n.id} · ${n.titulo} (pista)`, () => {
-      const pista = n.pistas.find((p) => p.codigo);
-      assert.ok(pista, 'pista con código');
-      const ctx = ejecutar(pista.codigo);
-      const v = n.verificar(ctx);
-      assert.ok(v.ok, v.detalle || 'no cumple');
-    });
-    prueba(`nivel ${n.id} · ${n.titulo} (ejemplo de la Guía)`, () => {
-      const ctx = ejecutar(n.ejemplo);
-      assert.deepStrictEqual(ctx.lineas, n.esperado.slice(), 'la salida del ejemplo debe ser la esperada');
-      const v = n.verificar(ctx);
-      assert.ok(v.ok, v.detalle || 'no cumple');
-    });
-  }
-});
+  prueba('normalizarCodigo ignora espacios y líneas vacías', () => {
+    assert.strictEqual(Progression.normalizarCodigo('  print(1)  \n\n   x = 2\t\n'), 'print(1)\nx = 2');
+  });
 
-grupo('Niveles — soluciones alternativas válidas', () => {
-  const alternativas = [
-    [1, 'print(7 + 5)\nprint(10 - 3)'],
-    [2, 'print(2 + 3 * 4)\nprint((2 + 3) * 4)'],
-    [3, 'print("Hola, mundo")'],
-    [4, 'nombre = "Ada"\nsaludo = "Hola, " + nombre\nprint(saludo)'],
-    [5, 'a = 5\nb = 3\nprint(a * b)'],
-    [6, 'hora = 14\nif hora < 12:\n    print("Buenos días")\nelif hora < 20:\n    print("Buenas tardes")\nelse:\n    print("Buenas noches")'],
-    [7, 'def doble(numero):\n    return numero + numero\nprint(doble(8))'],
-    [8, 'for n in range(5):\n    print(n + 1)'],
-    [9, 'print(17 // 5)\nprint(17 % 5)'],
-    [10, 'print(2 ** 6)\nprint(46 // 4)'],
-    [11, 'edad = 20\ncarnet = True\nif edad >= 18 and carnet:\n    print("Puede conducir")\nelse:\n    print("No puede conducir")\nif not carnet:\n    print("Revisión pendiente")\nelse:\n    print("Todo en regla")'],
-    [12, 'print(2 ** 5)\nprint(47 // 6)\nprint(47 % 6)\nprint((3 + 4) * 2 > 10)'],
-    [13, 'n = 5\nwhile n > 0:\n    print(n)\n    n = n - 1'],
-    [14, 'i = 1\nwhile i <= 10:\n    if i == 4:\n        i = i + 1\n        continue\n    if i == 8:\n        break\n    print(i)\n    i = i + 1'],
-    [15, 'frutas = ["manzana", "pera", "uva"]\nprint(len(frutas))\nprint(frutas[0])\nprint(frutas[2])'],
-    [16, 'equipo = ["Ada", "Alan", "Grace"]\nfor x in equipo:\n    print("Hola, " + x)'],
-    [17, 'numeros = [4, 8, 15, 16, 23, 42]\nfor n in numeros:\n    if n % 2 == 0:\n        print(n)\nn = 3\nwhile n > 0:\n    print(n)\n    n = n - 1'],
-  ];
-  for (const [id, codigo] of alternativas) {
-    prueba(`nivel ${id} acepta solución alternativa`, () => {
-      const v = verificar(id, codigo);
-      assert.ok(v.ok, v.detalle || 'no cumple');
-    });
-  }
-});
+  prueba('registrarSolucion: mismo código no da XP; código distinto sí', () => {
+    const r1 = Progression.registrarSolucion(null, 'print(7 + 5)', 60);
+    assert.strictEqual(r1.xpGanada, 60);
+    assert.strictEqual(r1.mismoCodigo, false);
+    assert.deepStrictEqual(r1.nuevoRegistro, { mejorXP: 60, codigo: 'print(7 + 5)' });
 
-grupo('Niveles — trampas (deben fallar con mensaje claro)', () => {
-  const trampas = [
-    [1, 'print(12)\nprint(7)', 'usa + y -'],
-    [2, 'print(2 + 3 * 4)\nprint(8 + 12)', 'paréntesis'],
-    [3, 'print(12)', 'Tu programa mostró'],
-    [4, 'print("Hola, Ada")', 'variable'],
-    [5, 'precio = 5\nprint(precio * 3)', 'dos variables'],
-    [5, 'a = 5\nb = 3\nprint(a + b + 7)', 'Multiplica dos variables'],
-    [6, 'hora = 14\nprint("Buenas tardes")', 'if'],
-    [6, 'hora = 9\nif hora < 12:\n    print("Buenos días")', 'hora = 14'],
-    [7, 'def doble(n):\n    print(n * 2)\ndoble(8)', 'return'],
-    [7, 'def doble(n):\n    return n + 1\nprint(doble(8))', 'se esperaba'],
-    [8, 'print(1)\nprint(2)\nprint(3)\nprint(4)\nprint(5)', 'for'],
-    [9, 'print(3)\nprint(2)', '//'],
-    [9, 'print(17 // 5)\nprint(2)', '%'],
-    [10, 'print(2 * 6)\nprint(46 // 4)', '**'],
-    [11, 'print("Puede conducir")\nprint("Todo en regla")', 'edad'],
-    [11, 'edad = 20\ncarnet = True\nif edad >= 18 and carnet:\n    print("Puede conducir")\nif True:\n    print("Todo en regla")', 'not'],
-    [12, 'print(32)\nprint(7)\nprint(5)\nprint(True)', '**'],
-    [13, 'print(5)\nprint(4)\nprint(3)\nprint(2)\nprint(1)', 'while'],
-    [14, 'for i in range(1, 8):\n    if i == 4:\n        continue\n    print(i)', 'break'],
-    [15, 'print(3)\nprint("manzana")\nprint("uva")', 'frutas'],
-    [15, 'frutas = ["manzana", "pera", "uva"]\nprint(len(frutas))\nprint("manzana")\nprint("uva")', 'índices'],
-    [16, 'equipo = ["Ada", "Alan", "Grace"]\nprint("Hola, Ada")\nprint("Hola, Alan")\nprint("Hola, Grace")', 'for'],
-    [17, 'numeros = [4, 8, 15, 16, 23, 42]\nfor numero in numeros:\n    if numero % 2 == 0:\n        print(numero)\nfor n in range(3, 0, -1):\n    print(n)', 'while'],
-  ];
-  for (const [id, codigo, fragmento] of trampas) {
-    prueba(`nivel ${id} rechaza: ${codigo.split('\n')[0].slice(0, 38)}`, () => {
-      const v = verificar(id, codigo);
-      assert.strictEqual(v.ok, false, 'no debería superar el nivel');
-      assert.ok(v.detalle && v.detalle.includes(fragmento), `detalle inesperado: ${v.detalle}`);
-    });
-  }
+    const r2 = Progression.registrarSolucion(r1.nuevoRegistro, 'print(7 + 5)', 60);
+    assert.strictEqual(r2.xpGanada, 0);
+    assert.strictEqual(r2.mismoCodigo, true);
+    assert.strictEqual(r2.mejorXP, 60);
 
-  prueba('nivel 13: bucle infinito se corta con aviso', () => {
-    const e = errorDe('n = 5\nwhile n >= 1:\n    print(n)');
-    assert.ok(/demasiadas instrucciones/.test(e.message), e.message);
+    const r3 = Progression.registrarSolucion(r1.nuevoRegistro, 'print(7 + 5)\n', 50);
+    assert.strictEqual(r3.xpGanada, 0);
+    assert.strictEqual(r3.mismoCodigo, true);
+
+    const r4 = Progression.registrarSolucion(r1.nuevoRegistro, 'a = 7\nb = 5\nprint(a + b)', 50);
+    assert.strictEqual(r4.xpGanada, 50);
+    assert.strictEqual(r4.mismoCodigo, false);
+    assert.strictEqual(r4.mejorXP, 60);
+    assert.strictEqual(r4.nuevoRegistro.codigo, 'a = 7\nb = 5\nprint(a + b)');
   });
 });
 

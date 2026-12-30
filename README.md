@@ -37,11 +37,13 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
+- **Ejercicios aleatorios por nivel (infinitos)**: cada concepto genera variantes con otros números, nombres, listas u horas (deterministas por semilla). Botón «Otro ejercicio de este nivel» en la misión y en el resultado; el botón de nivel ya superado también sortea una variante nueva.
+- **Regla de XP por ejercicio**: resolver el **mismo ejercicio con el mismo código** no vuelve a dar XP; si **cambias el código** (y sigue siendo correcto) o pides **otro ejercicio**, vuelves a ganar XP. El registro guarda por ejercicio la mejor marca y el último código que dio XP.
 - **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
 - **Progresión por experiencia (no por ejercicio)**: cada reto da XP base (50–400) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código.
 - **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (9 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo)… Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
-- **Persistencia** en `localStorage` (versión 3: XP, completados, talentos comprados, mejor marca por reto, código por nivel), aislada en `js/storage.js` con punto de integración para backend.
+- **Persistencia** en `localStorage` (versión 4: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel; migra desde v3), aislada en `js/storage.js` con punto de integración para backend.
 
 ## Tests
 
@@ -49,7 +51,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 node tests/run.js   # o: npm test
 ```
 
-132 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), progresión (curva de XP, puntos, chispas, recompensas, talentos), estructura de los 17 niveles, pistas/ejemplos que resuelven, soluciones alternativas válidas y trampas que deben fallar. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
+114 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), progresión (curva de XP, puntos, chispas, recompensas, talentos, registro de ejercicios), 17 niveles × 8 variantes aleatorias (pista y ejemplo resuelven, la salida cambia entre variantes) y trampas/soluciones alternativas. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
 
 ## Estructura
 
