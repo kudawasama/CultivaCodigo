@@ -5,6 +5,9 @@
 # Estado local de herramientas (ContextMap)
 .context-map/
 
+# Datos locales del servidor de cuentas
+server/data/
+
 # Sistema operativo / editores
 .DS_Store
 Thumbs.db

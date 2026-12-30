@@ -9,9 +9,9 @@ const assert = require('assert');
 const path = require('path');
 
 global.window = global;
-require(path.join(__dirname, '..', 'js', 'interpreter.js'));
-require(path.join(__dirname, '..', 'js', 'levels.js'));
-require(path.join(__dirname, '..', 'js', 'progress.js'));
+require(path.join(__dirname, '..', 'js', 'core', 'interpreter.js'));
+require(path.join(__dirname, '..', 'js', 'game', 'levels.js'));
+require(path.join(__dirname, '..', 'js', 'game', 'progression.js'));
 const Progression = global.Progresion;
 
 let pasadas = 0;

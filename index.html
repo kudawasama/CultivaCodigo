@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación desde cero, nivel a nivel.">
   <title>CultivaCódigo — RPG para aprender a programar</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
@@ -35,6 +40,12 @@
         <span class="xp-relleno" id="xp-relleno"></span>
       </div>
       <p class="jugador-xp" id="jugador-xp">0 XP</p>
+    </div>
+
+    <div class="cuenta" id="cuenta">
+      <span class="cuenta-sesion" id="cuenta-sesion" hidden></span>
+      <button type="button" class="boton boton-secundario boton-pequeno" id="boton-cuenta" hidden>Entrar / Crear cuenta</button>
+      <p class="cuenta-estado" id="cuenta-estado" hidden></p>
     </div>
   </header>
 
@@ -218,13 +229,35 @@
   </main>
 
   <footer class="pie">
-    <p>CultivaCódigo · Pre-alfa · Gratis y abierto. Tu progreso se guarda en este navegador.</p>
+    <p>CultivaCódigo · Pre-alfa · Gratis y abierto. Tu progreso se guarda en este navegador (y en tu cuenta si inicias sesión).</p>
   </footer>
 
-  <script src="js/interpreter.js"></script>
-  <script src="js/levels.js"></script>
-  <script src="js/progress.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/app.js"></script>
+  <dialog id="dialogo-cuenta" class="dialogo-cuenta" aria-labelledby="dialogo-cuenta-titulo">
+    <form id="form-cuenta" class="dialogo-form" novalidate>
+      <h2 id="dialogo-cuenta-titulo">Tu cuenta de aprendiz</h2>
+      <p class="dialogo-intro">Guarda tu progreso en el servidor y continúa en otro dispositivo. Si ya jugaste en local, tu progreso se sube al crear la cuenta o al entrar.</p>
+      <label for="cuenta-nombre">Nombre de usuario</label>
+      <input id="cuenta-nombre" name="nombre" type="text" autocomplete="username" minlength="3" maxlength="20" required>
+      <label for="cuenta-password">Contraseña (mínimo 6 caracteres)</label>
+      <input id="cuenta-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+      <p class="dialogo-error" id="cuenta-error" role="alert" hidden></p>
+      <p class="dialogo-info" id="cuenta-info" hidden></p>
+      <div class="dialogo-botones">
+        <button type="submit" class="boton boton-primario" id="cuenta-entrar">Entrar</button>
+        <button type="button" class="boton boton-secundario" id="cuenta-crear">Crear cuenta</button>
+        <button type="button" class="boton boton-secundario" id="cuenta-cerrar">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/core/interpreter.js"></script>
+  <script src="js/game/levels.js"></script>
+  <script src="js/game/progression.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/ui/highlight.js"></script>
+  <script src="js/ui/editor.js"></script>
+  <script src="js/ui/auth.js"></script>
+  <script src="js/ui/app.js"></script>
 </body>
 </html>

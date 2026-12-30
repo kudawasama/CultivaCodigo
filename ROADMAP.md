@@ -17,7 +17,9 @@
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
 - [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
-- [x] Persistencia local (`localStorage`, versión 4, con migración desde v3) aislada en `js/storage.js`.
+- [x] Persistencia local (`localStorage`, versión 4, con migración desde v3) aislada en `js/core/storage.js`.
+- [x] **Backend de cuentas (Fase 3)**: servidor Node sin dependencias con capas (`http/`, `auth/`, `repositories/`, `services/`), registro/login/logout, sesiones con token (hash en servidor), contraseñas `scrypt`, validación/saneado del progreso, rate limit, estáticos seguros y cliente de sincronización en el frontend (`js/core/api.js`, `js/ui/auth.js`).
+- [x] Arquitectura frontend modular por carpetas: `css/`, `js/core/`, `js/game/`, `js/ui/`, `server/`, `tests/`.
 - [x] Publicado con GitHub Pages.
 - [x] `js/world.js` (granja 6×6) reservado y desconectado para un modo futuro.
 
@@ -57,12 +59,12 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 3 — Cuentas y progreso en servidor
 
-- [ ] **3.1 Decisión de stack** (propuesta: Node + Express/Fastify + SQLite/Postgres) y diseño de datos: usuario, progreso, XP, completados, talentos, código por nivel.
-- [ ] **3.2 Autenticación**: registro/login (email + contraseña o enlace mágico / OAuth GitHub), sesión con cookie segura o token.
-- [ ] **3.3 Sincronización**: subir progreso al servidor, cargar al iniciar sesión, jugar como anónimo en local y fusionar al entrar (migración v2 → servidor).
-- [ ] **3.4 `js/storage.js`**: implementar `sincronizar()` real y estados de carga/error.
-- [ ] **3.5 Seguridad mínima**: validación de datos, límites, no ejecutar código de usuario en el servidor, protección CSRF/abuso.
-- [ ] **3.6 Opcional**: rankings y retos diarios.
+- [x] **3.1 Stack**: Node puro (sin dependencias) + repositorio JSON con escritura atómica, diseñado para sustituirse por SQLite/Postgres sin tocar servicios.
+- [x] **3.2 Autenticación**: usuario + contraseña (`scrypt` + sal), token de sesión aleatorio (30 días; solo se guarda su hash), login/registro/logout.
+- [x] **3.3 Sincronización**: subir progreso al servidor, cargar al iniciar sesión, anónimo en local y al entrar gana el de más XP (se aplica remoto o se sube el local).
+- [x] **3.4 Cliente**: `js/core/api.js` + `js/ui/auth.js` con diálogo de cuenta, estado de sesión, subida con debounce y modo local si no hay servidor.
+- [x] **3.5 Seguridad mínima**: validación/saneado del progreso, límite de cuerpo (1 MB), rate limit en login/registro, estáticos restringidos a carpetas públicas, sin path traversal.
+- [ ] **3.6 Desplegar el backend** en un hosting real (hoy se ejecuta en local con `npm start`) y, opcional, rankings/retos diarios.
 
 **Hecho cuando:** el mismo jugador ve su XP y su código en dos dispositivos y el progreso sobrevive a borrar la caché.
 
@@ -133,7 +135,8 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 2. **Iteración B — Control y listas** ✅ *completada* (niveles 13–17): `while`, `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
 3. **Iteración C — Evaluación y tests** ✅ *completada*: AST, mensajes con pista, línea de error resaltada, `Shift+Tab`, 123 tests y CI.
 4. **Iteración D — Progresión y talentos** ✅ *completada*: nivel de jugador por XP con curva propia, puntos de talento, 9 talentos únicos en 4 ramas, chispas con XP en riesgo, Revisor y Cuaderno, persistencia v3.
-5. **Iteración E — Funciones avanzadas** ✅ *completada* (niveles 18–21): varios parámetros, funciones que llaman a funciones, `str()`/`int()` y jefe de bloque de funciones. **Siguiente:** Fase 3 (cuentas y backend) o pulido (accesibilidad, móvil, PWA, licencia).
+5. **Iteración E — Funciones avanzadas** ✅ *completada* (niveles 18–21): varios parámetros, funciones que llaman a funciones, `str()`/`int()` y jefe de bloque de funciones.
+6. **Fase 3 — Cuentas y backend** ✅ *completada en local*: servidor Node modular, registro/login, sincronización y modo local. **Siguiente:** Fase 6 — pulido (accesibilidad, móvil real, PWA/offline, LICENSE) y desplegar el backend.
 
 Después: Fase 3 (backend) para abrir a usuarios reales.
 
@@ -152,9 +155,9 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 
 ## Definición de «pre-alfa terminada»
 
-- [ ] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta.
-- [ ] Tests automatizados en CI.
-- [ ] Cuentas con progreso sincronizado.
+- [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
+- [x] Tests automatizados en CI (126 núcleo + 18 servidor).
+- [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [ ] Modo granja jugable.
 - [ ] Al menos 3 habilidades RPG usables.
 - [ ] Jugable por teclado y en móvil real, offline/instalable.

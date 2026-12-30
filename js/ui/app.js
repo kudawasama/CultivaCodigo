@@ -62,7 +62,6 @@
   let pistasMostradas = 0;
   let temporizadorGuardado = null;
   let temporizadorAltura = null;
-  let lineaError = null;
   let varianteActual = null;
 
   /* Sesión del reto actual (no se persiste) */
@@ -86,153 +85,25 @@
     return P.puntosDisponibles(estado.xp, estado.talentosComprados);
   }
 
-  /* ============ Resaltado de sintaxis ============ */
+  /* ============ Editor: carga de código y guardado ============ */
 
-  const CLAVES_RESALTADO = new Set([
-    'def', 'if', 'elif', 'else', 'for', 'in', 'while', 'return', 'break', 'continue',
-    'pass', 'and', 'or', 'not', 'True', 'False', 'None',
-  ]);
-  const HECHIZOS_RESALTADO = new Set(['print', 'range', 'len', 'str', 'int']);
-
-  function escaparHTML(texto) {
-    return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function resaltarLinea(linea) {
-    const patron = /#[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?|[ \t]+|./gu;
-    let html = '';
-    let palabraAnterior = '';
-    let coincidencia;
-
-    while ((coincidencia = patron.exec(linea)) !== null) {
-      const token = coincidencia[0];
-      const primero = token[0];
-
-      if (/^[\p{L}_]/u.test(token)) {
-        let clase = '';
-        if (CLAVES_RESALTADO.has(token)) {
-          clase = 'tok-clave';
-        } else if (palabraAnterior === 'def') {
-          clase = 'tok-funcion';
-        } else if (HECHIZOS_RESALTADO.has(token)) {
-          clase = 'tok-hechizo';
-        } else {
-          let j = patron.lastIndex;
-          while (j < linea.length && (linea[j] === ' ' || linea[j] === '\t')) j++;
-          if (linea[j] === '(') clase = 'tok-hechizo';
-        }
-        palabraAnterior = token;
-        html += clase ? `<span class="${clase}">${escaparHTML(token)}</span>` : escaparHTML(token);
-        continue;
-      }
-
-      if (token === ' ' || token === '\t') {
-        html += escaparHTML(token);
-        continue;
-      }
-
-      palabraAnterior = '';
-      let clase = '';
-      if (primero === '#') clase = 'tok-comentario';
-      else if (primero === '"' || primero === "'") clase = 'tok-texto';
-      else if (primero >= '0' && primero <= '9') clase = 'tok-numero';
-      html += clase ? `<span class="${clase}">${escaparHTML(token)}</span>` : escaparHTML(token);
-    }
-    return html;
-  }
-
-  function resaltarCodigo(codigo, lineaMarcada) {
-    return String(codigo).split('\n').map((linea, indice) => {
-      const html = resaltarLinea(linea);
-      if (lineaMarcada === indice + 1) {
-        return `<span class="linea-error">${html || ' '}</span>`;
-      }
-      return html;
-    }).join('\n');
-  }
-
-  /* ============ Editor (altura automática + capa resaltada) ============ */
-
-  function ajustarAlturaEditor() {
-    el.editor.style.height = 'auto';
-    el.editor.style.height = `${el.editor.scrollHeight + 2}px`;
-  }
-
-  function refrescarEditor() {
-    ajustarAlturaEditor();
-    el.editorResaltado.innerHTML = `${resaltarCodigo(el.editor.value, lineaError)}\n`;
-  }
-
-  function insertarEnEditor(texto) {
-    lineaError = null;
-    const inicio = el.editor.selectionStart;
-    const fin = el.editor.selectionEnd;
-    el.editor.setRangeText(texto, inicio, fin, 'end');
-    el.editor.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  /** Quita 4 espacios de sangría al principio de la línea actual (Shift+Tab). */
-  function quitarSangriaDeLinea() {
-    const valor = el.editor.value;
-    const posicion = el.editor.selectionStart;
-    const inicioLinea = valor.lastIndexOf('\n', posicion - 1) + 1;
-    if (valor.slice(inicioLinea, inicioLinea + 4) !== '    ') return;
-    const selInicio = el.editor.selectionStart;
-    const selFin = el.editor.selectionEnd;
-    el.editor.value = valor.slice(0, inicioLinea) + valor.slice(inicioLinea + 4);
-    const nuevoInicio = Math.max(inicioLinea, selInicio - 4);
-    el.editor.selectionStart = nuevoInicio;
-    el.editor.selectionEnd = Math.max(nuevoInicio, selFin - 4);
-    el.editor.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  /** Reemplaza el editor con el programa completo de una pista. */
-  function cargarCodigoEnEditor(codigo) {
-    lineaError = null;
-    solucionCargada = true;
-    el.editor.value = codigo;
-    el.editor.dispatchEvent(new Event('input', { bubbles: true }));
-    el.editor.focus();
-    const fin = el.editor.value.length;
-    el.editor.setSelectionRange(fin, fin);
-    mostrarEstado('Código cargado en el editor. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo. Ojo: cargar la solución quita el bonus «sin cargar solución» (+10 % de XP) en este reto.', 'info');
-  }
-
-  el.editor.addEventListener('keydown', (evento) => {
-    if ((evento.ctrlKey || evento.metaKey) && evento.key === 'Enter') {
-      evento.preventDefault();
-      ejecutarCodigo();
-      return;
-    }
-    if (evento.key === 'Tab') {
-      evento.preventDefault();
-      if (evento.shiftKey) quitarSangriaDeLinea();
-      else insertarEnEditor('    ');
-      return;
-    }
-    if (evento.key === 'Enter') {
-      const autoSangriaActiva = tieneTalento('auto-sangria') && estado.autoSangria;
-      if (!autoSangriaActiva) return;
-      evento.preventDefault();
-      const valor = el.editor.value;
-      const inicio = el.editor.selectionStart;
-      const inicioLinea = valor.lastIndexOf('\n', inicio - 1) + 1;
-      const hastaCursor = valor.slice(inicioLinea, inicio);
-      const sangria = hastaCursor.match(/^ */)[0];
-      const extra = hastaCursor.trimEnd().endsWith(':') ? '    ' : '';
-      insertarEnEditor(`\n${sangria}${extra}`);
-    }
-  });
-
-  el.editor.addEventListener('input', () => {
-    lineaError = null;
-    refrescarEditor();
+  function alEscribirEditor(valor) {
     if (temporizadorGuardado) clearTimeout(temporizadorGuardado);
     temporizadorGuardado = setTimeout(() => {
-      estado.codigos[nivelActual().id] = el.editor.value;
+      estado.codigos[nivelActual().id] = valor;
       guardar();
     }, 350);
-  });
+  }
+
+  function cargarCodigoEnEditor(codigo) {
+    solucionCargada = true;
+    CultivaEditor.ponerValor(codigo);
+    estado.codigos[nivelActual().id] = codigo;
+    guardar();
+    CultivaEditor.enfocar();
+    CultivaEditor.seleccionarFinal();
+    mostrarEstado('Código cargado en el editor. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo. Ojo: cargar la solución quita el bonus «sin cargar solución» (+10 % de XP) en este reto.', 'info');
+  }
 
   /* ============ Consultas de estado ============ */
 
@@ -250,6 +121,42 @@
 
   function guardar() {
     window.Progreso.guardar(estado);
+    if (window.CultivaAuth) window.CultivaAuth.guardarProgreso(estado);
+  }
+
+  /* ============ Cuenta / sincronización ============ */
+
+  function recargarTrasSesion() {
+    if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
+    renderJugador();
+    renderTalentos();
+    cargarNivel(estado.nivelActual);
+  }
+
+  /** Decide si se aplica el progreso remoto o se sube el local (gana el de más XP). */
+  function aplicarSesionIniciada(progresoRemoto) {
+    const remoto = progresoRemoto ? window.Progreso.normalizar(progresoRemoto) : null;
+    const tieneDatos = remoto && (remoto.xp > 0 || remoto.completados.length > 0);
+    if (tieneDatos && remoto.xp >= estado.xp) {
+      estado = remoto;
+      window.Progreso.guardar(estado);
+      recargarTrasSesion();
+      mostrarEstado('Sesión iniciada: se cargó tu progreso del servidor.', 'exito');
+    } else {
+      guardar();
+      window.CultivaAuth.guardarProgreso(estado);
+      mostrarEstado('Sesión iniciada: tu progreso local se sincroniza con el servidor.', 'exito');
+    }
+  }
+
+  function aplicarSesionCerrada() {
+    mostrarEstado('Sesión cerrada. Sigues jugando en modo local.', 'info');
+  }
+
+  function alSincronizar(resultado, mensaje) {
+    if (resultado === 'error') {
+      mostrarEstado(`Sin conexión con el servidor (${mensaje || 'error'}). Tu progreso queda guardado en este dispositivo.`, 'info');
+    }
   }
 
   /* ============ Ejercicios aleatorios (variantes) ============ */
@@ -284,7 +191,7 @@
     rotarVariante(nivel.id);
     cargarNivel(nivel.id);
     mostrarEstado('Nuevo ejercicio aleatorio cargado. ¡A por él!', 'info');
-    el.editor.focus();
+    CultivaEditor.enfocar();
   }
 
   /* ============ Render del jugador ============ */
@@ -394,7 +301,7 @@
     chispas = chispasMaxSesion;
     renderChispas();
     mostrarEstado('Chispas recuperadas. Recuerda: la XP de este reto queda a la mitad por haber reintentado.', 'info');
-    el.editor.focus();
+    CultivaEditor.enfocar();
   });
 
   /* ============ Revisor (talento): despistes antes de ejecutar ============ */
@@ -644,10 +551,8 @@
     el.misionEsperado.hidden = !tieneEsperado;
     el.misionEsperadoCodigo.textContent = tieneEsperado ? varianteActual.esperado.join('\n') : '';
 
-    lineaError = null;
     const codigoGuardado = estado.codigos[nivel.id];
-    el.editor.value = typeof codigoGuardado === 'string' ? codigoGuardado : varianteActual.codigoInicial;
-    refrescarEditor();
+    CultivaEditor.ponerValor(typeof codigoGuardado === 'string' ? codigoGuardado : varianteActual.codigoInicial);
 
     limpiarConsola();
     ocultarResultado();
@@ -774,13 +679,12 @@
     ocultarResultado();
     limpiarEstado();
 
-    estado.codigos[nivel.id] = el.editor.value;
+    estado.codigos[nivel.id] = CultivaEditor.valor();
     guardar();
 
-    lineaError = null;
-    refrescarEditor();
+    CultivaEditor.limpiarError();
 
-    const codigo = el.editor.value;
+    const codigo = CultivaEditor.valor();
 
     if (tieneTalento('revisor')) {
       const avisos = revisarDescuidos(codigo);
@@ -790,8 +694,7 @@
         mostrarEstado(texto, 'info');
         const coincidencia = avisos[0].match(/^línea (\d+)/);
         if (coincidencia) {
-          lineaError = Number(coincidencia[1]);
-          refrescarEditor();
+          CultivaEditor.marcarError(Number(coincidencia[1]));
         }
         return;
       }
@@ -807,8 +710,7 @@
       agregarConsola(`✖ ${mensaje}`, 'error');
       mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
       if (error && error.name === 'ProgramError' && error.linea) {
-        lineaError = error.linea;
-        refrescarEditor();
+        CultivaEditor.marcarError(error.linea);
       }
       return;
     }
@@ -862,7 +764,7 @@
     estado.autoSangria = !estado.autoSangria;
     guardar();
     renderSangria();
-    el.editor.focus();
+    CultivaEditor.enfocar();
   });
 
   /* ============ Botones del editor ============ */
@@ -871,16 +773,14 @@
 
   el.botonRestaurar.addEventListener('click', () => {
     const nivel = nivelActual();
-    lineaError = null;
-    el.editor.value = varianteActual ? varianteActual.codigoInicial : '';
-    refrescarEditor();
+    CultivaEditor.ponerValor(varianteActual ? varianteActual.codigoInicial : '');
     delete estado.codigos[nivel.id];
     guardar();
     limpiarConsola();
     ocultarResultado();
     limpiarEstado();
     mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
-    el.editor.focus();
+    CultivaEditor.enfocar();
   });
 
   /* ============ Talentos: compra y render ============ */
@@ -992,7 +892,7 @@
       contenedorTexto.appendChild(p);
     }
     if (ejemploCodigo) {
-      contenedorEjemplo.innerHTML = resaltarCodigo(ejemploCodigo);
+      contenedorEjemplo.innerHTML = CultivaHighlight.resaltarCodigo(ejemploCodigo);
       contenedorEjemplo.hidden = false;
     } else {
       contenedorEjemplo.hidden = true;
@@ -1048,7 +948,7 @@
     el.vistaGuia.hidden = nombre !== 'guia';
     el.vistaTalentos.hidden = nombre !== 'talentos';
 
-    if (nombre === 'jugar') refrescarEditor();
+    if (nombre === 'jugar') CultivaEditor.refrescar();
     if (nombre === 'guia') renderGuia();
     if (nombre === 'talentos') renderTalentos();
   }
@@ -1057,6 +957,12 @@
 
   function iniciar() {
     if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
+
+    CultivaEditor.init({ editor: el.editor, capa: el.editorResaltado }, {
+      alEjecutar: ejecutarCodigo,
+      autoSangriaActiva: () => tieneTalento('auto-sangria') && estado.autoSangria,
+      alEscribir: alEscribirEditor,
+    });
 
     renderJugador();
     renderTalentos();
@@ -1077,10 +983,34 @@
 
     el.botonVariante.addEventListener('click', pedirOtroEjercicio);
 
+    if (window.CultivaAuth) {
+      window.CultivaAuth.init({
+        cuenta: $('cuenta'),
+        cuentaSesion: $('cuenta-sesion'),
+        cuentaEstado: $('cuenta-estado'),
+        botonCuenta: $('boton-cuenta'),
+        dialogo: $('dialogo-cuenta'),
+        form: $('form-cuenta'),
+        nombre: $('cuenta-nombre'),
+        password: $('cuenta-password'),
+        error: $('cuenta-error'),
+        info: $('cuenta-info'),
+        botonEntrar: $('cuenta-entrar'),
+        botonCrear: $('cuenta-crear'),
+        botonCerrar: $('cuenta-cerrar'),
+      }, {
+        apiBase: window.CULTIVA_API_BASE || '/api',
+        alEntrar: aplicarSesionIniciada,
+        alSalir: aplicarSesionCerrada,
+        alSincronizar,
+        obtenerProgresoLocal: () => estado,
+      });
+    }
+
     window.addEventListener('resize', () => {
       if (temporizadorAltura) clearTimeout(temporizadorAltura);
       temporizadorAltura = setTimeout(() => {
-        if (!el.vistaJugar.hidden) ajustarAlturaEditor();
+        if (!el.vistaJugar.hidden) CultivaEditor.ajustarAltura();
       }, 150);
     });
   }

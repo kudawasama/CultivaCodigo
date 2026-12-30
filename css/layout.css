@@ -1,0 +1,172 @@
+/* ============ 3. Cabecera ============ */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem 0.75rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.marca-icono {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-radius: 12px;
+  background: var(--fondo-elevado);
+  border: 1px solid var(--borde);
+  color: var(--acento-fuerte);
+}
+
+.marca h1 {
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.marca-lema {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.jugador {
+  min-width: 250px;
+  flex: 0 1 320px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo-panel);
+}
+
+.jugador-linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jugador-rango {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.jugador-nivel {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.xp {
+  height: 0.55rem;
+  margin: 0.45rem 0 0.35rem;
+  border-radius: 999px;
+  background: var(--fondo-codigo);
+  border: 1px solid var(--borde);
+  overflow: hidden;
+}
+
+.xp-relleno {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--acento), var(--acento-fuerte));
+  transition: width 0.45s ease;
+}
+
+.jugador-xp {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+/* ============ 4. Pestañas ============ */
+.pestanas {
+  display: flex;
+  gap: 0.4rem;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 0;
+}
+
+.pestana {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radio-pequeno) var(--radio-pequeno) 0 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pestana:hover {
+  color: var(--texto);
+  background: var(--fondo-panel);
+}
+
+.pestana.activa {
+  color: var(--acento-fuerte);
+  background: var(--fondo-panel);
+  border-color: var(--borde);
+  border-bottom-color: var(--fondo-panel);
+}
+
+.pestana.con-puntos {
+  color: var(--dorado);
+  font-weight: 700;
+}
+
+/* ============ 5. Layout ============ */
+.contenido {
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+}
+
+.vista {
+  padding-top: 0.9rem;
+}
+
+#vista-jugar {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  grid-template-areas:
+    "mision pantalla"
+    "editor pantalla";
+  align-items: start;
+}
+
+.panel {
+  background: var(--fondo-panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.1rem;
+}
+
+.panel-mision { grid-area: mision; }
+.panel-editor { grid-area: editor; min-width: 0; }
+.panel-pantalla {
+  grid-area: pantalla;
+  position: sticky;
+  top: 1rem;
+}
+
+.subtitulo {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--texto-suave);
+}

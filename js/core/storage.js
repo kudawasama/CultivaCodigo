@@ -107,6 +107,7 @@
     CLAVE,
     VERSION,
     estadoInicial,
+    normalizar,
 
     cargar() {
       try {

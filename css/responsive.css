@@ -1,0 +1,58 @@
+/* ============ 13. Responsive ============ */
+@media (max-width: 900px) {
+  #vista-jugar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mision"
+      "pantalla"
+      "editor";
+  }
+
+  .panel-pantalla {
+    position: static;
+  }
+
+  .pantalla {
+    min-height: 8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .cabecera {
+    padding: 0.9rem 1rem 0.6rem;
+  }
+
+  .jugador {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .pestanas {
+    padding: 0.4rem 1rem 0;
+  }
+
+  .contenido {
+    padding: 0 1rem 1.5rem;
+  }
+
+  .panel {
+    padding: 0.9rem;
+  }
+
+  .marca h1 {
+    font-size: 1.25rem;
+  }
+
+  .boton {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

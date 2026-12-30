@@ -47,29 +47,70 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Progresión por experiencia (no por ejercicio)**: cada ejercicio da XP base (50–500) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código.
 - **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (9 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo)… Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
-- **Persistencia** en `localStorage` (versión 4: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel; migra desde v3), aislada en `js/storage.js` con punto de integración para backend.
+- **Persistencia local** en `localStorage` (versión 4: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel; migra desde v3).
+- **Cuentas y progreso en servidor (opcional)**: registro/login, sesión con token (hash SHA-256 en servidor, contraseñas con `scrypt`), sincronización del progreso entre dispositivos y modo local si no hay servidor. La demo estática de GitHub Pages funciona sin cuentas; para usarlas hay que ejecutar el servidor incluido (ver abajo).
+
+## Cuentas y backend
+
+```bash
+npm start        # node server/index.js -> http://localhost:3000
+```
+
+Sirve la web y la API de cuentas en el mismo origen (sin dependencias externas, Node 18+).
+
+- Variables: `PORT` (3000), `CULTIVA_DATOS` (ruta del JSON de datos; por defecto `server/data/db.json`, ignorado por git).
+- Endpoints: `GET /api/health`, `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PUT /api/progress` (con `Authorization: Bearer <token>`).
+- Seguridad mínima: contraseñas con `scrypt` + sal, tokens aleatorios (solo se guarda su hash), validación/saneado del progreso, límite de tamaño de cuerpo (1 MB), rate limit en login/registro, sólo se sirven archivos públicos (sin `server/`, `tests/`, `package.json` ni path traversal).
+- Sincronización: al iniciar sesión gana el progreso con más XP (se aplica el remoto o se sube el local); después cada cambio se sube con debounce (800 ms) y, si falla la red, se queda en local.
+- El almacén es un repositorio JSON (`server/repositories/jsonStore.js`) fácil de sustituir por una base de datos real.
 
 ## Tests
 
 ```bash
-node tests/run.js   # o: npm test
+npm test
+# equivale a: node tests/run.js && node tests/server.test.js
 ```
 
-126 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), progresión (curva de XP, puntos, chispas, recompensas, talentos, registro de ejercicios), 21 niveles × 8 variantes aleatorias (pista y ejemplo resuelven, la salida cambia entre variantes) y trampas/soluciones alternativas. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
+- `tests/run.js`: **126 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas).
+- `tests/server.test.js`: **18 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso, 413, persistencia).
+
+Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
 
 ## Estructura
 
 ```
-index.html          Vista única accesible
-css/styles.css      Tokens, layout responsive y componentes
-js/interpreter.js   Lexer + parser + evaluador (Python-lite) y salida normalizada
-js/levels.js        Niveles y verificación de objetivos (con AST)
-js/progress.js      Curva de XP, títulos, talentos y cálculo de recompensa (XP en riesgo)
-js/storage.js       Persistencia v3 (localStorage → backend futuro)
-js/app.js           Estado, UI, editor, consola, pantalla y talentos
-js/world.js         (Reservado) mundo de granja 6x6 en canvas para un modo futuro
-tests/run.js        Tests en Node (intérprete, niveles, trampas)
-.github/workflows/  CI que ejecuta los tests en cada push
+index.html              Vista única accesible
+css/
+  tokens.css            Variables de diseño
+  base.css              Reset, tipografía, utilidades, accesibilidad
+  layout.css            Cabecera, pestañas y grid
+  components.css        Botones, editor, consola, misión, estados, cuenta
+  views.css             Pantalla, guía, talentos, pie
+  responsive.css        Media queries
+js/
+  core/
+    interpreter.js      Lexer + parser + evaluador (Python-lite) y salida normalizada
+    storage.js          Persistencia local v4 (migra v3)
+    api.js              Cliente HTTP de cuentas (/api)
+  game/
+    levels.js           21 niveles con generadores de ejercicios aleatorios y verificación AST
+    progression.js      Curva de XP, títulos, talentos, recompensas y registro de ejercicios
+    world.js            (Reservado) mundo de granja 6x6 para un modo futuro
+  ui/
+    highlight.js        Resaltado de sintaxis (puro)
+    editor.js           Editor: resaltado, altura, Tab/Shift+Tab, auto-sangría, línea de error
+    auth.js             UI de cuenta y sincronización con el servidor
+    app.js              Estado, misión, pantalla, consola, guía, talentos, variantes
+server/
+  index.js              Arranque HTTP
+  app.js                Composición: router API + estáticos + CORS + rate limit
+  config.js             Configuración y carpetas públicas
+  http/                 router, utilidades HTTP, ErrorHttp
+  auth/                 passwords (scrypt) y tokens (SHA-256)
+  repositories/         jsonStore, usuarios, sesiones, progresos
+  services/             authService, progresoService (validación/saneado)
+tests/                  run.js (núcleo) + server.test.js (API)
+.github/workflows/      CI (npm test)
 ```
 
 ## Nota sobre el modo granja
@@ -82,9 +123,9 @@ Todo lo que falta para cerrar la pre-alfa (currículo, evaluación, cuentas, RPG
 
 ## Próximos pasos
 
-- Cuentas y progreso en servidor (backend + base de datos).
-- Más niveles: listas, `while`, funciones con varios parámetros, `class`.
-- Modo granja como escenario aparte usando `js/world.js`.
+- Desplegar el backend de cuentas en un hosting (hoy se ejecuta en local con `npm start`).
+- Pulido: accesibilidad, prueba en móvil real, PWA/offline, licencia (MIT propuesta).
+- Modo granja como escenario aparte usando `js/game/world.js`.
 - Migración a un lenguaje real (JS o Python) como decisión futura de diseño.
 
 Proyecto gratuito y abierto.
