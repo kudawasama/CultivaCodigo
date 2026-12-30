@@ -2,13 +2,15 @@
  * CultivaCódigo — Persistencia del progreso.
  * En la pre-alfa se guarda en localStorage; la capa está aislada para conectar un backend
  * (cuentas de usuario) más adelante sin tocar el resto del juego.
+ *
+ * v3: progresión por XP con talentos por puntos (la v2 era el currículo de
+ * fundamentos sin talentos comprables; se descarta al cambiar de versión).
  */
 (function (global) {
   'use strict';
 
-  // v2: currículo de fundamentos (la v1 era el modo granja).
-  const CLAVE = 'cultivacodigo.progreso.v2';
-  const VERSION = 2;
+  const CLAVE = 'cultivacodigo.progreso.v3';
+  const VERSION = 3;
 
   function estadoInicial() {
     return {
@@ -16,9 +18,10 @@
       xp: 0,
       nivelActual: 1,
       completados: [],
-      talentos: [],
+      talentosComprados: [],
       codigos: {},
       autoSangria: true,
+      mejorXP: {},
     };
   }
 
@@ -31,8 +34,8 @@
     const completados = Array.isArray(datos.completados)
       ? datos.completados.filter((id) => Number.isInteger(id))
       : [];
-    const talentos = Array.isArray(datos.talentos)
-      ? datos.talentos.filter((t) => typeof t === 'string')
+    const talentosComprados = Array.isArray(datos.talentosComprados)
+      ? Array.from(new Set(datos.talentosComprados.filter((t) => typeof t === 'string')))
       : [];
 
     const codigos = {};
@@ -44,12 +47,33 @@
       }
     }
 
+    const mejorXP = {};
+    if (datos.mejorXP && typeof datos.mejorXP === 'object') {
+      for (const clave of Object.keys(datos.mejorXP)) {
+        const valor = datos.mejorXP[clave];
+        if (Number.isInteger(Number(clave)) && Number.isFinite(valor) && valor >= 0) {
+          mejorXP[clave] = Math.floor(valor);
+        }
+      }
+    }
+
     const autoSangria = typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true;
 
-    return { version: VERSION, xp, nivelActual, completados, talentos, codigos, autoSangria };
+    return {
+      version: VERSION,
+      xp,
+      nivelActual,
+      completados,
+      talentosComprados,
+      codigos,
+      autoSangria,
+      mejorXP,
+    };
   }
 
   const Progreso = {
+    CLAVE,
+    VERSION,
     estadoInicial,
 
     cargar() {

@@ -1,11 +1,13 @@
 /*
  * CultivaCódigo — Controlador de la interfaz (pre-alfa).
- * Estado único → render de jugador, misión, pantalla, consola y talentos.
+ * Progresión: nivel de jugador por XP (curva propia), puntos de talento,
+ * chispas por reto con XP en riesgo, talentos únicos y compra en árbol.
  */
 (function () {
   'use strict';
 
   const { ejecutar, normalizarSalida } = window.Interpreter;
+  const P = window.Progresion;
 
   const $ = (id) => document.getElementById(id);
 
@@ -33,6 +35,8 @@
     listaPistas: $('lista-pistas'),
     editor: $('editor'),
     editorResaltado: $('editor-resaltado-codigo'),
+    chispas: $('chispas'),
+    botonReintentar: $('boton-reintentar'),
     botonEjecutar: $('boton-ejecutar'),
     botonRestaurar: $('boton-restaurar'),
     botonSangria: $('boton-sangria'),
@@ -41,6 +45,8 @@
     pantalla: $('pantalla'),
     pantallaMeta: $('pantalla-meta'),
     resultado: $('resultado'),
+    talentosNivel: $('talentos-nivel'),
+    talentosPuntos: $('talentos-puntos'),
     arbol: $('arbol'),
     guiaActualNumero: $('guia-actual-numero'),
     guiaActualTitulo: $('guia-actual-titulo'),
@@ -57,7 +63,26 @@
   let temporizadorAltura = null;
   let lineaError = null;
 
-  const totalXP = window.NIVELES.reduce((suma, nivel) => suma + nivel.xp, 0);
+  /* Sesión del reto actual (no se persiste) */
+  let chispas = 3;
+  let chispasMaxSesion = 3;
+  let pistasUsadas = 0;
+  let solucionCargada = false;
+  let reintentos = 0;
+
+  /* ============ Talentos y progresión ============ */
+
+  function tieneTalento(id) {
+    return estado.talentosComprados.includes(id);
+  }
+
+  function nivelJugador() {
+    return P.nivelPorXP(estado.xp);
+  }
+
+  function puntosDisponibles() {
+    return P.puntosDisponibles(estado.xp, estado.talentosComprados);
+  }
 
   /* ============ Resaltado de sintaxis ============ */
 
@@ -162,6 +187,7 @@
   /** Reemplaza el editor con el programa completo de una pista. */
   function cargarCodigoEnEditor(codigo) {
     lineaError = null;
+    solucionCargada = true;
     el.editor.value = codigo;
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
     el.editor.focus();
@@ -183,8 +209,8 @@
       return;
     }
     if (evento.key === 'Enter') {
-      const autoSangriaActiva = estado.talentos.includes('sangria') && estado.autoSangria;
-      if (!autoSangriaActiva) return; // Salto de línea normal: la sangría se escribe a mano.
+      const autoSangriaActiva = tieneTalento('auto-sangria') && estado.autoSangria;
+      if (!autoSangriaActiva) return;
       evento.preventDefault();
       const valor = el.editor.value;
       const inicio = el.editor.selectionStart;
@@ -224,37 +250,32 @@
     window.Progreso.guardar(estado);
   }
 
-  function rangoDe(xp) {
-    let actual = window.RANGOS[0];
-    for (const rango of window.RANGOS) {
-      if (xp >= rango.xp) actual = rango;
-    }
-    return actual;
-  }
-
   /* ============ Render del jugador ============ */
 
   function renderJugador() {
-    const rango = rangoDe(estado.xp);
-    const indice = window.RANGOS.indexOf(rango);
-    const siguiente = window.RANGOS[indice + 1] || null;
+    const nivel = nivelJugador();
+    const titulo = P.tituloDeNivel(nivel);
+    const xpActual = P.xpParaNivel(nivel);
+    const xpSiguiente = P.xpParaNivel(nivel + 1);
 
-    el.jugadorRango.textContent = rango.nombre;
-    el.jugadorNivel.textContent = `Nivel ${indice + 1}`;
+    el.jugadorRango.textContent = titulo;
+    el.jugadorNivel.textContent = `Nivel ${nivel}`;
 
-    const porcentaje = siguiente
-      ? Math.min(100, Math.max(0, ((estado.xp - rango.xp) / (siguiente.xp - rango.xp)) * 100))
-      : 100;
+    const porcentaje = Math.min(100, Math.max(0, ((estado.xp - xpActual) / (xpSiguiente - xpActual)) * 100));
     el.xpRelleno.style.width = `${porcentaje}%`;
 
-    el.xpBarra.setAttribute('aria-valuemin', '0');
-    el.xpBarra.setAttribute('aria-valuemax', String(totalXP));
+    el.xpBarra.setAttribute('aria-valuemin', String(xpActual));
+    el.xpBarra.setAttribute('aria-valuemax', String(xpSiguiente));
     el.xpBarra.setAttribute('aria-valuenow', String(estado.xp));
-    el.xpBarra.setAttribute('aria-valuetext', `${estado.xp} de ${totalXP} XP`);
+    el.xpBarra.setAttribute('aria-valuetext', `${estado.xp} XP. Faltan ${xpSiguiente - estado.xp} para el nivel ${nivel + 1}.`);
+    el.jugadorXp.textContent = `${estado.xp} XP · faltan ${xpSiguiente - estado.xp} para Nivel ${nivel + 1}`;
 
-    el.jugadorXp.textContent = siguiente
-      ? `${estado.xp} XP · faltan ${siguiente.xp - estado.xp} para ${siguiente.nombre}`
-      : `${estado.xp} XP · rango máximo`;
+    const pestanaTalentos = el.pestanas.find((p) => p.dataset.vista === 'talentos');
+    if (pestanaTalentos) {
+      const puntos = puntosDisponibles();
+      pestanaTalentos.textContent = puntos > 0 ? `Talentos (${puntos})` : 'Talentos';
+      pestanaTalentos.classList.toggle('con-puntos', puntos > 0);
+    }
   }
 
   /* ============ Navegación de niveles ============ */
@@ -279,7 +300,93 @@
     }
   }
 
-  /* ============ Consola ============ */
+  /* ============ Chispas (intentos con XP en riesgo) ============ */
+
+  function renderChispas() {
+    el.chispas.textContent = chispas > 0 ? `Chispas: ${chispas}/${chispasMaxSesion}` : `Sin chispas (0/${chispasMaxSesion})`;
+    el.chispas.classList.toggle('sin-chispas', chispas <= 0);
+    el.botonEjecutar.disabled = chispas <= 0;
+    el.botonReintentar.hidden = chispas > 0;
+  }
+
+  function iniciarSesionReto() {
+    chispasMaxSesion = P.chispasMaximas(estado.talentosComprados);
+    chispas = chispasMaxSesion;
+    pistasUsadas = 0;
+    solucionCargada = false;
+    reintentos = 0;
+    renderChispas();
+  }
+
+  function perderChispa() {
+    if (chispas > 0) chispas--;
+    renderChispas();
+  }
+
+  function sufijoChispas() {
+    if (chispas > 0) return ` · Chispas: ${chispas}/${chispasMaxSesion}`;
+    return ' · Sin chispas: pulsa «Reintentar» para recuperarlas (la XP de este reto quedará a la mitad).';
+  }
+
+  el.botonReintentar.addEventListener('click', () => {
+    reintentos++;
+    chispas = chispasMaxSesion;
+    renderChispas();
+    mostrarEstado('Chispas recuperadas. Recuerda: la XP de este reto queda a la mitad por haber reintentado.', 'info');
+    el.editor.focus();
+  });
+
+  /* ============ Revisor (talento): despistes antes de ejecutar ============ */
+
+  function quitarTextosYComentario(linea) {
+    let salida = '';
+    let comilla = null;
+    for (let i = 0; i < linea.length; i++) {
+      const c = linea[i];
+      if (comilla) {
+        if (c === '\\') { i++; continue; }
+        if (c === comilla) comilla = null;
+        continue;
+      }
+      if (c === '"' || c === "'") { comilla = c; salida += ' '; continue; }
+      if (c === '#') break;
+      salida += c;
+    }
+    return { codigo: salida, textoAbierto: comilla !== null };
+  }
+
+  function revisarDescuidos(codigo) {
+    const avisos = [];
+    let parentesis = 0;
+    String(codigo).split('\n').forEach((original, indice) => {
+      const n = indice + 1;
+      if (/^[ \t]*\t/.test(original)) {
+        avisos.push(`línea ${n}: usa espacios en vez de tabulador para la sangría`);
+      }
+      const { codigo: limpia, textoAbierto } = quitarTextosYComentario(original);
+      if (textoAbierto) avisos.push(`línea ${n}: parece que falta cerrar las comillas`);
+      for (const c of limpia) {
+        if (c === '(' || c === '[') parentesis++;
+        if (c === ')' || c === ']') parentesis--;
+      }
+      const recortada = limpia.trim();
+      if (/^(if|elif|while|def|for|else)\b/.test(recortada) && !recortada.endsWith(':')) {
+        avisos.push(`línea ${n}: las líneas que empiezan por if, elif, while, def, for o else deben terminar en «:»`);
+      }
+      if (/^(if|elif|while)\b/.test(recortada)) {
+        const resto = recortada.replace(/^(if|elif|while)\b/, '');
+        if (/(^|[^=!<>])=(?!=)/.test(resto)) {
+          avisos.push(`línea ${n}: en una condición la igualdad se escribe con «==», no con «=»`);
+        }
+      }
+    });
+    if (parentesis !== 0) {
+      avisos.push('los paréntesis o corchetes no están equilibrados (sobra uno o falta cerrarlo)');
+    }
+    return avisos;
+  }
+
+  /* ============ Consola y estados ============ */
 
   function limpiarConsola() {
     el.consola.replaceChildren();
@@ -301,14 +408,6 @@
       ? `${etiqueta}${linea}: ${error.message}`
       : 'Algo salió mal al ejecutar tu hechizo. Revisa el código e inténtalo de nuevo.';
   }
-
-  function mostrarError(error) {
-    const mensaje = formatearError(error);
-    agregarConsola(`✖ ${mensaje}`, 'error');
-    mostrarEstado(`✖ ${mensaje}`, 'error');
-  }
-
-  /* ============ Aviso visible junto al botón Ejecutar ============ */
 
   function mostrarEstado(texto, tipo) {
     el.estadoEjecucion.textContent = texto;
@@ -358,7 +457,7 @@
     el.pantallaMeta.textContent = lineas.length === 1 ? '1 línea' : `${lineas.length} líneas`;
   }
 
-  /* ============ Resultado ============ */
+  /* ============ Resultado del reto ============ */
 
   function ocultarResultado() {
     el.resultado.hidden = true;
@@ -366,7 +465,8 @@
     el.resultado.className = 'resultado';
   }
 
-  function mostrarResultado(nivel, xpGanada, nuevo, talentosNuevos) {
+  function mostrarResultado(datos) {
+    const { nivel, nuevo, recompensa, mejora, mejorAnterior, puntosGanados, nivelDespues } = datos;
     el.resultado.replaceChildren();
     el.resultado.className = 'resultado';
 
@@ -375,26 +475,31 @@
     titulo.textContent = nuevo ? '¡Nivel completado!' : '¡Objetivo cumplido!';
     el.resultado.appendChild(titulo);
 
-    if (xpGanada > 0) {
-      const xp = document.createElement('p');
-      xp.className = 'resultado-xp';
-      xp.textContent = `+${xpGanada} XP`;
-      el.resultado.appendChild(xp);
+    const xp = document.createElement('p');
+    xp.className = 'resultado-xp';
+    if (mejora > 0) {
+      xp.textContent = `+${mejora} XP${nuevo ? '' : ' (mejoraste tu marca)'}`;
+    } else {
+      xp.textContent = `Sin XP nueva · tu mejor marca en este reto es ${mejorAnterior} XP`;
+    }
+    el.resultado.appendChild(xp);
+
+    const detalle = document.createElement('p');
+    detalle.className = 'resultado-detalle';
+    detalle.textContent = recompensa.detalle;
+    el.resultado.appendChild(detalle);
+
+    if (nuevo) {
+      const concepto = document.createElement('p');
+      concepto.textContent = `Concepto dominado: ${nivel.concepto}.`;
+      el.resultado.appendChild(concepto);
     }
 
-    if (talentosNuevos && talentosNuevos.length) {
-      const nombres = talentosNuevos.map((t) => t.nombre).join(', ');
-      const talentoP = document.createElement('p');
-      talentoP.textContent = talentosNuevos.length === 1
-        ? `Talento desbloqueado: ${nombres}.`
-        : `Talentos desbloqueados: ${nombres}.`;
-      el.resultado.appendChild(talentoP);
-    }
-
-    if (talentosNuevos && talentosNuevos.some((t) => t.id === 'sangria')) {
-      const aviso = document.createElement('p');
-      aviso.textContent = 'Ya puedes activar o desactivar la «Auto-sangría» en la barra del editor. Al pulsar Enter después de «:», colocará los 4 espacios por ti.';
-      el.resultado.appendChild(aviso);
+    if (puntosGanados > 0) {
+      const subida = document.createElement('p');
+      subida.className = 'resultado-subida';
+      subida.textContent = `¡Subes a Nivel ${nivelDespues} de jugador (${P.tituloDeNivel(nivelDespues)})! +${puntosGanados} ${puntosGanados === 1 ? 'punto' : 'puntos'} de talento para gastar en la pestaña Talentos.`;
+      el.resultado.appendChild(subida);
     }
 
     const siguiente = nivelPorId(nivel.id + 1);
@@ -457,135 +562,33 @@
     ocultarResultado();
     limpiarEstado();
     mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
+    iniciarSesionReto();
     renderNivelesNav();
     renderSangria();
     renderGuia();
     renderJugador();
   }
 
-  /* ============ Ejecución ============ */
+  /* ============ Pistas (con talento «Cuaderno») ============ */
 
-  function ejecutarCodigo() {
-    const nivel = nivelActual();
-    limpiarConsola();
-    ocultarResultado();
-    limpiarEstado();
-
-    estado.codigos[nivel.id] = el.editor.value;
-    guardar();
-
-    lineaError = null;
-    refrescarEditor();
-
-    const codigo = el.editor.value;
-    let resultado;
-    try {
-      resultado = ejecutar(codigo);
-    } catch (error) {
-      renderPantalla([], 'error');
-      mostrarError(error);
-      if (error && error.name === 'ProgramError' && error.linea) {
-        lineaError = error.linea;
-        refrescarEditor();
-      }
-      return;
+  function pistasDelNivel(nivel) {
+    const lista = nivel.pistas.slice();
+    if (tieneTalento('cuaderno')) {
+      lista.push({
+        texto: `Consejo del Cuaderno: ${(nivel.explicacion || [])[0] || 'Repasa la lección en la Guía.'}`,
+        codigo: nivel.ejemplo,
+      });
     }
-
-    const lineas = normalizarSalida(resultado.salida);
-    for (const linea of lineas) agregarConsola(linea, 'salida');
-    renderPantalla(lineas, 'ok');
-
-    let chequeo;
-    try {
-      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
-    } catch (error) {
-      chequeo = { ok: false, detalle: 'No pude comprobar el objetivo. Revisa tu código.' };
-    }
-
-    if (chequeo.ok) {
-      agregarConsola('✔ Objetivo cumplido.', 'exito');
-      const info = completarNivel(nivel);
-      let aviso = info.nuevo ? `✔ ¡Nivel completado! +${info.xpGanada} XP` : '✔ Objetivo cumplido.';
-      if (info.talentosNuevos.length) {
-        aviso += ` Talentos: ${info.talentosNuevos.map((t) => t.nombre).join(', ')}.`;
-      }
-      mostrarEstado(aviso, 'exito');
-    } else {
-      const detalle = chequeo.detalle || 'revisa el objetivo.';
-      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
-      mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
-    }
+    return lista;
   }
-
-  function completarNivel(nivel) {
-    const nuevo = !estado.completados.includes(nivel.id);
-    let xpGanada = 0;
-    const talentosNuevos = [];
-
-    if (nuevo) {
-      estado.completados.push(nivel.id);
-      estado.xp += nivel.xp;
-      xpGanada = nivel.xp;
-      for (const talento of nivel.talentos || []) {
-        if (!estado.talentos.includes(talento.id)) {
-          estado.talentos.push(talento.id);
-          talentosNuevos.push(talento);
-        }
-      }
-    }
-    guardar();
-
-    renderJugador();
-    renderNivelesNav();
-    renderSangria();
-    renderTalentos();
-    renderGuia();
-    mostrarResultado(nivel, xpGanada, nuevo, talentosNuevos);
-    return { nuevo, xpGanada, talentosNuevos };
-  }
-
-  /* ============ Auto-sangría (talento desbloqueable) ============ */
-
-  function renderSangria() {
-    const desbloqueada = estado.talentos.includes('sangria');
-    el.botonSangria.hidden = !desbloqueada;
-    if (!desbloqueada) return;
-    el.botonSangria.textContent = `Auto-sangría: ${estado.autoSangria ? 'activada' : 'desactivada'}`;
-    el.botonSangria.setAttribute('aria-pressed', String(estado.autoSangria));
-  }
-
-  el.botonSangria.addEventListener('click', () => {
-    estado.autoSangria = !estado.autoSangria;
-    guardar();
-    renderSangria();
-    el.editor.focus();
-  });
-
-  /* ============ Botones del editor y pistas ============ */
-
-  el.botonEjecutar.addEventListener('click', ejecutarCodigo);
-
-  el.botonRestaurar.addEventListener('click', () => {
-    const nivel = nivelActual();
-    lineaError = null;
-    el.editor.value = nivel.codigoInicial;
-    refrescarEditor();
-    delete estado.codigos[nivel.id];
-    guardar();
-    limpiarConsola();
-    ocultarResultado();
-    limpiarEstado();
-    mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
-    el.editor.focus();
-  });
 
   el.botonPista.addEventListener('click', () => {
     const nivel = nivelActual();
-    if (pistasMostradas >= nivel.pistas.length) return;
-    const pista = nivel.pistas[pistasMostradas];
+    const pistas = pistasDelNivel(nivel);
+    if (pistasMostradas >= pistas.length) return;
+    const pista = pistas[pistasMostradas];
 
     const item = document.createElement('li');
-
     const texto = document.createElement('p');
     texto.textContent = pista.texto;
     item.appendChild(texto);
@@ -609,12 +612,266 @@
     }
 
     el.listaPistas.appendChild(item);
+    if (pistasMostradas < nivel.pistas.length) pistasUsadas++;
     pistasMostradas++;
-    if (pistasMostradas >= nivel.pistas.length) {
+    if (pistasMostradas >= pistas.length) {
       el.botonPista.disabled = true;
       el.botonPista.textContent = 'Sin más pistas';
     }
   });
+
+  /* ============ Recompensa y ejecución ============ */
+
+  function calcularRecompensa(nivel) {
+    return P.calcularRecompensa({
+      base: nivel.xp,
+      rama: nivel.rama,
+      chispas,
+      chispasMax: chispasMaxSesion,
+      pistasUsadas,
+      solucionCargada,
+      reintentos,
+      talentos: estado.talentosComprados,
+    });
+  }
+
+  function completarNivel(nivel, recompensa) {
+    const nuevo = !estado.completados.includes(nivel.id);
+    const nivelAntes = nivelJugador();
+    const mejorAnterior = estado.mejorXP[nivel.id] || 0;
+    const mejora = Math.max(0, recompensa.xp - mejorAnterior);
+    if (recompensa.xp > mejorAnterior) estado.mejorXP[nivel.id] = recompensa.xp;
+    if (nuevo) estado.completados.push(nivel.id);
+    estado.xp += mejora;
+    guardar();
+
+    const nivelDespues = nivelJugador();
+    const puntosGanados = nivelDespues - nivelAntes;
+
+    renderJugador();
+    renderNivelesNav();
+    renderSangria();
+    renderTalentos();
+    renderGuia();
+    mostrarResultado({ nivel, nuevo, recompensa, mejora, mejorAnterior, puntosGanados, nivelDespues });
+    return { nuevo, mejora, puntosGanados };
+  }
+
+  function ejecutarCodigo() {
+    const nivel = nivelActual();
+    if (chispas <= 0) return;
+
+    limpiarConsola();
+    ocultarResultado();
+    limpiarEstado();
+
+    estado.codigos[nivel.id] = el.editor.value;
+    guardar();
+
+    lineaError = null;
+    refrescarEditor();
+
+    const codigo = el.editor.value;
+
+    if (tieneTalento('revisor')) {
+      const avisos = revisarDescuidos(codigo);
+      if (avisos.length) {
+        const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
+        agregarConsola(texto, 'info');
+        mostrarEstado(texto, 'info');
+        const coincidencia = avisos[0].match(/^línea (\d+)/);
+        if (coincidencia) {
+          lineaError = Number(coincidencia[1]);
+          refrescarEditor();
+        }
+        return;
+      }
+    }
+
+    let resultado;
+    try {
+      resultado = ejecutar(codigo);
+    } catch (error) {
+      renderPantalla([], 'error');
+      perderChispa();
+      const mensaje = formatearError(error);
+      agregarConsola(`✖ ${mensaje}`, 'error');
+      mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
+      if (error && error.name === 'ProgramError' && error.linea) {
+        lineaError = error.linea;
+        refrescarEditor();
+      }
+      return;
+    }
+
+    const lineas = normalizarSalida(resultado.salida);
+    for (const linea of lineas) agregarConsola(linea, 'salida');
+    renderPantalla(lineas, 'ok');
+
+    let chequeo;
+    try {
+      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
+    } catch (error) {
+      chequeo = { ok: false, detalle: 'No pude comprobar el objetivo. Revisa tu código.' };
+    }
+
+    if (chequeo.ok) {
+      agregarConsola('✔ Objetivo cumplido.', 'exito');
+      const recompensa = calcularRecompensa(nivel);
+      const info = completarNivel(nivel, recompensa);
+      let aviso;
+      if (info.mejora > 0) {
+        aviso = info.nuevo
+          ? `✔ ¡Nivel completado! +${info.mejora} XP`
+          : `✔ ¡Objetivo cumplido! +${info.mejora} XP (mejoraste tu marca)`;
+      } else {
+        aviso = '✔ Objetivo cumplido. Sin XP nueva: ya tenías esa marca o mejor.';
+      }
+      if (info.puntosGanados > 0) {
+        aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
+      }
+      mostrarEstado(aviso, 'exito');
+    } else {
+      perderChispa();
+      const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
+      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
+      mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
+    }
+  }
+
+  /* ============ Auto-sangría (talento comprable) ============ */
+
+  function renderSangria() {
+    const disponible = tieneTalento('auto-sangria');
+    el.botonSangria.hidden = !disponible;
+    if (!disponible) return;
+    el.botonSangria.textContent = `Auto-sangría: ${estado.autoSangria ? 'activada' : 'desactivada'}`;
+    el.botonSangria.setAttribute('aria-pressed', String(estado.autoSangria));
+  }
+
+  el.botonSangria.addEventListener('click', () => {
+    estado.autoSangria = !estado.autoSangria;
+    guardar();
+    renderSangria();
+    el.editor.focus();
+  });
+
+  /* ============ Botones del editor ============ */
+
+  el.botonEjecutar.addEventListener('click', ejecutarCodigo);
+
+  el.botonRestaurar.addEventListener('click', () => {
+    const nivel = nivelActual();
+    lineaError = null;
+    el.editor.value = nivel.codigoInicial;
+    refrescarEditor();
+    delete estado.codigos[nivel.id];
+    guardar();
+    limpiarConsola();
+    ocultarResultado();
+    limpiarEstado();
+    mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
+    el.editor.focus();
+  });
+
+  /* ============ Talentos: compra y render ============ */
+
+  function comprarTalento(talento) {
+    if (tieneTalento(talento.id) || puntosDisponibles() < talento.coste) return;
+    estado.talentosComprados.push(talento.id);
+    guardar();
+
+    if (talento.id === 'chispa-extra') {
+      chispasMaxSesion = P.chispasMaximas(estado.talentosComprados);
+      if (chispas > 0) chispas = chispasMaxSesion;
+      renderChispas();
+    }
+
+    renderJugador();
+    renderTalentos();
+    renderSangria();
+  }
+
+  function renderTalentos() {
+    const nivel = nivelJugador();
+    el.talentosNivel.textContent = `Nivel ${nivel} · ${P.tituloDeNivel(nivel)}`;
+    const puntos = puntosDisponibles();
+    el.talentosPuntos.textContent = puntos === 0
+      ? 'Sin puntos disponibles (sube de nivel de jugador para ganar más)'
+      : `${puntos} ${puntos === 1 ? 'punto disponible' : 'puntos disponibles'}`;
+
+    el.arbol.replaceChildren();
+    for (const claveRama of Object.keys(P.RAMAS)) {
+      const rama = P.RAMAS[claveRama];
+      const seccion = document.createElement('section');
+      seccion.className = 'rama';
+
+      const cabecera = document.createElement('div');
+      cabecera.className = 'rama-cabecera';
+      const tituloRama = document.createElement('h3');
+      tituloRama.textContent = rama.nombre;
+      const tema = document.createElement('span');
+      tema.className = 'rama-tema';
+      tema.textContent = rama.tema;
+      cabecera.append(tituloRama, tema);
+      seccion.appendChild(cabecera);
+
+      const lista = document.createElement('div');
+      lista.className = 'rama-talentos';
+
+      for (const talento of P.TALENTOS.filter((t) => t.rama === claveRama)) {
+        const comprado = tieneTalento(talento.id);
+        const tarjeta = document.createElement('article');
+        tarjeta.className = `talento${comprado ? ' comprado' : ''}`;
+
+        const cab = document.createElement('div');
+        cab.className = 'talento-cabecera';
+        const runa = document.createElement('span');
+        runa.className = 'talento-runa';
+        runa.setAttribute('aria-hidden', 'true');
+        runa.textContent = talento.runa;
+        const textos = document.createElement('div');
+        const estadoTexto = document.createElement('p');
+        estadoTexto.className = 'talento-estado';
+        estadoTexto.textContent = comprado ? 'Comprado' : 'Disponible';
+        const nombre = document.createElement('h4');
+        nombre.className = 'talento-nombre';
+        nombre.textContent = talento.nombre;
+        textos.append(estadoTexto, nombre);
+        cab.append(runa, textos);
+
+        const descripcion = document.createElement('p');
+        descripcion.className = 'talento-descripcion';
+        descripcion.textContent = talento.descripcion;
+
+        const pie = document.createElement('div');
+        pie.className = 'talento-pie';
+        const coste = document.createElement('span');
+        coste.className = 'talento-coste';
+        coste.textContent = `${talento.coste} ${talento.coste === 1 ? 'punto' : 'puntos'}`;
+        pie.appendChild(coste);
+
+        if (!comprado) {
+          const boton = document.createElement('button');
+          boton.type = 'button';
+          boton.className = 'boton boton-primario boton-pequeno';
+          const puede = puntos >= talento.coste;
+          boton.disabled = !puede;
+          boton.textContent = puede
+            ? `Comprar (${talento.coste} ${talento.coste === 1 ? 'pto' : 'ptos'})`
+            : 'Faltan puntos';
+          boton.addEventListener('click', () => comprarTalento(talento));
+          pie.appendChild(boton);
+        }
+
+        tarjeta.append(cab, descripcion, pie);
+        lista.appendChild(tarjeta);
+      }
+
+      seccion.appendChild(lista);
+      el.arbol.appendChild(seccion);
+    }
+  }
 
   /* ============ Guía del aprendiz ============ */
 
@@ -685,44 +942,6 @@
     if (nombre === 'jugar') refrescarEditor();
     if (nombre === 'guia') renderGuia();
     if (nombre === 'talentos') renderTalentos();
-  }
-
-  /* ============ Talentos ============ */
-
-  function renderTalentos() {
-    el.arbol.replaceChildren();
-    for (const nivel of window.NIVELES) {
-      for (const talento of nivel.talentos || []) {
-        const desbloqueado = estado.talentos.includes(talento.id);
-
-        const item = document.createElement('li');
-        item.className = `talento ${desbloqueado ? 'desbloqueado' : 'bloqueado'}`;
-
-        const runa = document.createElement('span');
-        runa.className = 'talento-runa';
-        runa.setAttribute('aria-hidden', 'true');
-        runa.textContent = talento.runa;
-
-        const cuerpo = document.createElement('div');
-        cuerpo.className = 'talento-cuerpo';
-
-        const estadoTexto = document.createElement('p');
-        estadoTexto.className = 'talento-estado';
-        estadoTexto.textContent = desbloqueado ? 'Desbloqueado' : `Bloqueado · supera el nivel ${nivel.id}`;
-
-        const nombre = document.createElement('h3');
-        nombre.className = 'talento-nombre';
-        nombre.textContent = talento.nombre;
-
-        const concepto = document.createElement('p');
-        concepto.className = 'talento-concepto';
-        concepto.textContent = `${talento.concepto || nivel.concepto} · ${talento.descripcion}`;
-
-        cuerpo.append(estadoTexto, nombre, concepto);
-        item.append(runa, cuerpo);
-        el.arbol.appendChild(item);
-      }
-    }
   }
 
   /* ============ Inicio ============ */

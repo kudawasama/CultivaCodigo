@@ -12,19 +12,6 @@
 (function (global) {
   'use strict';
 
-  const RANGOS = [
-    { xp: 0, nombre: 'Aprendiz' },
-    { xp: 150, nombre: 'Iniciado' },
-    { xp: 350, nombre: 'Conjurador' },
-    { xp: 600, nombre: 'Tejedor de Lógica' },
-    { xp: 900, nombre: 'Arquitecto del Código' },
-    { xp: 1200, nombre: 'Sabio de Operadores' },
-    { xp: 1700, nombre: 'Maestro del Código' },
-    { xp: 2300, nombre: 'Leyenda del Código' },
-    { xp: 2900, nombre: 'Gran Maestro del Código' },
-    { xp: 4025, nombre: 'Eterno del Código' },
-  ];
-
   const NOMBRES_BASE = new Set(['print', 'range', 'len', 'str', 'int']);
 
   function compararSalida(lineas, esperado) {
@@ -83,6 +70,7 @@
       titulo: 'Operaciones básicas',
       concepto: 'Operaciones',
       etiqueta: 'print(7 + 5)',
+      rama: 'manos',
       xp: 50,
       historia: 'Bienvenido, aprendiz. Tu primer hechizo es ordenar al oráculo que calcule. Escribe un programa que muestre en pantalla el resultado de 7 + 5 y el de 10 - 3.',
       objetivoTexto: 'La pantalla debe mostrar 12 y 7, cada número en una línea.',
@@ -109,15 +97,6 @@
         '',
       ].join('\n'),
       esperado: ['12', '7'],
-      talentos: [
-        {
-          id: 'operaciones',
-          nombre: 'Operaciones',
-          concepto: 'Operaciones',
-          runa: '+ - * /',
-          descripcion: 'Sabes calcular con números y mostrar resultados con print().',
-        },
-      ],
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['12', '7']);
         if (!salida.ok) return salida;
@@ -133,6 +112,7 @@
       titulo: 'El orden de las operaciones',
       concepto: 'Operaciones y paréntesis',
       etiqueta: '2 + 3 * 4',
+      rama: 'manos',
       xp: 75,
       historia: 'El oráculo mezcla operaciones. Demuestra que controlas el orden: primero muestra el resultado de 2 + 3 * 4 y después el de (2 + 3) * 4.',
       objetivoTexto: 'La pantalla debe mostrar 14 y 20, en ese orden.',
@@ -157,15 +137,6 @@
         '',
       ].join('\n'),
       esperado: ['14', '20'],
-      talentos: [
-        {
-          id: 'precedencia',
-          nombre: 'Precedencia',
-          concepto: 'Operaciones',
-          runa: '( )',
-          descripcion: 'Sabes cómo se ordenan las operaciones y cómo cambiar el orden con paréntesis.',
-        },
-      ],
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['14', '20']);
         if (!salida.ok) return salida;
@@ -186,6 +157,7 @@
       titulo: 'Hola, mundo',
       concepto: 'Textos (strings)',
       etiqueta: '" "',
+      rama: 'voz',
       xp: 100,
       historia: 'Todo RPG empieza con un saludo. Haz que la pantalla muestre exactamente: Hola, mundo',
       objetivoTexto: 'La pantalla debe mostrar «Hola, mundo», con la coma y el espacio.',
@@ -211,15 +183,6 @@
         '',
       ].join('\n'),
       esperado: ['Hola, mundo'],
-      talentos: [
-        {
-          id: 'textos',
-          nombre: 'Textos',
-          concepto: 'Textos (strings)',
-          runa: '" "',
-          descripcion: 'Sabes crear textos entre comillas y unirlos con +.',
-        },
-      ],
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['Hola, mundo']);
         if (!salida.ok) return salida;
@@ -235,6 +198,7 @@
       titulo: 'Variables',
       concepto: 'Variables',
       etiqueta: 'nombre = "Ada"',
+      rama: 'voz',
       xp: 125,
       historia: 'Un buen hechicero guarda sus datos. Crea una variable, guárdale un nombre y muestra el saludo «Hola, Ada» en la pantalla.',
       objetivoTexto: 'La pantalla debe mostrar «Hola, Ada», usando al menos una variable propia.',
@@ -259,15 +223,6 @@
         '',
       ].join('\n'),
       esperado: ['Hola, Ada'],
-      talentos: [
-        {
-          id: 'variables',
-          nombre: 'Variables',
-          concepto: 'Variables',
-          runa: 'x = 1',
-          descripcion: 'Sabes guardar datos con nombre y reutilizarlos en tu código.',
-        },
-      ],
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['Hola, Ada']);
         if (!salida.ok) return salida;
@@ -283,6 +238,7 @@
       titulo: 'Variables en acción',
       concepto: 'Variables y expresiones',
       etiqueta: 'total = a * b',
+      rama: 'voz',
       xp: 150,
       historia: 'El mercado del pueblo necesita una calculadora. Crea dos variables numéricas, multiplícalas y muestra el resultado: debe ser 15.',
       objetivoTexto: 'La pantalla debe mostrar 15, usando al menos dos variables propias.',
@@ -307,15 +263,6 @@
         '',
       ].join('\n'),
       esperado: ['15'],
-      talentos: [
-        {
-          id: 'expresiones',
-          nombre: 'Expresiones',
-          concepto: 'Variables',
-          runa: 'total',
-          descripcion: 'Sabes combinar variables y operaciones en una expresión.',
-        },
-      ],
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['15']);
         if (!salida.ok) return salida;
@@ -336,6 +283,7 @@
       titulo: 'Decisiones',
       concepto: 'Condicionales',
       etiqueta: 'if / elif / else',
+      rama: 'mente',
       xp: 175,
       historia: 'El oráculo solo saluda según la hora. Declara hora = 14 y haz que el programa muestre «Buenos días» si hora < 12, «Buenas tardes» si hora < 20 y «Buenas noches» en otro caso.',
       objetivoTexto: 'La pantalla debe mostrar «Buenas tardes» usando if/elif/else, con la variable hora = 14.',
@@ -371,22 +319,6 @@
         '',
       ].join('\n'),
       esperado: ['Buenas tardes'],
-      talentos: [
-        {
-          id: 'condicionales',
-          nombre: 'Condicionales',
-          concepto: 'Condicionales',
-          runa: 'if',
-          descripcion: 'Sabes tomar decisiones en el código con if, elif y else.',
-        },
-        {
-          id: 'sangria',
-          nombre: 'Sangría automática',
-          concepto: 'Herramienta del editor',
-          runa: '␣␣␣␣',
-          descripcion: 'Al pulsar Enter después de «:», el editor coloca los 4 espacios de sangría por ti. Actívala o desactívala en la barra del editor.',
-        },
-      ],
       verificar(ctx) {
         if (!ctx.entorno.tiene('hora')) {
           return { ok: false, detalle: 'Declara la variable hora = 14 al principio del programa.' };
@@ -406,6 +338,7 @@
       titulo: 'Tu primer hechizo',
       concepto: 'Funciones',
       etiqueta: 'def / return',
+      rama: 'voz',
       xp: 200,
       historia: 'Es hora de crear tu propia habilidad. Define una función doble(n) que devuelva el doble de n, y muestra doble(8) en pantalla: debe salir 16.',
       objetivoTexto: 'La pantalla debe mostrar 16, usando una función llamada doble con return.',
@@ -430,15 +363,6 @@
         '',
       ].join('\n'),
       esperado: ['16'],
-      talentos: [
-        {
-          id: 'funciones',
-          nombre: 'Funciones',
-          concepto: 'Funciones',
-          runa: 'def',
-          descripcion: 'Sabes definir funciones con parámetros y devolver resultados con return.',
-        },
-      ],
       verificar(ctx) {
         const valor = ctx.entorno.obtener('doble');
         if (!global.Interpreter.esFuncion(valor)) {
@@ -459,6 +383,7 @@
       titulo: 'Bucles',
       concepto: 'Bucles',
       etiqueta: 'for / range',
+      rama: 'ritmo',
       xp: 250,
       historia: 'El oráculo quiere contar hasta cinco: muestra los números del 1 al 5, uno por línea. Un bucle for lo hace en dos líneas.',
       objetivoTexto: 'La pantalla debe mostrar 1, 2, 3, 4 y 5, cada número en una línea, usando un bucle for.',
@@ -483,15 +408,6 @@
         '',
       ].join('\n'),
       esperado: ['1', '2', '3', '4', '5'],
-      talentos: [
-        {
-          id: 'bucles',
-          nombre: 'Bucles',
-          concepto: 'Bucles',
-          runa: 'for',
-          descripcion: 'Sabes repetir instrucciones con for y range sin escribir de más.',
-        },
-      ],
       verificar(ctx) {
         if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Para')) {
           return { ok: false, detalle: 'Debes usar un bucle for con range(...) para mostrar los números.' };
@@ -505,6 +421,7 @@
       titulo: 'Reparto justo',
       concepto: 'División entera y resto',
       etiqueta: '//  %',
+      rama: 'manos',
       xp: 250,
       historia: 'El oráculo tiene 17 monedas y las reparte entre 5 cofres por igual. Muestra primero cuántas monedas van en cada cofre y después cuántas monedas sobran.',
       objetivoTexto: 'La pantalla debe mostrar 3 y 2, en ese orden (17 // 5 y 17 % 5).',
@@ -531,15 +448,6 @@
         '',
       ].join('\n'),
       esperado: ['3', '2'],
-      talentos: [
-        {
-          id: 'division-resto',
-          nombre: 'División y resto',
-          concepto: 'Operaciones',
-          runa: '// %',
-          descripcion: 'Sabes repartir en partes enteras con // y calcular lo que sobra con %.',
-        },
-      ],
       verificar(ctx) {
         if (!astTieneBinaria(ctx.ast, '//')) {
           return { ok: false, detalle: 'Debes usar el operador // (división entera) para saber cuántas monedas van en cada cofre.' };
@@ -556,6 +464,7 @@
       titulo: 'Potencias',
       concepto: 'Operador de potencia',
       etiqueta: '**',
+      rama: 'manos',
       xp: 275,
       historia: 'Una vieja leyenda habla de un tablero con 2 elevado a 6 casillas y de 46 monedas repartidas entre 4 cofres. Muestra la potencia 2 ** 6 y la división entera 46 // 4.',
       objetivoTexto: 'La pantalla debe mostrar 64 y 11, en ese orden (2 ** 6 y 46 // 4).',
@@ -581,15 +490,6 @@
         '',
       ].join('\n'),
       esperado: ['64', '11'],
-      talentos: [
-        {
-          id: 'potencias',
-          nombre: 'Potencias',
-          concepto: 'Operaciones',
-          runa: '**',
-          descripcion: 'Sabes calcular potencias con ** y respetar el orden de las operaciones.',
-        },
-      ],
       verificar(ctx) {
         if (!astTieneBinaria(ctx.ast, '**')) {
           return { ok: false, detalle: 'Debes usar el operador ** (potencia) para calcular 2 ** 6.' };
@@ -606,6 +506,7 @@
       titulo: 'Decisiones compuestas',
       concepto: 'Lógica: and, or, not',
       etiqueta: 'and / or / not',
+      rama: 'mente',
       xp: 300,
       historia: 'El guardia de la ciudad necesita tu ayuda con las condiciones. Declara edad = 20 y carnet = True y muestra: «Puede conducir» si la edad es 18 o más y tiene carnet (si no, «No puede conducir»); y «Revisión pendiente» si no tiene carnet (si no, «Todo en regla»).',
       objetivoTexto: 'La pantalla debe mostrar «Puede conducir» y «Todo en regla», en ese orden, usando and y not.',
@@ -660,15 +561,6 @@
         '',
       ].join('\n'),
       esperado: ['Puede conducir', 'Todo en regla'],
-      talentos: [
-        {
-          id: 'logica',
-          nombre: 'Lógica',
-          concepto: 'Lógica y comparaciones',
-          runa: 'and',
-          descripcion: 'Sabes combinar condiciones con and, or y not y usar comparaciones que devuelven True o False.',
-        },
-      ],
       verificar(ctx) {
         if (!ctx.entorno.tiene('edad')) {
           return { ok: false, detalle: 'Declara la variable edad = 20 al principio del programa.' };
@@ -697,6 +589,7 @@
       titulo: 'Jefe: El Autómata de las Operaciones',
       concepto: 'Jefe de bloque · Operaciones y lógica',
       etiqueta: '¡JEFE!',
+      rama: 'manos',
       xp: 350,
       historia: 'JEFE DE BLOQUE: el Autómata de las Operaciones te desafía. Para vencerlo muestra en pantalla, en este orden: la potencia 2 ** 5, la división entera 47 // 6, el resto 47 % 6 y el resultado de la comparación (3 + 4) * 2 > 10.',
       objetivoTexto: 'La pantalla debe mostrar 32, 7, 5 y True, cada valor en una línea.',
@@ -723,15 +616,6 @@
         '',
       ].join('\n'),
       esperado: ['32', '7', '5', 'True'],
-      talentos: [
-        {
-          id: 'maestro-operaciones',
-          nombre: 'Maestro de operaciones',
-          concepto: 'Jefe de bloque · Operaciones',
-          runa: '★',
-          descripcion: 'Has vencido al Autómata: combinas potencias, divisiones enteras, restos, paréntesis y comparaciones.',
-        },
-      ],
       verificar(ctx) {
         const faltan = [];
         if (!astTieneBinaria(ctx.ast, '**')) faltan.push('** (potencia)');
@@ -750,6 +634,7 @@
       titulo: 'Cuenta atrás',
       concepto: 'Bucle while',
       etiqueta: 'while',
+      rama: 'ritmo',
       xp: 300,
       historia: 'El oráculo necesita una cuenta atrás para cerrar el portal: muestra los números del 5 al 1, uno por línea, usando un bucle while.',
       objetivoTexto: 'La pantalla debe mostrar 5, 4, 3, 2 y 1, cada número en una línea, usando while.',
@@ -775,15 +660,6 @@
         '',
       ].join('\n'),
       esperado: ['5', '4', '3', '2', '1'],
-      talentos: [
-        {
-          id: 'while',
-          nombre: 'Bucle while',
-          concepto: 'Bucles',
-          runa: 'while',
-          descripcion: 'Sabes repetir instrucciones mientras se cumpla una condición y evitar bucles infinitos.',
-        },
-      ],
       verificar(ctx) {
         if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Mientras')) {
           return { ok: false, detalle: 'Debes usar un bucle while para la cuenta atrás.' };
@@ -797,6 +673,7 @@
       titulo: 'Saltos de bucle',
       concepto: 'break y continue',
       etiqueta: 'break / continue',
+      rama: 'ritmo',
       xp: 325,
       historia: 'El oráculo recita los números del 1 al 10, pero el 4 le da mala suerte y el 8 abre la puerta prohibida. Muestra del 1 al 10 saltándote el 4 y deteniéndote justo antes del 8.',
       objetivoTexto: 'La pantalla debe mostrar 1, 2, 3, 5, 6 y 7, uno por línea, usando break y continue.',
@@ -823,15 +700,6 @@
         '',
       ].join('\n'),
       esperado: ['1', '2', '3', '5', '6', '7'],
-      talentos: [
-        {
-          id: 'break-continue',
-          nombre: 'Saltos de bucle',
-          concepto: 'Bucles',
-          runa: 'break',
-          descripcion: 'Sabes saltar una vuelta con continue y salir de un bucle antes de tiempo con break.',
-        },
-      ],
       verificar(ctx) {
         if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Continue')) {
           return { ok: false, detalle: 'Debes usar continue para saltarte el número 4.' };
@@ -848,6 +716,7 @@
       titulo: 'Listas e índices',
       concepto: 'Listas',
       etiqueta: '[ ] · len()',
+      rama: 'voz',
       xp: 350,
       historia: 'El guardián te entrega una cesta: crea una lista llamada frutas con exactamente estos textos: "manzana", "pera" y "uva". Muestra cuántas frutas hay con len(frutas), y después la primera y la última.',
       objetivoTexto: 'La pantalla debe mostrar 3, manzana y uva, en ese orden, usando una lista llamada frutas, len() y sus índices.',
@@ -874,15 +743,6 @@
         '',
       ].join('\n'),
       esperado: ['3', 'manzana', 'uva'],
-      talentos: [
-        {
-          id: 'listas',
-          nombre: 'Listas',
-          concepto: 'Listas',
-          runa: '[ ]',
-          descripcion: 'Sabes crear listas, contar sus elementos con len() y acceder a ellos por índice (incluido el -1).',
-        },
-      ],
       verificar(ctx) {
         const frutas = ctx.entorno.obtener('frutas');
         if (!Array.isArray(frutas)) {
@@ -903,6 +763,7 @@
       titulo: 'Recorrer listas',
       concepto: 'For sobre listas',
       etiqueta: 'for x in lista',
+      rama: 'voz',
       xp: 350,
       historia: 'El equipo de héroes se presenta. Crea una lista llamada equipo con exactamente estos nombres: "Ada", "Alan" y "Grace". Recórrela con un bucle for y muestra un saludo por persona: «Hola, » seguido del nombre.',
       objetivoTexto: 'La pantalla debe mostrar «Hola, Ada», «Hola, Alan» y «Hola, Grace», uno por línea, recorriendo la lista equipo con for.',
@@ -929,15 +790,6 @@
         '',
       ].join('\n'),
       esperado: ['Hola, Ada', 'Hola, Alan', 'Hola, Grace'],
-      talentos: [
-        {
-          id: 'recorrer-listas',
-          nombre: 'Recorridos',
-          concepto: 'Listas y bucles',
-          runa: 'for in',
-          descripcion: 'Sabes recorrer listas elemento a elemento con for variable in lista.',
-        },
-      ],
       verificar(ctx) {
         const equipo = ctx.entorno.obtener('equipo');
         if (!Array.isArray(equipo)) {
@@ -958,6 +810,7 @@
       titulo: 'Jefe: El Guardián de las Listas',
       concepto: 'Jefe de bloque · Control y listas',
       etiqueta: '¡JEFE!',
+      rama: 'ritmo',
       xp: 400,
       historia: 'JEFE DE BLOQUE: el Guardián te desafía. Crea una lista llamada numeros con exactamente [4, 8, 15, 16, 23, 42]. Recórrela con for y muestra solo los números pares (los que tienen resto 0 al dividirlos entre 2). Al terminar, muestra una cuenta atrás del 3 al 1 con un bucle while.',
       objetivoTexto: 'La pantalla debe mostrar 4, 8, 16, 42, 3, 2 y 1, uno por línea.',
@@ -985,15 +838,6 @@
         '',
       ].join('\n'),
       esperado: ['4', '8', '16', '42', '3', '2', '1'],
-      talentos: [
-        {
-          id: 'jefe-control',
-          nombre: 'Maestro de control',
-          concepto: 'Jefe de bloque · Control y listas',
-          runa: '★',
-          descripcion: 'Has vencido al Guardián: combinas listas, bucles for y while, break/continue y condiciones.',
-        },
-      ],
       verificar(ctx) {
         const numeros = ctx.entorno.obtener('numeros');
         if (!Array.isArray(numeros) || numeros.length !== 6) {
@@ -1013,5 +857,4 @@
   ];
 
   global.NIVELES = NIVELES;
-  global.RANGOS = RANGOS;
 })(typeof window !== 'undefined' ? window : globalThis);

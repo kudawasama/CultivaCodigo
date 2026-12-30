@@ -78,6 +78,8 @@
         <div class="editor-cabecera">
           <h2 id="editor-titulo" class="subtitulo">Tu hechizo</h2>
           <div class="acciones">
+            <span class="chispas" id="chispas" aria-live="polite">Chispas: 3/3</span>
+            <button type="button" class="boton boton-secundario boton-pequeno" id="boton-reintentar" hidden>Reintentar</button>
             <button type="button" class="boton boton-secundario" id="boton-sangria" aria-pressed="true" hidden>Auto-sangría: activada</button>
             <button type="button" class="boton boton-secundario" id="boton-restaurar">Restaurar</button>
             <button type="button" class="boton boton-primario" id="boton-ejecutar">Ejecutar <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
@@ -187,6 +189,10 @@
           <dd>Posición de un elemento dentro de una lista. Empieza a contar en 0; el índice -1 es el último.</dd>
           <dt>Bucle infinito</dt>
           <dd>Bucle cuya condición nunca deja de ser verdadera. El juego lo corta a las 30 000 instrucciones y te avisa.</dd>
+          <dt>Chispas</dt>
+          <dd>Intentos que tienes en cada reto (3, o 4 con el talento «Chispa extra»). Cada ejecución fallida gasta una chispa y reduce la XP en juego (mínimo 50 %). Al quedarte sin chispas, «Reintentar» las recupera dejando la XP del reto a la mitad.</dd>
+          <dt>Punto de talento</dt>
+          <dd>Cada vez que subes de nivel de jugador ganas 1 punto para comprar un talento único en el árbol.</dd>
           <dt>Error de sintaxis</dt>
           <dd>El programa no puede ni empezar porque algo está mal escrito (falta un paréntesis, los dos puntos, comillas...). El aviso te dice la línea.</dd>
           <dt>Error de ejecución</dt>
@@ -198,9 +204,13 @@
     <section id="vista-talentos" class="vista" role="tabpanel" aria-labelledby="pestana-talentos" hidden>
       <header class="vista-cabecera">
         <h2>Árbol de talentos</h2>
-        <p>Cada nivel superado desbloquea un talento: el concepto de programación que ya dominas.</p>
+        <p>Cada nivel de jugador te da 1 punto de talento para gastar en habilidades únicas. Los talentos no se repiten: elige tu camino.</p>
       </header>
-      <ol class="arbol" id="arbol"></ol>
+      <div class="talentos-resumen">
+        <span class="chip" id="talentos-nivel">Nivel 1 · Aprendiz</span>
+        <strong id="talentos-puntos">0 puntos disponibles</strong>
+      </div>
+      <div id="arbol" class="ramas"></div>
     </section>
   </main>
 
@@ -210,6 +220,7 @@
 
   <script src="js/interpreter.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/progress.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
 </body>

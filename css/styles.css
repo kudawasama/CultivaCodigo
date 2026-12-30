@@ -244,6 +244,11 @@ button {
   border-bottom-color: var(--fondo-panel);
 }
 
+.pestana.con-puntos {
+  color: var(--dorado);
+  font-weight: 700;
+}
+
 /* ============ 5. Layout ============ */
 .contenido {
   max-width: var(--ancho-max);
@@ -532,7 +537,27 @@ button {
 .acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.chispas {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-elevado);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--dorado);
+  white-space: nowrap;
+}
+
+.chispas.sin-chispas {
+  color: var(--error);
+  border-color: rgba(255, 139, 125, 0.5);
+  background: var(--error-fondo);
 }
 
 .boton {
@@ -852,6 +877,16 @@ button {
   color: var(--dorado);
 }
 
+.resultado-detalle {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.resultado-subida {
+  font-weight: 600;
+  color: var(--dorado);
+}
+
 /* ============ 9. Guía ============ */
 .guia-bloque {
   max-width: 860px;
@@ -958,99 +993,133 @@ button {
   font-size: 0.92rem;
 }
 
-.arbol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.talentos-resumen {
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  max-width: 760px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  max-width: 900px;
 }
 
-.talento {
-  position: relative;
+.talentos-resumen strong {
+  font-size: 0.95rem;
+  color: var(--dorado);
+}
+
+.ramas {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 1rem;
+  max-width: 900px;
+}
+
+.rama {
   padding: 1rem;
-  border-radius: var(--radio);
   border: 1px solid var(--borde);
+  border-radius: var(--radio);
   background: var(--fondo-panel);
 }
 
-.talento:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 2.7rem;
-  bottom: -0.95rem;
-  width: 2px;
-  height: 0.95rem;
-  background: var(--borde);
+.rama-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
-.talento.desbloqueado {
-  border-color: rgba(111, 207, 106, 0.5);
+.rama-cabecera h3 {
+  font-size: 1.05rem;
 }
 
-.talento.desbloqueado::after {
-  background: rgba(111, 207, 106, 0.55);
+.rama-tema {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.rama-talentos {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.talento {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  background: var(--fondo-elevado);
+}
+
+.talento.comprado {
+  border-color: rgba(111, 207, 106, 0.55);
+  background: rgba(111, 207, 106, 0.07);
+}
+
+.talento-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
 }
 
 .talento-runa {
   flex: none;
   display: grid;
   place-items: center;
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 2.9rem;
+  height: 2.9rem;
   border-radius: 10px;
   border: 1px solid var(--borde);
-  background: var(--fondo-elevado);
-  color: var(--texto-tenue);
+  background: var(--fondo-panel);
+  color: var(--texto-suave);
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
   padding: 0.2rem;
   overflow-wrap: anywhere;
 }
 
-.talento.desbloqueado .talento-runa {
+.talento.comprado .talento-runa {
   background: var(--acento);
   border-color: transparent;
   color: var(--acento-tinta);
-  font-size: 0.85rem;
 }
 
-.talento-cuerpo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
+.talento-nombre {
+  font-size: 1rem;
 }
 
 .talento-estado {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--texto-tenue);
 }
 
-.talento.desbloqueado .talento-estado {
+.talento.comprado .talento-estado {
   color: var(--acento-fuerte);
 }
 
-.talento-nombre {
-  font-size: 1.05rem;
-}
-
-.talento.bloqueado .talento-nombre {
+.talento-descripcion {
+  font-size: 0.86rem;
   color: var(--texto-suave);
+  flex: 1;
 }
 
-.talento-concepto {
-  font-size: 0.88rem;
+.talento-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.talento-coste {
+  font-size: 0.78rem;
   color: var(--texto-suave);
 }
 

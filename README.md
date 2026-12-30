@@ -38,9 +38,10 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
 - **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
-- **Sangría automática desbloqueable**: se aprende a poner los 4 espacios a mano en el nivel 6 y, al superarlo, se desbloquea el talento «Sangría automática» (botón en la barra del editor para auto-indentar tras `:`).
-- **RPG**: XP por nivel (total 4025), 10 rangos (Aprendiz → Eterno del Código) y árbol de 18 talentos.
-- **Persistencia** en `localStorage` (progreso, nivel actual y código por nivel), aislada en `js/storage.js` con punto de integración para backend.
+- **Progresión por experiencia (no por ejercicio)**: cada reto da XP base (50–400) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código.
+- **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
+- **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (9 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo)… Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
+- **Persistencia** en `localStorage` (versión 3: XP, completados, talentos comprados, mejor marca por reto, código por nivel), aislada en `js/storage.js` con punto de integración para backend.
 
 ## Tests
 
@@ -48,7 +49,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 node tests/run.js   # o: npm test
 ```
 
-123 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), estructura de los 17 niveles, pistas/ejemplos que resuelven, soluciones alternativas válidas y trampas que deben fallar. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
+132 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), progresión (curva de XP, puntos, chispas, recompensas, talentos), estructura de los 17 niveles, pistas/ejemplos que resuelven, soluciones alternativas válidas y trampas que deben fallar. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
 
 ## Estructura
 
@@ -56,8 +57,9 @@ node tests/run.js   # o: npm test
 index.html          Vista única accesible
 css/styles.css      Tokens, layout responsive y componentes
 js/interpreter.js   Lexer + parser + evaluador (Python-lite) y salida normalizada
-js/levels.js        Niveles, verificación de objetivos, rangos y talentos
-js/storage.js       Persistencia (localStorage → backend futuro)
+js/levels.js        Niveles y verificación de objetivos (con AST)
+js/progress.js      Curva de XP, títulos, talentos y cálculo de recompensa (XP en riesgo)
+js/storage.js       Persistencia v3 (localStorage → backend futuro)
 js/app.js           Estado, UI, editor, consola, pantalla y talentos
 js/world.js         (Reservado) mundo de granja 6x6 en canvas para un modo futuro
 tests/run.js        Tests en Node (intérprete, niveles, trampas)

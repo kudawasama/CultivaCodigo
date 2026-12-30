@@ -11,6 +11,8 @@ const path = require('path');
 global.window = global;
 require(path.join(__dirname, '..', 'js', 'interpreter.js'));
 require(path.join(__dirname, '..', 'js', 'levels.js'));
+require(path.join(__dirname, '..', 'js', 'progress.js'));
+const Progression = global.Progresion;
 
 let pasadas = 0;
 const fallidas = [];
@@ -254,12 +256,6 @@ grupo('Niveles — estructura', () => {
     NIVELES.forEach((n, i) => assert.strictEqual(n.id, i + 1));
   });
 
-  prueba('talentos únicos (18)', () => {
-    const ids = NIVELES.flatMap((n) => n.talentos.map((t) => t.id));
-    assert.strictEqual(ids.length, 18);
-    assert.strictEqual(new Set(ids).size, ids.length);
-  });
-
   prueba('campos didácticos completos en cada nivel', () => {
     for (const n of NIVELES) {
       assert.ok(n.titulo && n.concepto && n.etiqueta && n.historia && n.objetivoTexto, 'textos del nivel ' + n.id);
@@ -268,21 +264,125 @@ grupo('Niveles — estructura', () => {
       assert.ok(Array.isArray(n.esperado) && n.esperado.length > 0, 'salida esperada del nivel ' + n.id);
       assert.ok(Array.isArray(n.pistas) && n.pistas.length >= 2, 'pistas del nivel ' + n.id);
       assert.ok(n.pistas[0].codigo, 'pista con código en el nivel ' + n.id);
-      assert.ok(n.talentos.length >= 1, 'talento en el nivel ' + n.id);
       assert.strictEqual(typeof n.verificar, 'function', 'verificar en el nivel ' + n.id);
     }
   });
 
-  prueba('XP total coincide con el último rango', () => {
-    const total = NIVELES.reduce((s, n) => s + n.xp, 0);
-    assert.strictEqual(total, 4025);
-    assert.strictEqual(RANGOS[RANGOS.length - 1].xp, total);
+  prueba('cada nivel pertenece a una rama de talento válida', () => {
+    for (const n of NIVELES) {
+      assert.ok(Progression.RAMAS[n.rama], `rama desconocida en nivel ${n.id}: ${n.rama}`);
+    }
+    const usadas = new Set(NIVELES.map((n) => n.rama));
+    assert.strictEqual(usadas.size, Object.keys(Progression.RAMAS).length, 'todas las ramas tienen niveles');
   });
 
-  prueba('rangos ordenados por XP', () => {
-    for (let i = 1; i < RANGOS.length; i++) {
-      assert.ok(RANGOS[i].xp > RANGOS[i - 1].xp, 'rango ' + i);
+  prueba('XP base total de los 17 retos', () => {
+    const total = NIVELES.reduce((s, n) => s + n.xp, 0);
+    assert.strictEqual(total, 4025);
+  });
+});
+
+grupo('Progresión — XP, talentos y recompensa', () => {
+  prueba('curva de XP: 100, 300, 600, 1000, 1500…', () => {
+    assert.strictEqual(Progression.xpParaNivel(1), 0);
+    assert.strictEqual(Progression.xpParaNivel(2), 100);
+    assert.strictEqual(Progression.xpParaNivel(3), 300);
+    assert.strictEqual(Progression.xpParaNivel(4), 600);
+    assert.strictEqual(Progression.xpParaNivel(5), 1000);
+    assert.strictEqual(Progression.xpParaNivel(6), 1500);
+  });
+
+  prueba('nivel de jugador por XP acumulada (no por ejercicio)', () => {
+    assert.strictEqual(Progression.nivelPorXP(0), 1);
+    assert.strictEqual(Progression.nivelPorXP(99), 1);
+    assert.strictEqual(Progression.nivelPorXP(100), 2);
+    assert.strictEqual(Progression.nivelPorXP(299), 2);
+    assert.strictEqual(Progression.nivelPorXP(300), 3);
+    assert.strictEqual(Progression.nivelPorXP(600), 4);
+    assert.strictEqual(Progression.nivelPorXP(1500), 6);
+  });
+
+  prueba('títulos por nivel de jugador', () => {
+    assert.strictEqual(Progression.tituloDeNivel(1), 'Aprendiz');
+    assert.strictEqual(Progression.tituloDeNivel(2), 'Iniciado');
+    assert.strictEqual(Progression.tituloDeNivel(4), 'Conjurador');
+    assert.strictEqual(Progression.tituloDeNivel(6), 'Tejedor de Lógica');
+    assert.strictEqual(Progression.tituloDeNivel(11), 'Maestro del Código');
+    assert.strictEqual(Progression.tituloDeNivel(20), 'Leyenda del Código');
+  });
+
+  prueba('talentos únicos, con rama y coste válidos', () => {
+    const ids = Progression.TALENTOS.map((t) => t.id);
+    assert.strictEqual(ids.length, 9);
+    assert.strictEqual(new Set(ids).size, ids.length);
+    for (const t of Progression.TALENTOS) {
+      assert.ok(Progression.RAMAS[t.rama], 'rama válida en ' + t.id);
+      assert.ok(t.coste === 1 || t.coste === 2, 'coste válido en ' + t.id);
+      assert.ok(t.nombre && t.descripcion && t.runa, 'textos completos en ' + t.id);
     }
+    for (const rama of Object.keys(Progression.RAMAS)) {
+      assert.ok(Progression.TALENTOS.filter((t) => t.rama === rama).length >= 2, 'rama ' + rama + ' con al menos 2 talentos');
+    }
+  });
+
+  prueba('puntos de talento: 1 por nivel de jugador, no negativos', () => {
+    assert.strictEqual(Progression.puntosTotales(0), 0);
+    assert.strictEqual(Progression.puntosTotales(100), 1);
+    assert.strictEqual(Progression.puntosTotales(300), 2);
+    assert.strictEqual(Progression.puntosDisponibles(300, []), 2);
+    assert.strictEqual(Progression.puntosDisponibles(300, ['revisor']), 1);
+    assert.strictEqual(Progression.puntosDisponibles(300, ['revisor', 'chispa-extra']), 0);
+    assert.strictEqual(Progression.puntosDisponibles(300, ['revisor', 'chispa-extra', 'cuaderno']), 0);
+    assert.strictEqual(Progression.puntosDisponibles(0, ['chispa-extra']), 0);
+    assert.strictEqual(Progression.costeDeTalentos(['revisor', 'chispa-extra', 'inventado']), 3);
+  });
+
+  prueba('chispas máximas: 3, o 4 con «Chispa extra»', () => {
+    assert.strictEqual(Progression.chispasMaximas([]), 3);
+    assert.strictEqual(Progression.chispasMaximas(['chispa-extra']), 4);
+  });
+
+  prueba('recompensa: limpio con todas las chispas = base × 1.2', () => {
+    const r = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 3, chispasMax: 3, pistasUsadas: 0, solucionCargada: false, reintentos: 0, talentos: [] });
+    assert.strictEqual(r.xp, 120);
+    assert.strictEqual(r.factorChispas, 1);
+    assert.strictEqual(r.multiplicador, 1.2);
+    assert.ok(r.detalle.includes('sin pistas') && r.detalle.includes('sin cargar solución'));
+  });
+
+  prueba('recompensa: perder chispas reduce la XP en juego (mínimo ×0.50)', () => {
+    const una = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 1, chispasMax: 3, pistasUsadas: 1, solucionCargada: true, reintentos: 0, talentos: [] });
+    assert.strictEqual(una.multiplicador, 1);
+    assert.ok(Math.abs(una.factorChispas - (0.5 + 0.5 * (1 / 3))) < 1e-9);
+    assert.strictEqual(una.xp, 67);
+
+    const cero = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 0, chispasMax: 3, pistasUsadas: 1, solucionCargada: true, reintentos: 0, talentos: [] });
+    assert.strictEqual(cero.factorChispas, 0.5);
+    assert.strictEqual(cero.xp, 50);
+
+    const reintento = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 3, chispasMax: 3, pistasUsadas: 1, solucionCargada: true, reintentos: 1, talentos: [] });
+    assert.strictEqual(reintento.factorChispas, 0.5);
+    assert.strictEqual(reintento.xp, 50);
+  });
+
+  prueba('recompensa: pistas y solución cargada quitan bonos', () => {
+    const r = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 3, chispasMax: 3, pistasUsadas: 2, solucionCargada: true, reintentos: 0, talentos: [] });
+    assert.strictEqual(r.multiplicador, 1);
+    assert.strictEqual(r.xp, 100);
+  });
+
+  prueba('recompensa: talentos de rama, Mochila y Chispa extra', () => {
+    const rama = Progression.calcularRecompensa({ base: 100, rama: 'manos', chispas: 3, chispasMax: 3, pistasUsadas: 0, solucionCargada: false, reintentos: 0, talentos: ['calculo-mental'] });
+    assert.strictEqual(rama.multiplicador, 1.3);
+    assert.strictEqual(rama.xp, 130);
+    const otraRama = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 3, chispasMax: 3, pistasUsadas: 0, solucionCargada: false, reintentos: 0, talentos: ['calculo-mental'] });
+    assert.strictEqual(otraRama.multiplicador, 1.2);
+    const todo = Progression.calcularRecompensa({ base: 100, rama: 'manos', chispas: 3, chispasMax: 3, pistasUsadas: 0, solucionCargada: false, reintentos: 0, talentos: ['calculo-mental', 'mochila'] });
+    assert.strictEqual(todo.multiplicador, 1.4);
+    assert.strictEqual(todo.xp, 140);
+    const cuatro = Progression.calcularRecompensa({ base: 100, rama: 'voz', chispas: 4, chispasMax: 4, pistasUsadas: 0, solucionCargada: false, reintentos: 0, talentos: ['chispa-extra'] });
+    assert.strictEqual(cuatro.factorChispas, 1);
+    assert.strictEqual(cuatro.xp, 120);
   });
 });
 

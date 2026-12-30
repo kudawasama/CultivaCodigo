@@ -15,8 +15,8 @@
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
-- [x] RPG: XP (4025), 10 rangos, 18 talentos, árbol de talentos.
-- [x] Persistencia local (`localStorage`, versión 2) aislada en `js/storage.js`.
+- [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
+- [x] Persistencia local (`localStorage`, versión 3) aislada en `js/storage.js`.
 - [x] Publicado con GitHub Pages.
 - [x] `js/world.js` (granja 6×6) reservado y desconectado para un modo futuro.
 
@@ -69,7 +69,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 4 — RPG y motivación
 
-- [ ] **4.1 Talentos con habilidades jugables**: pista extra, «revisar errores» antes de ejecutar, deshacer, temas visuales, mascota que reacciona.
+- [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno (pista extra), Auto-sangría, Chispa extra y bonus de XP por rama/Mochila. Faltan deshacer, temas visuales y mascota.
 - [ ] **4.2 Mapa de niveles/mundos** por bloques temáticos en lugar de las píldoras 1..N.
 - [ ] **4.3 Sonido y animaciones suaves** (respetando `prefers-reduced-motion`) al ejecutar, acertar y subir de nivel.
 - [ ] **4.4 Insignias/logros**: sin errores, racha de niveles, primer `def`, primer bucle, etc.
@@ -131,8 +131,8 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 1. **Iteración A — Operadores y lógica** ✅ *completada* (niveles 9–12): `//`, `%` y `**`; `and`/`or`/`not` y comparaciones; primer jefe de bloque con mezcla de operaciones y lógica.
 2. **Iteración B — Control y listas** ✅ *completada* (niveles 13–17): `while`, `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
 3. **Iteración C — Evaluación y tests** ✅ *completada*: AST, mensajes con pista, línea de error resaltada, `Shift+Tab`, 123 tests y CI.
-4. **Iteración D — Progresión y talentos** (siguiente): nivel de jugador por XP con curva propia, puntos de talento con talentos únicos por rama, recompensas por desempeño y «ganar/perder» (ver propuesta pendiente de confirmar).
-5. **Iteración E — Funciones avanzadas** (nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
+4. **Iteración D — Progresión y talentos** ✅ *completada*: nivel de jugador por XP con curva propia, puntos de talento, 9 talentos únicos en 4 ramas, chispas con XP en riesgo, Revisor y Cuaderno, persistencia v3.
+5. **Iteración E — Funciones avanzadas** (siguiente, nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
 
 Después: Fase 3 (backend) para abrir a usuarios reales.
 
