@@ -251,8 +251,8 @@ grupo('Intérprete — errores con pista', () => {
  * ===================================================================== */
 
 grupo('Niveles — estructura', () => {
-  prueba('17 niveles con ids consecutivos', () => {
-    assert.strictEqual(NIVELES.length, 17);
+  prueba('21 niveles con ids consecutivos', () => {
+    assert.strictEqual(NIVELES.length, 21);
     NIVELES.forEach((n, i) => assert.strictEqual(n.id, i + 1));
   });
 
@@ -277,9 +277,9 @@ grupo('Niveles — estructura', () => {
     }
   });
 
-  prueba('XP base total de los 17 retos', () => {
+  prueba('XP base total de los 21 retos', () => {
     const total = NIVELES.reduce((s, n) => s + n.xp, 0);
-    assert.strictEqual(total, 4025);
+    assert.strictEqual(total, 5800);
   });
 });
 
@@ -343,6 +343,10 @@ grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
     [15, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'frutas' })],
     [16, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'equipo' })],
     [17, (v) => ({ codigo: `numeros = [${v.datos.numeros.join(', ')}]\nfor numero in numeros:\n    if numero % 2 == 0:\n        print(numero)\nfor n in range(${v.datos.cuenta}, 0, -1):\n    print(n)`, fragmento: 'while' })],
+    [18, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'area' })],
+    [19, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'doble' })],
+    [20, (v) => ({ codigo: `edad = ${v.datos.edad}\nprint("${v.esperado[0]}")\nprint(${v.esperado[1]})`, fragmento: 'str(' })],
+    [21, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'total_con_iva' })],
   ];
 
   for (const [id, construir] of trampas) {
@@ -419,6 +423,7 @@ grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
     assert.strictEqual(Progression.tituloDeNivel(4), 'Conjurador');
     assert.strictEqual(Progression.tituloDeNivel(6), 'Tejedor de Lógica');
     assert.strictEqual(Progression.tituloDeNivel(11), 'Maestro del Código');
+    assert.strictEqual(Progression.tituloDeNivel(12), 'Leyenda del Código');
     assert.strictEqual(Progression.tituloDeNivel(20), 'Leyenda del Código');
   });
 

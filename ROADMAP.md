@@ -1,6 +1,6 @@
 # Plan de desarrollo — Pre-alfa de CultivaCódigo
 
-> Estado: **pre-alfa jugable** · 17 niveles · demo en https://kudawasama.github.io/CultivaCodigo/
+> Estado: **pre-alfa jugable** · 21 niveles · demo en https://kudawasama.github.io/CultivaCodigo/
 > Este documento ordena todo lo que falta para considerar la pre-alfa «cerrada» y lista para una beta.
 > Al final está el sprint sugerido para empezar.
 
@@ -9,10 +9,10 @@
 ## Estado actual (lo que ya está)
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
-- [x] 17 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **dos jefes de bloque**. Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
+- [x] 21 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (con varios parámetros y funciones que llaman a funciones), `str()`/`int()`, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **tres jefes de bloque**. Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (114 pruebas, incluye 8 variantes aleatorias por nivel) + CI en GitHub Actions.
+- [x] Tests automatizados en `tests/run.js` (126 pruebas, incluye 8 variantes aleatorias por nivel) + CI en GitHub Actions.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -31,8 +31,8 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **1.2 Lógica**: `and`, `or`, `not`, comparaciones completas (`==`, `!=`, `>=`, `<=`). Nivel 11 + talento «Lógica» (el reto exige `and` y `not`; `or` queda explicado y en la chuleta).
 - [x] **1.3 Repetición indefinida**: `while`, `break`, `continue`. Niveles 13 y 14 + talentos «Bucle while» y «Saltos de bucle».
 - [x] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. Niveles 15 y 16 + talentos «Listas» y «Recorridos».
-- [ ] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. 1–2 niveles + talento.
-- [~] **1.6 Refuerzo**: dos «jefes» de bloque sin tiempo añadidos (nivel 12, El Autómata de las Operaciones; nivel 17, El Guardián de las Listas). Faltan retos extra opcionales y jefes de los demás bloques.
+- [x] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. Niveles 18–20 + jefe 21.
+- [~] **1.6 Refuerzo**: tres «jefes» de bloque sin tiempo (nivel 12, El Autómata de las Operaciones; nivel 17, El Guardián de las Listas; nivel 21, El Hechicero de las Funciones). Faltan retos extra opcionales.
 - [ ] **1.7 Mapa de conceptos**: asignar cada nivel a un bloque temático (Datos / Control / Funciones / Estructuras) y ordenar los IDs nuevos desde el 9 (sin renumerar los existentes).
 - [ ] **1.8 Coherencia didáctica**: cada nivel nuevo con historia, objetivo, salida esperada, explicación detallada (Guía), ejemplo, pista completa + explicación, talento.
 
@@ -133,7 +133,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 2. **Iteración B — Control y listas** ✅ *completada* (niveles 13–17): `while`, `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
 3. **Iteración C — Evaluación y tests** ✅ *completada*: AST, mensajes con pista, línea de error resaltada, `Shift+Tab`, 123 tests y CI.
 4. **Iteración D — Progresión y talentos** ✅ *completada*: nivel de jugador por XP con curva propia, puntos de talento, 9 talentos únicos en 4 ramas, chispas con XP en riesgo, Revisor y Cuaderno, persistencia v3.
-5. **Iteración E — Funciones avanzadas** (siguiente, nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
+5. **Iteración E — Funciones avanzadas** ✅ *completada* (niveles 18–21): varios parámetros, funciones que llaman a funciones, `str()`/`int()` y jefe de bloque de funciones. **Siguiente:** Fase 3 (cuentas y backend) o pulido (accesibilidad, móvil, PWA, licencia).
 
 Después: Fase 3 (backend) para abrir a usuarios reales.
 

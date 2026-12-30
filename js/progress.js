@@ -101,7 +101,7 @@
     { nivel: 8, nombre: 'Arquitecto del Código' },
     { nivel: 10, nombre: 'Sabio de Operadores' },
     { nivel: 11, nombre: 'Maestro del Código' },
-    { nivel: 13, nombre: 'Leyenda del Código' },
+    { nivel: 12, nombre: 'Leyenda del Código' },
   ];
 
   /* ===== Curva de experiencia ===== */

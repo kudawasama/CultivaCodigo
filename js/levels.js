@@ -1004,6 +1004,245 @@
         };
       },
     },
+
+    {
+      id: 18,
+      titulo: 'Funciones con varios parámetros',
+      concepto: 'Función con dos parámetros',
+      etiqueta: 'def f(a, b)',
+      xp: 400,
+      rama: 'voz',
+      explicacion: [
+        'Una función puede recibir varios parámetros, separados por comas: def area(base, altura): recibe dos valores cada vez que la llamas.',
+        'Al llamarla, cada argumento ocupa su sitio en orden: area(5, 3) pasa el 5 a base y el 3 a altura. El orden importa: en area(3, 5) el 3 sería la base y el 5 la altura.',
+        'Dentro de la función puedes usar los parámetros como variables normales: base * altura multiplica los dos valores recibidos y return devuelve el resultado.',
+        'Y se llama con los dos valores entre paréntesis separados por coma: print(area(5, 3)) muestra 15. Si llamas con un número distinto de argumentos, el programa da error.',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const base = rng.entero(3, 15);
+        const altura = rng.entero(2, 12);
+        const superficie = base * altura;
+        const esperado = [String(superficie)];
+        const codigo = `def area(base, altura):\n    return base * altura\n\nprint(area(${base}, ${altura}))`;
+        return {
+          semilla,
+          datos: { base, altura, superficie },
+          historia: `El albañil del pueblo necesita calcular superficies. Define una función area(base, altura) que devuelva base * altura, y muestra area(${base}, ${altura}) en pantalla.`,
+          objetivoTexto: `La pantalla debe mostrar ${superficie}, usando una función llamada area con dos parámetros y return.`,
+          esperado,
+          pistas: [
+            { texto: 'Solución: define area con dos parámetros separados por coma, multiplica base por altura y devuelve el resultado con return.', codigo },
+            { texto: `Fíjate en el orden de los argumentos: area(${base}, ${altura}) pasa ${base} a base y ${altura} a altura. Prueba a llamarla con otros números y ejecutar.` },
+          ],
+          codigoInicial: `# Define area(base, altura) con def y return, y muestra area(${base}, ${altura}) en pantalla.\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const valor = ctx.entorno.obtener('area');
+            if (!global.Interpreter.esFuncion(valor)) {
+              return { ok: false, detalle: 'Define la función area(base, altura) con «def».' };
+            }
+            if (global.Interpreter.parametrosDe(valor).length !== 2) {
+              return { ok: false, detalle: 'La función area debe recibir dos parámetros: area(base, altura).' };
+            }
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
+              return { ok: false, detalle: 'La función area debe devolver el resultado con return.' };
+            }
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
+
+    {
+      id: 19,
+      titulo: 'Funciones que llaman a funciones',
+      concepto: 'Funciones compuestas',
+      etiqueta: 'doble(doble(n))',
+      xp: 425,
+      rama: 'voz',
+      explicacion: [
+        'Las funciones pueden llamar a otras funciones: dentro de una función puedes usar cualquier otra que ya hayas definido, y su resultado queda disponible.',
+        'Por ejemplo, si doble(n) devuelve el doble, entonces doble(doble(n)) aplica el hechizo dos veces: primero calcula doble(n) y luego vuelve a doblar ese resultado, obteniendo el cuádruple.',
+        'Así se construyen funciones más grandes a partir de funciones pequeñas: cada una hace una sola cosa, se entiende mejor y se puede reutilizar.',
+        'Para cada reto define doble(n) y cuadruple(n). Dentro de cuadruple usa doble(doble(n)) y devuelve el resultado con return. Después llama a cuadruple(k) dentro de print(...).',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const k = rng.entero(2, 12);
+        const resultado = k * 4;
+        const esperado = [String(resultado)];
+        const codigo = [
+          'def doble(n):',
+          '    return n * 2',
+          '',
+          'def cuadruple(n):',
+          '    return doble(doble(n))',
+          '',
+          `print(cuadruple(${k}))`,
+        ].join('\n');
+        return {
+          semilla,
+          datos: { k, resultado },
+          historia: `El oráculo quiere reutilizar hechizos: define doble(n) que devuelva n * 2 y cuadruple(n) que llame a doble dos veces. Muestra cuadruple(${k}) en pantalla.`,
+          objetivoTexto: `La pantalla debe mostrar ${resultado}, usando las funciones doble y cuadruple (cuadruple debe llamar a doble).`,
+          esperado,
+          pistas: [
+            { texto: 'Solución: doble devuelve n * 2; cuadruple devuelve doble(doble(n)); al final print(cuadruple(k)).', codigo },
+            { texto: `doble(doble(${k})) se resuelve de dentro hacia fuera: primero doble(${k}) = ${k * 2} y luego doble(${k * 2}) = ${resultado}.` },
+          ],
+          codigoInicial: `# Define doble(n) y cuadruple(n) (llamando a doble) y muestra cuadruple(${k}).\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const dobleFn = ctx.entorno.obtener('doble');
+            const cuadrupleFn = ctx.entorno.obtener('cuadruple');
+            if (!global.Interpreter.esFuncion(dobleFn)) {
+              return { ok: false, detalle: 'Define la función doble(n) con «def».' };
+            }
+            if (!global.Interpreter.esFuncion(cuadrupleFn)) {
+              return { ok: false, detalle: 'Define la función cuadruple(n) con «def».' };
+            }
+            if (global.Interpreter.parametrosDe(cuadrupleFn).length !== 1) {
+              return { ok: false, detalle: 'La función cuadruple debe recibir un solo parámetro: cuadruple(n).' };
+            }
+            const usaDoble = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Funcion' && nodo.nombre === 'cuadruple'
+              && astTiene(nodo.cuerpo, (hijo) => hijo.tipo === 'Llamada' && hijo.funcion
+                && hijo.funcion.tipo === 'Nombre' && hijo.funcion.nombre === 'doble'));
+            if (!usaDoble) {
+              return { ok: false, detalle: 'Dentro de cuadruple(n) debes llamar a doble(...) para reutilizarla.' };
+            }
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
+              return { ok: false, detalle: 'Las funciones doble y cuadruple deben devolver el resultado con return.' };
+            }
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
+
+    {
+      id: 20,
+      titulo: 'Convertir tipos: str() e int()',
+      concepto: 'Conversión de tipos',
+      etiqueta: 'str() · int()',
+      xp: 450,
+      rama: 'voz',
+      explicacion: [
+        'En programación cada valor tiene un tipo: los números son números (15) y los textos son textos ("15"). Aunque se vean parecidos, no son lo mismo: no puedes sumar un número y un texto directamente.',
+        'str(...) convierte un número (o cualquier valor) en texto: str(15) produce "15". Sirve para unir números dentro de un texto: "Tienes " + str(edad) + " años".',
+        'int(...) hace lo contrario: convierte un texto numérico en número: int("7") produce el número 7, y entonces sí puedes operar con él: int("7") + 1 da 8.',
+        'Si escribieras "Tienes " + edad + " años" con edad numérica, el programa daría error por mezclar textos y números; con str(edad) queda resuelto. Y si escribieras "7" + 1, intentarías sumar texto y número: error; con int("7") se convierte primero.',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const edad = rng.entero(10, 80);
+        const numeroTexto = String(rng.entero(2, 9));
+        const numero = Number(numeroTexto);
+        const esperado = [`Tienes ${edad} años`, String(numero + 1)];
+        const codigo = [
+          `edad = ${edad}`,
+          `print("Tienes " + str(edad) + " años")`,
+          `print(int("${numeroTexto}") + 1)`,
+        ].join('\n');
+        return {
+          semilla,
+          datos: { edad, numeroTexto, numero },
+          historia: `El pergamino mezcla textos y números. Declara edad = ${edad} y muestra el texto «Tienes ${edad} años» usando str(). Después convierte el texto "${numeroTexto}" a número con int() y muestra el resultado de sumarle 1.`,
+          objetivoTexto: `La pantalla debe mostrar «Tienes ${edad} años» y ${numero + 1}, en ese orden, usando str() e int().`,
+          esperado,
+          pistas: [
+            { texto: 'Solución: str(edad) convierte el número en texto para unirlo con +; int("...") convierte el texto en número para poder sumarle 1.', codigo },
+            { texto: 'Prueba a quitar str(...) de la primera línea y ejecutar: verás un error por mezclar un texto con un número. Lo mismo pasa si quitas int(...) en la segunda.' },
+          ],
+          codigoInicial: `# Declara edad = ${edad} y muestra "Tienes ${edad} años" usando str().\n# Convierte el texto "${numeroTexto}" a número con int() y muestra el resultado de sumarle 1.\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            if (!ctx.entorno.tiene('edad')) {
+              return { ok: false, detalle: `Declara la variable edad = ${edad} al principio del programa.` };
+            }
+            if (ctx.entorno.obtener('edad') !== edad) {
+              return { ok: false, detalle: `Deja edad = ${edad} para este ejercicio.` };
+            }
+            const usaStr = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Llamada' && nodo.funcion
+              && nodo.funcion.tipo === 'Nombre' && nodo.funcion.nombre === 'str');
+            if (!usaStr) {
+              return { ok: false, detalle: `Debes usar str(edad) para convertir el número ${edad} en texto y unirlo al mensaje.` };
+            }
+            const usaInt = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Llamada' && nodo.funcion
+              && nodo.funcion.tipo === 'Nombre' && nodo.funcion.nombre === 'int');
+            if (!usaInt) {
+              return { ok: false, detalle: `Debes usar int("${numeroTexto}") para convertir el texto en número antes de sumarle 1.` };
+            }
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
+
+    {
+      id: 21,
+      titulo: 'Jefe: El Hechicero de las Funciones',
+      concepto: 'Jefe de bloque · Funciones y tipos',
+      etiqueta: '¡JEFE!',
+      xp: 500,
+      rama: 'voz',
+      explicacion: [
+        'Tercer jefe de bloque: mezcla funciones con varios parámetros, return, operaciones (// y *) y conversión de tipos con str().',
+        'La función total_con_iva(precio, iva) recibe dos números. Primero calcula el IVA: precio * iva // 100 (el // redondea hacia abajo; por ejemplo 240 * 21 // 100 = 5040 // 100 = 50).',
+        'Después suma ese IVA al precio y devuelve el total con return: 240 + 50 = 290.',
+        'Para mostrar el resultado dentro de un texto, conviértelo con str(): "Total con IVA: " + str(total_con_iva(p, i)). Así un texto y un número convertido se pueden unir con +.',
+        'Puedes cambiar los valores de p e i y ejecutar: la función sirve para cualquier precio y cualquier IVA.',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const precio = rng.entero(5, 40) * 10;
+        const iva = rng.elegir([4, 10, 16, 21]);
+        const impuesto = Math.floor((precio * iva) / 100);
+        const total = precio + impuesto;
+        const esperado = [`Total con IVA: ${total}`];
+        const codigo = [
+          'def total_con_iva(precio, iva):',
+          '    return precio + precio * iva // 100',
+          '',
+          `p = ${precio}`,
+          `i = ${iva}`,
+          'print("Total con IVA: " + str(total_con_iva(p, i)))',
+        ].join('\n');
+        return {
+          semilla,
+          datos: { precio, iva, impuesto, total },
+          historia: `JEFE DE BLOQUE: el Hechicero de las Funciones te desafía. Define total_con_iva(precio, iva) que devuelva precio + precio * iva // 100. Con p = ${precio} e i = ${iva}, muestra «Total con IVA: » seguido del resultado convertido a texto con str().`,
+          objetivoTexto: `La pantalla debe mostrar «Total con IVA: ${total}», usando una función total_con_iva con dos parámetros, //, * y str().`,
+          esperado,
+          pistas: [
+            { texto: 'Solución del jefe: define la función con dos parámetros, devuelve precio + precio * iva // 100 y muestra el resultado convertido con str().', codigo },
+            { texto: `Comprobación: ${precio} * ${iva} // 100 = ${impuesto} de IVA, y ${precio} + ${impuesto} = ${total}. Si el resultado no coincide, revisa el orden: primero el IVA y luego la suma.` },
+          ],
+          codigoInicial: `# JEFE DE BLOQUE\n# Define total_con_iva(precio, iva) y muestra "Total con IVA: " + str(total_con_iva(${precio}, ${iva})).\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const valor = ctx.entorno.obtener('total_con_iva');
+            if (!global.Interpreter.esFuncion(valor)) {
+              return { ok: false, detalle: 'Define la función total_con_iva(precio, iva) con «def».' };
+            }
+            if (global.Interpreter.parametrosDe(valor).length !== 2) {
+              return { ok: false, detalle: 'La función total_con_iva debe recibir dos parámetros: total_con_iva(precio, iva).' };
+            }
+            const faltan = [];
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) faltan.push('return');
+            if (!astTieneBinaria(ctx.ast, '//')) faltan.push('//');
+            if (!astTieneBinaria(ctx.ast, '*')) faltan.push('*');
+            const usaStr = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Llamada' && nodo.funcion
+              && nodo.funcion.tipo === 'Nombre' && nodo.funcion.nombre === 'str');
+            if (!usaStr) faltan.push('str()');
+            if (faltan.length) {
+              return { ok: false, detalle: `Al Hechicero le faltan elementos en tu código: ${faltan.join(', ')}.` };
+            }
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
   ];
 
   global.NIVELES = NIVELES;
