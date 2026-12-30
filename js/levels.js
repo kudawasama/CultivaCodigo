@@ -42,12 +42,11 @@
       nota: 'Una función es un hechizo con nombre: defines las instrucciones una vez con «def» y las ejecutas cada vez que la llamas. Ojo: poner(...) no es una palabra de Python, es una función que este juego te da, como las de una librería.',
       pistas: [
         {
-          texto: 'Crea la función «tierra». Fíjate en los 4 espacios al principio de la segunda línea: eso es la sangría, e indica qué instrucciones van dentro de la función.',
-          codigo: 'def tierra():\n    poner(0, 0, "tierra")',
+          texto: 'Así se ve una solución completa: primero se define la función (los 4 espacios de la segunda línea son la sangría) y al final se invoca con tierra(), sin espacios al principio.',
+          codigo: 'def tierra():\n    poner(0, 0, "tierra")\n\ntierra()',
         },
         {
-          texto: 'Ahora invoca la función: escribe su nombre con paréntesis, sin espacios al principio. Puedes insertar la línea con el botón o copiarla a mano.',
-          codigo: 'tierra()',
+          texto: '¿Por qué no basta con definirla? Porque «def» solo crea el hechizo: el mundo no recibe ninguna orden hasta que escribes tierra(). Prueba a borrar esa última línea, ejecutar, y verás que la tierra no aparece.',
         },
       ],
       codigoInicial: [
@@ -101,12 +100,11 @@
       nota: 'Los parámetros son datos que le pasas a la función al llamarla: «tierra(1, 0)» coloca tierra usando x = 1 e y = 0.',
       pistas: [
         {
-          texto: 'Cambia la función para que reciba x e y, y coloca el bloque en esas coordenadas:',
-          codigo: 'def tierra(x, y):\n    poner(x, y, "tierra")',
+          texto: 'Solución: dale a tierra dos parámetros, x e y, úsalos dentro de poner(...) y llama a la función en cada celda marcada.',
+          codigo: 'def tierra(x, y):\n    poner(x, y, "tierra")\n\ntierra(0, 0)\ntierra(1, 0)\ntierra(2, 0)',
         },
         {
-          texto: 'Llama a tu función en las tres celdas marcadas:',
-          codigo: 'tierra(0, 0)\ntierra(1, 0)\ntierra(2, 0)',
+          texto: 'Antes, tierra() no recibía datos y siempre colocaba en (0, 0). Con parámetros, la misma función sirve para cualquier celda.',
         },
       ],
       codigoInicial: [
@@ -149,11 +147,11 @@
       nota: 'estado(x, y) es otro hechizo base del mundo: devuelve qué hay en una celda ("vacio", "tierra", "agua"...). Con «if» ejecutas código solo cuando se cumple una condición. También existen «elif» y «else».',
       pistas: [
         {
-          texto: 'Dentro de tierra(x, y), coloca la tierra solo si la celda está vacía. Fíjate en las dos sangrías: el if va dentro de la función y poner(...) va dentro del if.',
-          codigo: 'def tierra(x, y):\n    if estado(x, y) == "vacio":\n        poner(x, y, "tierra")',
+          texto: 'Solución: dentro de tierra(x, y), coloca la tierra solo si estado(x, y) == "vacio". Fíjate en las dos sangrías: el if va dentro de la función y poner(...) va dentro del if (8 espacios).',
+          codigo: 'def tierra(x, y):\n    if estado(x, y) == "vacio":\n        poner(x, y, "tierra")\n\ntierra(0, 0)\ntierra(1, 0)\ntierra(2, 0)',
         },
         {
-          texto: 'El resto ya lo tienes: las tres llamadas tierra(0, 0), tierra(1, 0) y tierra(2, 0). Ejecuta y comprueba que el agua sigue en (1, 0).',
+          texto: 'El estanque de (1, 0) no está vacío, así que el if impide taparlo. Ejecuta y comprueba que el agua sigue en su sitio.',
         },
       ],
       codigoInicial: [
@@ -199,8 +197,11 @@
       nota: 'Un bucle repite instrucciones. «for x in range(6):» ejecuta el bloque con x = 0, 1, 2, 3, 4 y 5.',
       pistas: [
         {
-          texto: 'Sustituye las tres llamadas sueltas por un bucle que recorra x de 0 a 5:',
-          codigo: 'for x in range(6):\n    tierra(x, 0)',
+          texto: 'Solución: usa un bucle for para recorrer x de 0 a 5 y llamar a tierra(x, 0) en cada vuelta.',
+          codigo: 'def tierra(x, y):\n    if estado(x, y) == "vacio":\n        poner(x, y, "tierra")\n\nfor x in range(6):\n    tierra(x, 0)',
+        },
+        {
+          texto: 'range(6) genera los números 0, 1, 2, 3, 4 y 5: seis valores, uno por cada celda de la fila.',
         },
       ],
       codigoInicial: [
@@ -247,12 +248,11 @@
       nota: 'La planta crece una etapa por cada pasar_turno() si hay agua en una celda vecina: semilla → brote → planta → fruto. cosechar(x, y) recoge el fruto (devuelve True) y deja la tierra.',
       pistas: [
         {
-          texto: 'Prepara la tierra y el agua, y planta la semilla sobre la tierra:',
-          codigo: 'poner(0, 0, "tierra")\nponer(1, 0, "agua")\nponer(0, 0, "semilla")',
+          texto: 'Solución: prepara tierra y agua, planta la semilla sobre la tierra, avanza 3 turnos y cosecha el fruto.',
+          codigo: 'poner(0, 0, "tierra")\nponer(1, 0, "agua")\nponer(0, 0, "semilla")\n\nfor i in range(3):\n    pasar_turno()\n\ncosechar(0, 0)',
         },
         {
-          texto: 'Avanza 3 turnos y cosecha el fruto:',
-          codigo: 'for i in range(3):\n    pasar_turno()\ncosechar(0, 0)',
+          texto: 'Cada pasar_turno() hace crecer la planta una etapa porque tiene agua al lado: semilla → brote → planta → fruto.',
         },
       ],
       codigoInicial: [

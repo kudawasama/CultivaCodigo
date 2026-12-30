@@ -22,7 +22,7 @@ python -m http.server 8000
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris). Los identificadores del juego y del jugador van en español (`poner`, `estado`, `tierra`, `plantar`…).
 - **`poner`, `estado`, `pasar_turno`, `cosechar` no son funciones de Python**: son la API del mundo (los «hechizos base» que el juego presta, como una librería).
-- **Pistas con código insertable**: cada pista muestra un bloque de código real con botón «Insertar en el editor», más una guía de teclado para `( ) " , : #`.
+- **Pistas con solución cargable**: la primera pista de cada nivel muestra un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué. Incluye guía de teclado para `( ) " , : #`.
 - **Sangría automática desbloqueable**: el nivel 1 se resuelve colocando los 4 espacios a mano (se aprende la sangría); al superarlo se desbloquea el talento «Sangría automática», que añade un botón en el editor para auto-indentar tras `:` al pulsar Enter.
 - **Mundo 2D** en canvas 6×6 con 7 estados: vacío, tierra, agua, semilla, brote, planta, fruto.
 - **RPG**: XP, rangos, y árbol de talentos (cada nivel desbloquea un concepto).

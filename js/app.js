@@ -126,17 +126,14 @@
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  /** Inserta un bloque de código en su propia línea (usado por las pistas). */
-  function insertarCodigoEnEditor(codigo) {
-    const valor = el.editor.value;
-    const inicio = el.editor.selectionStart;
-    const fin = el.editor.selectionEnd;
-    const prefijo = inicio > 0 && valor[inicio - 1] !== '\n' ? '\n' : '';
-    const sufijo = fin < valor.length && valor[fin] !== '\n' ? '\n' : '';
-    el.editor.setRangeText(`${prefijo}${codigo}${sufijo}`, inicio, fin, 'end');
+  /** Reemplaza el editor con el programa completo de una pista. */
+  function cargarCodigoEnEditor(codigo) {
+    el.editor.value = codigo;
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
     el.editor.focus();
-    mostrarEstado('Código insertado. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo.', 'info');
+    const fin = el.editor.value.length;
+    el.editor.setSelectionRange(fin, fin);
+    mostrarEstado('Código cargado en el editor. Pulsa «Ejecutar» (o Ctrl+Enter) para probarlo.', 'info');
   }
 
   el.editor.addEventListener('keydown', (evento) => {
@@ -557,9 +554,9 @@
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'boton boton-secundario boton-pequeno';
-      boton.textContent = 'Insertar en el editor';
-      boton.setAttribute('aria-label', 'Insertar este código en el editor');
-      boton.addEventListener('click', () => insertarCodigoEnEditor(pista.codigo));
+      boton.textContent = 'Usar este código';
+      boton.setAttribute('aria-label', 'Cargar este código en el editor (reemplaza el código actual)');
+      boton.addEventListener('click', () => cargarCodigoEnEditor(pista.codigo));
       acciones.appendChild(boton);
       item.appendChild(acciones);
     }
