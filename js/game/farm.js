@@ -14,6 +14,18 @@
     return celdas.map(([x, y]) => `(${x}, ${y})`).join(', ');
   }
 
+  /** Bloques colocados fuera de las celdas permitidas. */
+  function bloquesFuera(mundo, permitidas) {
+    const set = new Set(permitidas.map(([x, y]) => `${x},${y}`));
+    const fuera = [];
+    for (let y = 0; y < mundo.rows; y++) {
+      for (let x = 0; x < mundo.cols; x++) {
+        if (mundo.grid[y][x] !== 'vacio' && !set.has(`${x},${y}`)) fuera.push([x, y]);
+      }
+    }
+    return fuera;
+  }
+
   function apiGranja() {
     return [
       'La granja es una cuadrícula de 6×6. Las coordenadas empiezan en (0, 0) arriba a la izquierda: x crece hacia la derecha e y hacia abajo.',
@@ -49,10 +61,15 @@
       bloques: [],
       resaltar: [[0, 0], [1, 0], [2, 0]],
       verificar(ctx) {
-        for (const [x, y] of [[0, 0], [1, 0], [2, 0]]) {
+        const celdas = [[0, 0], [1, 0], [2, 0]];
+        for (const [x, y] of celdas) {
           if (ctx.mundo.estado(x, y) !== 'tierra') {
             return { ok: false, detalle: `Falta tierra en (${x}, ${y}).` };
           }
+        }
+        const fuera = bloquesFuera(ctx.mundo, celdas);
+        if (fuera.length) {
+          return { ok: false, detalle: `Hay bloques fuera de las celdas marcadas: ${listarCeldas(fuera)}. Deja el resto de la granja vacío.` };
         }
         return { ok: true };
       },
@@ -90,6 +107,10 @@
         if (ctx.mundo.estado(1, 0) !== 'agua') {
           return { ok: false, detalle: 'La celda (1, 0) debe tener agua.' };
         }
+        const fuera = bloquesFuera(ctx.mundo, [[0, 0], [1, 0]]);
+        if (fuera.length) {
+          return { ok: false, detalle: `Hay bloques fuera de las celdas marcadas: ${listarCeldas(fuera)}.` };
+        }
         return { ok: true };
       },
     },
@@ -124,6 +145,13 @@
       verificar(ctx) {
         if (ctx.mundo.cosechados < 1) {
           return { ok: false, detalle: 'Todavía no has cosechado ningún fruto. Recuerda: 3 turnos con pasar_turno() y luego cosechar(0, 0).' };
+        }
+        if (ctx.mundo.estado(0, 0) !== 'tierra') {
+          return { ok: false, detalle: 'Después de cosechar, la celda (0, 0) debe quedar como tierra.' };
+        }
+        const fuera = bloquesFuera(ctx.mundo, [[0, 0], [1, 0]]);
+        if (fuera.length) {
+          return { ok: false, detalle: `Hay bloques fuera de las celdas esperadas: ${listarCeldas(fuera)}.` };
         }
         return { ok: true };
       },
@@ -160,6 +188,20 @@
         if (ctx.mundo.cosechados < 3) {
           return { ok: false, detalle: `Has cosechado ${ctx.mundo.cosechados} fruto(s); el objetivo es al menos 3.` };
         }
+        const permitidas = [];
+        for (let x = 0; x < 3; x++) {
+          permitidas.push([x, 0], [x, 1]);
+          if (ctx.mundo.estado(x, 0) !== 'tierra') {
+            return { ok: false, detalle: `La parcela (${x}, 0) debe quedar como tierra tras cosecharla.` };
+          }
+          if (ctx.mundo.estado(x, 1) !== 'agua') {
+            return { ok: false, detalle: `El agua de (${x}, 1) debe seguir en su sitio.` };
+          }
+        }
+        const fuera = bloquesFuera(ctx.mundo, permitidas);
+        if (fuera.length) {
+          return { ok: false, detalle: `Hay bloques fuera de las tres parcelas: ${listarCeldas(fuera)}.` };
+        }
         return { ok: true };
       },
     },
@@ -194,6 +236,22 @@
       verificar(ctx) {
         if (ctx.mundo.cosechados < 4) {
           return { ok: false, detalle: `Has cosechado ${ctx.mundo.cosechados} fruto(s); el oráculo pide al menos 4.` };
+        }
+        const parcelas = [[0, 0], [2, 0], [0, 2], [2, 2]];
+        const aguas = [[1, 0], [1, 2]];
+        for (const [x, y] of parcelas) {
+          if (ctx.mundo.estado(x, y) !== 'tierra') {
+            return { ok: false, detalle: `La parcela (${x}, ${y}) debe quedar como tierra tras cosecharla.` };
+          }
+        }
+        for (const [x, y] of aguas) {
+          if (ctx.mundo.estado(x, y) !== 'agua') {
+            return { ok: false, detalle: `El agua de (${x}, ${y}) debe seguir en su sitio.` };
+          }
+        }
+        const fuera = bloquesFuera(ctx.mundo, parcelas.concat(aguas));
+        if (fuera.length) {
+          return { ok: false, detalle: `Hay bloques fuera de las parcelas y el agua: ${listarCeldas(fuera)}.` };
         }
         return { ok: true };
       },

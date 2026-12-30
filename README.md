@@ -37,7 +37,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
   19. Funciones que llaman a funciones (`doble(doble(n))`)
   20. Convertir tipos: `str()` e `int()`
   21. Jefe de bloque: El Hechicero de las Funciones (función con dos parámetros + `//` + `str()`)
-- **Evaluación por salida + AST**: la «pantalla» compara la salida con la esperada y, además, el verificador inspecciona el **árbol sintáctico** del programa para exigir el «cómo» sin regex: operaciones reales (`+`, `-`, `*`, paréntesis, `//`, `%`, `**`), variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not`, funciones con parámetros, `return` y llamadas a `str()`/`int()`.
+- **Evaluación por salida + AST**: la «pantalla» compara la salida con la esperada y, además, el verificador inspecciona el **árbol sintáctico** del programa para exigir el «cómo» sin regex: operaciones reales (`+`, `-`, `*`, paréntesis, `//`, `%`, `**`), variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not`, funciones con parámetros, `return` y llamadas a `str()`/`int()`. Las funciones se prueban además con **argumentos ocultos** (no vale devolver el resultado fijo del ejemplo) y en la granja se exige el estado final exacto (sin bloques sobrantes ni parcelas sin cosechar).
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
@@ -77,7 +77,7 @@ npm test
 # equivale a: node tests/run.js && node tests/server.test.js
 ```
 
-- `tests/run.js`: **141 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas, 5 retos del modo Granja e insignias).
+- `tests/run.js`: **148 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas con casos ocultos, 5 retos del modo Granja e insignias).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
 
 Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.

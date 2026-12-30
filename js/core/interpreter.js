@@ -1010,6 +1010,12 @@
     return new HechizoBase(nombre, aridad, fn);
   }
 
+  /** Invoca una función del usuario con unos argumentos dados (usado por verificadores con casos ocultos). */
+  function invocar(funcion, args) {
+    const interprete = new Interprete(null, 30000);
+    return interprete.llamar(funcion, Array.isArray(args) ? args : [], null);
+  }
+
   function esFuncion(valor) {
     return valor instanceof FuncionUsuario || valor instanceof HechizoBase;
   }
@@ -1022,6 +1028,7 @@
     ejecutar,
     normalizarSalida,
     crearHechizo,
+    invocar,
     esFuncion,
     parametrosDe,
     formatear: Interprete.formatear,

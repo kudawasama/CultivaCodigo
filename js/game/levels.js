@@ -63,6 +63,34 @@
     return total;
   }
 
+  /** Prueba la función del jugador con argumentos ocultos (no solo con el ejemplo). */
+  function probarFuncion(entorno, nombre, casos) {
+    const funcion = entorno.obtener(nombre);
+    if (!global.Interpreter.esFuncion(funcion)) {
+      return { ok: false, detalle: `Falta la función ${nombre}().` };
+    }
+    for (const caso of casos) {
+      let resultado;
+      try {
+        resultado = global.Interpreter.invocar(funcion, caso.args);
+      } catch (error) {
+        return {
+          ok: false,
+          detalle: `Al llamar a ${nombre}(${caso.args.join(', ')}) tu función falló: ${error.message}`,
+        };
+      }
+      if (resultado !== caso.esperado) {
+        const mostrado = global.Interpreter.formatear(resultado);
+        const querido = global.Interpreter.formatear(caso.esperado);
+        return {
+          ok: false,
+          detalle: `Con ${nombre}(${caso.args.join(', ')}) se esperaba ${querido} y tu función devolvió ${mostrado}. Debe funcionar para cualquier valor, no solo para el del ejemplo.`,
+        };
+      }
+    }
+    return { ok: true };
+  }
+
   /* ===== Utilidades para inspeccionar el AST ===== */
 
   function recorrerAST(nodo, visitar) {
@@ -441,6 +469,13 @@
             if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
               return { ok: false, detalle: 'La función doble debe devolver el resultado con return.' };
             }
+            const ocultos = probarFuncion(ctx.entorno, 'doble', [
+              { args: [0], esperado: 0 },
+              { args: [1], esperado: 2 },
+              { args: [5], esperado: 10 },
+              { args: [13], esperado: 26 },
+            ]);
+            if (!ocultos.ok) return ocultos;
             return compararSalida(ctx.lineas, esperado);
           },
         };
@@ -1048,6 +1083,13 @@
             if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
               return { ok: false, detalle: 'La función area debe devolver el resultado con return.' };
             }
+            const ocultos = probarFuncion(ctx.entorno, 'area', [
+              { args: [2, 3], esperado: 6 },
+              { args: [5, 4], esperado: 20 },
+              { args: [1, 7], esperado: 7 },
+              { args: [6, 6], esperado: 36 },
+            ]);
+            if (!ocultos.ok) return ocultos;
             return compararSalida(ctx.lineas, esperado);
           },
         };
@@ -1114,6 +1156,18 @@
             if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
               return { ok: false, detalle: 'Las funciones doble y cuadruple deben devolver el resultado con return.' };
             }
+            const ocultosDoble = probarFuncion(ctx.entorno, 'doble', [
+              { args: [0], esperado: 0 },
+              { args: [3], esperado: 6 },
+              { args: [7], esperado: 14 },
+            ]);
+            if (!ocultosDoble.ok) return ocultosDoble;
+            const ocultosCuadruple = probarFuncion(ctx.entorno, 'cuadruple', [
+              { args: [0], esperado: 0 },
+              { args: [2], esperado: 8 },
+              { args: [5], esperado: 20 },
+            ]);
+            if (!ocultosCuadruple.ok) return ocultosCuadruple;
             return compararSalida(ctx.lineas, esperado);
           },
         };
@@ -1238,6 +1292,13 @@
             if (faltan.length) {
               return { ok: false, detalle: `Al Hechicero le faltan elementos en tu código: ${faltan.join(', ')}.` };
             }
+            const ocultos = probarFuncion(ctx.entorno, 'total_con_iva', [
+              { args: [100, 10], esperado: 110 },
+              { args: [200, 21], esperado: 242 },
+              { args: [50, 4], esperado: 52 },
+              { args: [80, 0], esperado: 80 },
+            ]);
+            if (!ocultos.ok) return ocultos;
             return compararSalida(ctx.lineas, esperado);
           },
         };

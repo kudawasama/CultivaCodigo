@@ -350,6 +350,10 @@ grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
     [19, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'doble' })],
     [20, (v) => ({ codigo: `edad = ${v.datos.edad}\nprint("${v.esperado[0]}")\nprint(${v.esperado[1]})`, fragmento: 'str(' })],
     [21, (v) => ({ codigo: codigoHardcodeado(v.esperado), fragmento: 'total_con_iva' })],
+    [7, (v) => ({ codigo: `def doble(n):\n    return ${v.datos.doble}\nprint(doble(${v.datos.n}))`, fragmento: 'Debe funcionar para cualquier valor' })],
+    [18, (v) => ({ codigo: `def area(base, altura):\n    return ${v.datos.superficie}\nprint(area(${v.datos.base}, ${v.datos.altura}))`, fragmento: 'Debe funcionar para cualquier valor' })],
+    [19, (v) => ({ codigo: `def doble(n):\n    return ${v.datos.k * 2}\ndef cuadruple(n):\n    return doble(doble(n))\nprint(cuadruple(${v.datos.k}))`, fragmento: 'Debe funcionar para cualquier valor' })],
+    [21, (v) => ({ codigo: `def total_con_iva(precio, iva):\n    return ${v.datos.total} + 0 * 0 // 1\nprint("Total con IVA: " + str(total_con_iva(${v.datos.precio}, ${v.datos.iva})))`, fragmento: 'Debe funcionar para cualquier valor' })],
   ];
 
   for (const [id, construir] of trampas) {
@@ -586,7 +590,26 @@ grupo('Granja — retos del modo granja', () => {
     assert.strictEqual(r.ok, false);
   });
 
-  prueba('granja: error amable al plantar semilla sin tierra', () => {
+  prueba('granja 101: rechaza bloques fuera de las celdas marcadas', () => {
+    const r = GRANJA_NIVELES[0].verificar(correrGranja(GRANJA_NIVELES[0], 'for x in range(4):\n    poner(x, 0, "tierra")'));
+    assert.strictEqual(r.ok, false);
+    assert.ok(r.detalle.includes('fuera de las celdas marcadas'), r.detalle);
+  });
+
+  prueba('granja 104: re-plantar tras cosechar no cumple (las parcelas deben quedar como tierra)', () => {
+    const codigo = 'for x in range(3):\n    poner(x, 0, "tierra")\n    poner(x, 1, "agua")\n    poner(x, 0, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(3):\n    cosechar(x, 0)\nponer(0, 0, "semilla")';
+    const r = GRANJA_NIVELES[3].verificar(correrGranja(GRANJA_NIVELES[3], codigo));
+    assert.strictEqual(r.ok, false);
+    assert.ok(r.detalle.includes('debe quedar como tierra'), r.detalle);
+  });
+
+  prueba('granja 103: tras cosechar, (0, 0) queda como tierra y el agua sigue', () => {
+    const codigo = 'for i in range(3):\n    pasar_turno()\ncosechar(0, 0)';
+    const r = GRANJA_NIVELES[2].verificar(correrGranja(GRANJA_NIVELES[2], codigo));
+    assert.ok(r.ok, r.detalle || 'no cumple');
+  });
+
+    prueba('granja: error amable al plantar semilla sin tierra', () => {
     assert.throws(() => correrGranja(GRANJA_NIVELES[0], 'poner(0, 0, "semilla")'), /tierra/);
   });
 });

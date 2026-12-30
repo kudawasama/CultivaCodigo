@@ -12,7 +12,7 @@
 - [x] 21 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (con varios parámetros y funciones que llaman a funciones), `str()`/`int()`, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **tres jefes de bloque**. Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (141 pruebas, incluye 8 variantes aleatorias por nivel e insignias) + CI en GitHub Actions.
+- [x] Tests automatizados en `tests/run.js` (148 pruebas, incluye 8 variantes aleatorias por nivel, casos ocultos e insignias) + CI en GitHub Actions.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -47,7 +47,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 ## Fase 2 — Evaluación robusta, editor y tests
 
 - [x] **2.1 Evaluación anti-trampa**: verificador con el AST del parser (no regex) — p. ej. nivel 1 exige una operación `+` y una `-`, no `print(12)`.
-- [x] **2.2 Casos de prueba**: la salida se ejecuta y compara como en la plataforma, más comprobaciones de variables/valores clave (`hora`, `doble`, `frutas`, `equipo`, `numeros`, salida).
+- [x] **2.2 Casos de prueba**: la salida se ejecuta y compara como en la plataforma, más comprobaciones de variables/valores clave (`hora`, `doble`, `frutas`, `equipo`, `numeros`, salida). **Casos ocultos**: `doble`, `area`, `cuadruple` y `total_con_iva` se invocan con argumentos distintos al ejemplo (no vale devolver el resultado fijo) y la granja exige el estado final exacto.
 - [x] **2.3 Contrato de verificación** documentado en `js/levels.js`: `{ lineas, salida, entorno, codigo, ast }`.
 - [x] **2.4 Editor**: línea del error resaltada en el resaltado, `Shift+Tab` para quitar sangría, deshacer nativo del navegador.
 - [x] **2.5 Mensajes de error con pista**: `=` en vez de `==` en condiciones, paréntesis olvidados en llamadas, sangría inesperada, dos puntos olvidados, bucle infinito y recursión.
@@ -159,7 +159,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 ## Definición de «pre-alfa terminada»
 
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
-- [x] Tests automatizados en CI (141 núcleo + 19 servidor).
+- [x] Tests automatizados en CI (148 núcleo + 19 servidor).
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [x] Modo granja jugable (5 retos con canvas).
 - [x] Al menos 3 habilidades RPG usables (Revisor, Cuaderno, Auto-sangría, Chispa extra, bonos de XP).
