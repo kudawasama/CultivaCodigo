@@ -972,6 +972,24 @@
       pestana.addEventListener('click', () => mostrarVista(pestana.dataset.vista));
     }
 
+    // Navegación de pestañas con flechas (patrón tablist accesible).
+    const barraPestanas = el.pestanas[0] ? el.pestanas[0].parentElement : null;
+    if (barraPestanas) {
+      barraPestanas.addEventListener('keydown', (evento) => {
+        const actual = el.pestanas.findIndex((p) => p.classList.contains('activa'));
+        if (actual < 0) return;
+        let siguiente = null;
+        if (evento.key === 'ArrowRight') siguiente = (actual + 1) % el.pestanas.length;
+        else if (evento.key === 'ArrowLeft') siguiente = (actual - 1 + el.pestanas.length) % el.pestanas.length;
+        else if (evento.key === 'Home') siguiente = 0;
+        else if (evento.key === 'End') siguiente = el.pestanas.length - 1;
+        if (siguiente === null) return;
+        evento.preventDefault();
+        mostrarVista(el.pestanas[siguiente].dataset.vista);
+        el.pestanas[siguiente].focus();
+      });
+    }
+
     el.botonGuia.addEventListener('click', () => {
       mostrarVista('guia');
       try {

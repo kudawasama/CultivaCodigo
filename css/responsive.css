@@ -56,3 +56,59 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ===== Móvil: evita zoom en inputs, objetivos táctiles y editor usable ===== */
+@media (max-width: 600px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .editor,
+  .editor-resaltado,
+  .dialogo-form input {
+    font-size: 1rem; /* 16px: evita el zoom automático de iOS al enfocar */
+  }
+
+  .boton {
+    min-height: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  .boton-pequeno {
+    min-height: 2.25rem;
+  }
+
+  .pestanas {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pestana {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+  }
+
+  .acciones {
+    width: 100%;
+  }
+
+  .acciones .boton-primario {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .editor {
+    min-height: 12rem;
+  }
+
+  .resultado-botones .boton,
+  .pista-acciones .boton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dialogo-cuenta {
+    width: min(94vw, 420px);
+    padding: 1rem;
+  }
+}

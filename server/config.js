@@ -8,8 +8,8 @@ module.exports = {
   RAIZ,
   // Solo estos archivos/carpetas del proyecto se sirven como web estática.
   PUBLICO: {
-    archivos: ['index.html', 'README.md', 'ROADMAP.md'],
-    carpetas: ['css', 'js'],
+    archivos: ['index.html', 'README.md', 'ROADMAP.md', 'LICENSE', 'CONTRIBUTING.md', 'manifest.webmanifest', 'sw.js'],
+    carpetas: ['css', 'js', 'icons'],
   },
   PUERTO: Number(process.env.PORT) || 3000,
   DATOS: process.env.CULTIVA_DATOS || path.join(__dirname, 'data', 'db.json'),

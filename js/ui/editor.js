@@ -82,6 +82,10 @@
   }
 
   function alPulsarTecla(evento) {
+    if (evento.key === 'Escape') {
+      editor.blur();
+      return;
+    }
     if ((evento.ctrlKey || evento.metaKey) && evento.key === 'Enter') {
       evento.preventDefault();
       if (opciones.alEjecutar) opciones.alEjecutar();

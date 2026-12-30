@@ -49,6 +49,9 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (9 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo)… Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
 - **Persistencia local** en `localStorage` (versión 4: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel; migra desde v3).
 - **Cuentas y progreso en servidor (opcional)**: registro/login, sesión con token (hash SHA-256 en servidor, contraseñas con `scrypt`), sincronización del progreso entre dispositivos y modo local si no hay servidor. La demo estática de GitHub Pages funciona sin cuentas; para usarlas hay que ejecutar el servidor incluido (ver abajo).
+- **PWA / offline**: `manifest.webmanifest`, iconos PNG/SVG y service worker (`sw.js`) que precarga el shell; navegación red-primero con respaldo en caché, estáticos caché-primero y la API nunca se cachea. Instalable y jugable sin conexión (se registra en https/localhost).
+- **Accesibilidad y móvil**: pestañas navegables con flechas/`Home`/`End`, `Esc` sale del editor, diálogo nativo de cuenta, foco visible, y en móvil inputs a 16 px (sin zoom en iOS) y objetivos táctiles de 44 px.
+- **Licencia MIT** (`LICENSE`), guía de contribución (`CONTRIBUTING.md`) y ADR del lenguaje (`docs/adr/0001-interprete-propio.md`).
 
 ## Cuentas y backend
 
@@ -110,6 +113,13 @@ server/
   repositories/         jsonStore, usuarios, sesiones, progresos
   services/             authService, progresoService (validación/saneado)
 tests/                  run.js (núcleo) + server.test.js (API)
+scripts/
+  generate-icons.js     Genera icons/icon-192.png y icon-512.png sin dependencias
+docs/adr/               Decisiones de arquitectura (intérprete propio)
+icons/                  favicon.svg + iconos PWA
+manifest.webmanifest    Manifiesto PWA
+sw.js                   Service Worker (offline)
+LICENSE · CONTRIBUTING.md
 .github/workflows/      CI (npm test)
 ```
 
@@ -124,8 +134,9 @@ Todo lo que falta para cerrar la pre-alfa (currículo, evaluación, cuentas, RPG
 ## Próximos pasos
 
 - Desplegar el backend de cuentas en un hosting (hoy se ejecuta en local con `npm start`).
-- Pulido: accesibilidad, prueba en móvil real, PWA/offline, licencia (MIT propuesta).
+- Probar en un dispositivo móvil real y revisar con lector de pantalla (queda pendiente de verificación física).
 - Modo granja como escenario aparte usando `js/game/world.js`.
-- Migración a un lenguaje real (JS o Python) como decisión futura de diseño.
+- RPG: habilidades restantes (temas visuales, mascota), sonido, mapa de niveles e insignias.
+- Revisar al cambiar el shell: subir `VERSION` en `sw.js` y actualizar `RECURSOS`.
 
 Proyecto gratuito y abierto.

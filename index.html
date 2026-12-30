@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación desde cero, nivel a nivel.">
+  <meta name="theme-color" content="#17120f">
+  <meta property="og:title" content="CultivaCódigo — RPG para aprender a programar desde cero">
+  <meta property="og:description" content="21 niveles, ejercicios aleatorios, XP, talentos y chispas. Gratis, en español y sin instalar nada.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://kudawasama.github.io/CultivaCodigo/icons/icon-512.png">
   <title>CultivaCódigo — RPG para aprender a programar</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -49,7 +57,7 @@
     </div>
   </header>
 
-  <nav class="pestanas" aria-label="Secciones del juego">
+  <nav class="pestanas" role="tablist" aria-label="Secciones del juego">
     <button type="button" class="pestana activa" id="pestana-jugar" role="tab" aria-selected="true" aria-controls="vista-jugar" data-vista="jugar">Jugar</button>
     <button type="button" class="pestana" id="pestana-guia" role="tab" aria-selected="false" aria-controls="vista-guia" data-vista="guia" tabindex="-1">Guía</button>
     <button type="button" class="pestana" id="pestana-talentos" role="tab" aria-selected="false" aria-controls="vista-talentos" data-vista="talentos" tabindex="-1">Talentos</button>
@@ -178,6 +186,7 @@
           <li><code>,</code>: coma, la tecla de la coma.</li>
           <li><code>:</code>: dos puntos, con <kbd>Shift</kbd> + <kbd>;</kbd>.</li>
           <li><code>#</code>: almohadilla, para los comentarios (el editor las pone en gris).</li>
+          <li>Teclado del editor: <kbd>Tab</kbd> inserta 4 espacios, <kbd>Shift</kbd>+<kbd>Tab</kbd> los quita y <kbd>Esc</kbd> sale del editor.</li>
           <li>Truco: los botones «Usar este código» de las pistas cargan el programa completo en el editor por ti.</li>
         </ul>
       </section>
@@ -233,9 +242,9 @@
   </footer>
 
   <dialog id="dialogo-cuenta" class="dialogo-cuenta" aria-labelledby="dialogo-cuenta-titulo">
-    <form id="form-cuenta" class="dialogo-form" novalidate>
+    <form id="form-cuenta" class="dialogo-form" aria-describedby="dialogo-cuenta-intro" novalidate>
       <h2 id="dialogo-cuenta-titulo">Tu cuenta de aprendiz</h2>
-      <p class="dialogo-intro">Guarda tu progreso en el servidor y continúa en otro dispositivo. Si ya jugaste en local, tu progreso se sube al crear la cuenta o al entrar.</p>
+      <p class="dialogo-intro" id="dialogo-cuenta-intro">Guarda tu progreso en el servidor y continúa en otro dispositivo. Si ya jugaste en local, tu progreso se sube al crear la cuenta o al entrar.</p>
       <label for="cuenta-nombre">Nombre de usuario</label>
       <input id="cuenta-nombre" name="nombre" type="text" autocomplete="username" minlength="3" maxlength="20" required>
       <label for="cuenta-password">Contraseña (mínimo 6 caracteres)</label>
@@ -258,6 +267,7 @@
   <script src="js/ui/highlight.js"></script>
   <script src="js/ui/editor.js"></script>
   <script src="js/ui/auth.js"></script>
+  <script src="js/ui/pwa.js"></script>
   <script src="js/ui/app.js"></script>
 </body>
 </html>

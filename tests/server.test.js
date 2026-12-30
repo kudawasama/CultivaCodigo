@@ -91,6 +91,10 @@ function progresoDemo(extra) {
     const js = await pedir('/js/core/interpreter.js');
     assert.strictEqual(js.estado, 200);
     assert.ok(js.headers.get('content-type').includes('javascript'));
+    assert.strictEqual((await pedir('/manifest.webmanifest')).estado, 200);
+    assert.strictEqual((await pedir('/sw.js')).estado, 200);
+    assert.strictEqual((await pedir('/icons/favicon.svg')).estado, 200);
+    assert.strictEqual((await pedir('/icons/icon-192.png')).estado, 200);
   });
 
   await prueba('no sirve archivos internos ni permite path traversal', async () => {
