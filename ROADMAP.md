@@ -12,7 +12,7 @@
 - [x] 21 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (con varios parámetros y funciones que llaman a funciones), `str()`/`int()`, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **tres jefes de bloque**. Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (148 pruebas, incluye 8 variantes aleatorias por nivel, casos ocultos e insignias) + CI en GitHub Actions.
+- [x] Tests automatizados en `tests/run.js` (151 pruebas, incluye variantes, casos ocultos, insignias y respaldo de progreso) + CI en GitHub Actions.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -66,7 +66,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **3.3 Sincronización**: subir progreso al servidor, cargar al iniciar sesión, anónimo en local y al entrar gana el de más XP (se aplica remoto o se sube el local).
 - [x] **3.4 Cliente**: `js/core/api.js` + `js/ui/auth.js` con diálogo de cuenta, estado de sesión, subida con debounce y modo local si no hay servidor.
 - [x] **3.5 Seguridad mínima**: validación/saneado del progreso, límite de cuerpo (1 MB), rate limit en login/registro, estáticos restringidos a carpetas públicas, sin path traversal.
-- [ ] **3.6 Desplegar el backend** en un hosting real (hoy se ejecuta en local con `npm start`) y, opcional, rankings/retos diarios.
+- [~] **3.6 Despliegue**: listo para publicar (`Dockerfile`, `docker-compose.yml`, `render.yaml`, `fly.toml`, apagado ordenado, `CULTIVA_API_BASE` para Pages + CORS) y **exportar/importar progreso** implementado. Falta ejecutar el despliegue en un hosting real.
 
 **Hecho cuando:** el mismo jugador ve su XP y su código en dos dispositivos y el progreso sobrevive a borrar la caché.
 
@@ -159,7 +159,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 ## Definición de «pre-alfa terminada»
 
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
-- [x] Tests automatizados en CI (148 núcleo + 19 servidor).
+- [x] Tests automatizados en CI (151 núcleo + 19 servidor).
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [x] Modo granja jugable (5 retos con canvas).
 - [x] Al menos 3 habilidades RPG usables (Revisor, Cuaderno, Auto-sangría, Chispa extra, bonos de XP).

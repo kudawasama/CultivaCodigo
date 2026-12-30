@@ -1,0 +1,10 @@
+.git
+.github
+.context-map
+node_modules
+server/data
+tests
+scripts
+docs
+.tmp*
+*.log

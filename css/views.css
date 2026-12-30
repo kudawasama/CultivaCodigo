@@ -554,3 +554,24 @@
   font-size: 0.8rem;
   color: var(--texto-suave);
 }
+
+.pie-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.pie-aviso {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.pie-aviso[data-tipo="ok"] {
+  color: var(--exito);
+}
+
+.pie-aviso[data-tipo="error"] {
+  color: var(--error);
+}

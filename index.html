@@ -285,6 +285,12 @@
 
   <footer class="pie">
     <p>CultivaCódigo · Pre-alfa · Gratis y abierto. Tu progreso se guarda en este navegador (y en tu cuenta si inicias sesión).</p>
+    <div class="pie-datos">
+      <button type="button" class="boton boton-secundario boton-pequeno" id="boton-exportar">Exportar progreso</button>
+      <button type="button" class="boton boton-secundario boton-pequeno" id="boton-importar">Importar progreso</button>
+      <input type="file" id="archivo-importar" accept="application/json,.json" hidden>
+      <span class="pie-aviso" id="aviso-datos" role="status" aria-live="polite" hidden></span>
+    </div>
   </footer>
 
   <dialog id="dialogo-cuenta" class="dialogo-cuenta" aria-labelledby="dialogo-cuenta-titulo">
@@ -313,6 +319,7 @@
   <script src="js/game/world.js"></script>
   <script src="js/game/progression.js"></script>
   <script src="js/core/storage.js"></script>
+  <script src="js/core/backup.js"></script>
   <script src="js/core/api.js"></script>
   <script src="js/ui/highlight.js"></script>
   <script src="js/ui/editor.js"></script>
@@ -320,6 +327,10 @@
   <script src="js/ui/mapa.js"></script>
   <script src="js/ui/insignias.js"></script>
   <script src="js/ui/auth.js"></script>
+  <script src="js/ui/datos.js"></script>
+  <!-- Backend desplegado en otro dominio (demo estática de Pages): descomenta y pon tu URL + /api
+  <script>window.CULTIVA_API_BASE = 'https://tu-servidor.example.com/api';</script>
+  -->
   <script src="js/ui/pwa.js"></script>
   <script src="js/ui/app.js"></script>
 </body>

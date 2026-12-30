@@ -54,6 +54,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Modo Granja (Fase 5)**: escenario 2D en canvas con 5 retos propios (tierra, siembra y riego, turnos y cosecha, granja automática y jefe) usando la API `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()` y `cosechar(x, y)`. Selector de modo (Fundamentos / Granja) en la cabecera; comparte editor, chispas, pistas, XP y talentos.
 - **RPG (Fase 4)**: **sonido** sintetizado con Web Audio (sin archivos; botón Sonido sí/no persistido), **mapa de aventura** por 5 bloques temáticos (pestaña Mapa; en modo Granja muestra sus 5 retos), **insignias** (9 logros que se reclaman solos y se muestran en Talentos), **tema claro/oscuro** (botón Tema, persistido) y **mascota «Brote»** que reacciona a aciertos, fallos, pistas, talentos y cambios de modo.
 - **Sin consola redundante**: la salida de `print` vive en «Tu pantalla» y los errores/avisos junto al botón Ejecutar.
+- **Respaldo de progreso**: botones «Exportar progreso» / «Importar progreso» en el pie (archivo JSON con metadatos; acepta paquetes o progreso suelto y migra desde v3/v4; pide confirmación antes de reemplazar).
 - **Licencia MIT** (`LICENSE`), guía de contribución (`CONTRIBUTING.md`) y ADR del lenguaje (`docs/adr/0001-interprete-propio.md`).
 
 ## Cuentas y backend
@@ -70,6 +71,17 @@ Sirve la web y la API de cuentas en el mismo origen (sin dependencias externas, 
 - Sincronización: al iniciar sesión gana el progreso con más XP (se aplica el remoto o se sube el local); después cada cambio se sube con debounce (800 ms) y, si falla la red, se queda en local.
 - El almacén es un repositorio JSON (`server/repositories/jsonStore.js`) fácil de sustituir por una base de datos real.
 
+## Despliegue del backend
+
+La demo de GitHub Pages es estática (modo local). Para tener cuentas en producción:
+
+- **Docker (cualquier VPS/Render/Fly/Cloud Run)**: `docker build -t cultivacodigo . && docker run -p 3000:3000 -v cultiva-datos:/data cultivacodigo`.
+- **docker-compose**: `docker compose up -d` (volumen persistente `cultivacodigo-datos:/data`).
+- **Render**: sube el repo y usa el blueprint `render.yaml` (nota: el disco persistente requiere plan de pago; sin disco los datos se pierden en cada redeploy).
+- **Fly.io**: `fly launch --no-deploy`, `fly volumes create cultiva_data --size 1`, `fly deploy` (configuración en `fly.toml`).
+- Variables: `PORT` (3000) y `CULTIVA_DATOS` (por defecto `/data/db.json` sobre el volumen). Health check: `/api/health`.
+- Si sirves la web desde GitHub Pages y el backend en otro dominio, descomenta en `index.html` la línea `window.CULTIVA_API_BASE = 'https://tu-servidor/api'` (el servidor ya envía CORS para `/api`).
+
 ## Tests
 
 ```bash
@@ -77,7 +89,7 @@ npm test
 # equivale a: node tests/run.js && node tests/server.test.js
 ```
 
-- `tests/run.js`: **148 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas con casos ocultos, 5 retos del modo Granja e insignias).
+- `tests/run.js`: **151 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas con casos ocultos, 5 retos del modo Granja, insignias y respaldo de progreso).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
 
 Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
@@ -107,6 +119,7 @@ js/
     highlight.js        Resaltado de sintaxis (puro)
     editor.js           Editor: resaltado, altura, Tab/Shift+Tab, auto-sangría, línea de error
     auth.js             UI de cuenta y sincronización con el servidor
+    datos.js            UI de exportar/importar progreso
     sonido.js           Efectos de sonido sintetizados (Web Audio)
     mapa.js             Mapa de niveles/retos por bloques temáticos
     insignias.js        Definiciones, evaluación y render de insignias
@@ -126,6 +139,7 @@ docs/adr/               Decisiones de arquitectura (intérprete propio)
 icons/                  favicon.svg + iconos PWA
 manifest.webmanifest    Manifiesto PWA
 sw.js                   Service Worker (offline)
+Dockerfile · docker-compose.yml · render.yaml · fly.toml
 LICENSE · CONTRIBUTING.md
 .github/workflows/      CI (npm test)
 ```

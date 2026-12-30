@@ -1,0 +1,14 @@
+services:
+  cultivacodigo:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      CULTIVA_DATOS: /data/db.json
+    volumes:
+      - cultivacodigo-datos:/data
+    restart: unless-stopped
+
+volumes:
+  cultivacodigo-datos:

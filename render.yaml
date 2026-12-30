@@ -1,0 +1,18 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec)
+# Nota: los discos persistentes requieren un plan de pago. Sin disco, el JSON de cuentas
+# se pierde al redeploy/reinicio (útil igualmente como demo). Alternativa: montar una BD real.
+services:
+  - type: web
+    name: cultivacodigo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: CULTIVA_DATOS
+        value: /data/db.json
+    disk:
+      name: datos
+      mountPath: /data
+      sizeGB: 1

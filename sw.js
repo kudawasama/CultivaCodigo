@@ -5,7 +5,7 @@
  * - Estáticos: caché primero con actualización en segundo plano.
  * - La API (/api/) nunca se cachea.
  */
-const VERSION = 'cultivacodigo-v6';
+const VERSION = 'cultivacodigo-v7';
 const RECURSOS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const RECURSOS = [
   './css/responsive.css',
   './js/core/interpreter.js',
   './js/core/storage.js',
+  './js/core/backup.js',
   './js/core/api.js',
   './js/game/levels.js',
   './js/game/farm.js',
@@ -28,6 +29,7 @@ const RECURSOS = [
   './js/ui/mapa.js',
   './js/ui/insignias.js',
   './js/ui/auth.js',
+  './js/ui/datos.js',
   './js/ui/pwa.js',
   './js/ui/app.js',
   './manifest.webmanifest',

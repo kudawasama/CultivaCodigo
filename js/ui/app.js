@@ -1457,6 +1457,23 @@
 
     el.botonVariante.addEventListener('click', pedirOtroEjercicio);
 
+    if (window.CultivaDatos) {
+      window.CultivaDatos.init({
+        botonExportar: $('boton-exportar'),
+        botonImportar: $('boton-importar'),
+        archivo: $('archivo-importar'),
+        aviso: $('aviso-datos'),
+      }, {
+        obtenerEstado: () => estado,
+        alImportar: (progreso) => {
+          estado = progreso;
+          window.Progreso.guardar(estado);
+          if (window.CultivaAuth) window.CultivaAuth.guardarProgreso(estado);
+          window.location.reload();
+        },
+      });
+    }
+
     if (window.CultivaAuth) {
       window.CultivaAuth.init({
         cuenta: $('cuenta'),

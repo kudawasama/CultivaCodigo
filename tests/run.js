@@ -15,6 +15,8 @@ require(path.join(__dirname, '..', 'js', 'game', 'progression.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'world.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'farm.js'));
 require(path.join(__dirname, '..', 'js', 'ui', 'insignias.js'));
+require(path.join(__dirname, '..', 'js', 'core', 'storage.js'));
+require(path.join(__dirname, '..', 'js', 'core', 'backup.js'));
 const Progression = global.Progresion;
 
 let pasadas = 0;
@@ -663,10 +665,68 @@ grupo('Insignias — definiciones y desbloqueo', () => {
   });
 });
 
+grupo('Respaldo de progreso (exportar / importar)', () => {
+  const estadoEjemplo = () => ({
+    version: 5,
+    xp: 250,
+    nivelActual: 2,
+    completados: [1, 2],
+    talentosComprados: ['revisor'],
+    codigos: { 1: 'print(1)' },
+    autoSangria: true,
+    variantes: { 1: 77 },
+    ejercicios: { '1:77': { mejorXP: 60, codigo: 'print(1)' } },
+    modo: 'granja',
+    granja: { actualId: 101, completados: [] },
+    sonido: true,
+    tema: 'claro',
+    insignias: ['primer-hechizo'],
+  });
+
+  prueba('crearPaquete + leerPaquete: ida y vuelta sin pérdidas', () => {
+    const paquete = CultivaBackup.crearPaquete(estadoEjemplo(), '2026-01-01T00:00:00.000Z');
+    assert.strictEqual(paquete.formato, 'cultivacodigo-progreso');
+    assert.strictEqual(paquete.version, 5);
+    assert.strictEqual(paquete.exportado, '2026-01-01T00:00:00.000Z');
+    const r = CultivaBackup.leerPaquete(JSON.stringify(paquete));
+    assert.ok(r.ok, r.error);
+    assert.strictEqual(r.progreso.xp, 250);
+    assert.deepStrictEqual(r.progreso.completados, [1, 2]);
+    assert.strictEqual(r.progreso.tema, 'claro');
+    assert.strictEqual(r.progreso.modo, 'granja');
+    assert.deepStrictEqual(r.progreso.insignias, ['primer-hechizo']);
+    assert.strictEqual(r.progreso.ejercicios['1:77'].mejorXP, 60);
+  });
+
+  prueba('acepta progreso suelto v5 y migra desde v4 y v3', () => {
+    const r5 = CultivaBackup.leerPaquete(JSON.stringify(estadoEjemplo()));
+    assert.ok(r5.ok);
+    assert.strictEqual(r5.versionOriginal, 5);
+    const v4 = { version: 4, xp: 100, nivelActual: 2, completados: [1], talentosComprados: [], codigos: {}, autoSangria: true, variantes: {}, ejercicios: {} };
+    const r4 = CultivaBackup.leerPaquete(JSON.stringify(v4));
+    assert.ok(r4.ok, r4.error);
+    assert.strictEqual(r4.versionOriginal, 4);
+    assert.strictEqual(r4.progreso.version, 5);
+    assert.strictEqual(r4.progreso.xp, 100);
+    const v3 = { version: 3, xp: 50, nivelActual: 1, completados: [1], talentosComprados: ['sangria'], codigos: {}, autoSangria: true };
+    const r3 = CultivaBackup.leerPaquete(JSON.stringify(v3));
+    assert.ok(r3.ok, r3.error);
+    assert.strictEqual(r3.progreso.version, 5);
+    assert.strictEqual(r3.progreso.xp, 50);
+  });
+
+  prueba('rechaza JSON inválido, basura y versiones desconocidas', () => {
+    assert.strictEqual(CultivaBackup.leerPaquete('no es json').ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete('[]').ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete('null').ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ version: 99 })).ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ formato: 'cultivacodigo-progreso', progreso: null })).ok, false);
+  });
+});
+
 /* =====================================================================
  * Resumen
  * ===================================================================== */
-
 console.log('\n==============================');
 console.log('Pasadas: ' + pasadas + ' | Fallidas: ' + fallidas.length);
 console.log('==============================');
