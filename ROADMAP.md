@@ -95,15 +95,15 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 6 — Pulido técnico y publicación
 
-- [ ] **6.1 Accesibilidad**: navegación con flechas en pestañas, foco visible, contraste, revisión con lector de pantalla, `Esc` para salir del editor.
-- [ ] **6.2 Móvil real**: probar editor con capa de resaltado en iOS/Android, teclado virtual y botón de ejecutar al alcance.
-- [ ] **6.3 PWA/offline**: service worker, instalable, funcionar sin conexión.
-- [ ] **6.4 Licencia**: elegir y añadir `LICENSE` (propuesta: MIT) — decisión del autor.
-- [ ] **6.5 Repo**: CONTRIBUTING, plantilla de issues, descripción/etiquetas del repo, `og:` y favicon.
-- [ ] **6.6 ADR de lenguaje**: mantener el intérprete propio o migrar a Python real (Pyodide) — evaluar peso, arranque y soporte.
-- [ ] **6.7 Rendimiento**: tamaño de assets, primera carga y pruebas con conexión lenta.
+- [~] **6.1 Accesibilidad**: pestañas con flechas/`Home`/`End` (`role="tablist"`), `Esc` sale del editor, diálogo nativo, foco visible y `prefers-reduced-motion`. Falta revisión con lector de pantalla real.
+- [~] **6.2 Móvil**: CSS móvil con inputs a 16 px (sin zoom iOS), objetivos táctiles 44 px, pestañas con scroll horizontal y botones a ancho completo. Falta probar en dispositivo físico.
+- [x] **6.3 PWA/offline**: `manifest.webmanifest`, iconos 192/512 + SVG (`scripts/generate-icons.js`), service worker `sw.js` (precache del shell, navegación red-primero con respaldo en caché, API nunca se cachea) registrado en https/localhost.
+- [x] **6.4 Licencia**: MIT añadida (`LICENSE`).
+- [x] **6.5 Repo**: `CONTRIBUTING.md`, `og:`/`theme-color`/favicon, estructura documentada; plantilla de issues pendiente.
+- [x] **6.6 ADR de lenguaje**: `docs/adr/0001-interprete-propio.md` (mantener intérprete propio en pre-alfa, revisar en beta).
+- [~] **6.7 Rendimiento**: sin fuentes externas ni dependencias; iconos ligeros (0.9 KB / 3.4 KB) y shell pequeño. Falta medir en conexión lenta.
 
-**Hecho cuando:** accesible por teclado, jugable en móvil, instalable/offline y con licencia.
+**Hecho cuando:** accesible por teclado, jugable en móvil, instalable/offline y con licencia. ✅ (offline, licencia y teclado verificados; móvil físico y lector de pantalla pendientes de prueba real)
 
 ---
 
@@ -160,5 +160,5 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [ ] Modo granja jugable.
 - [ ] Al menos 3 habilidades RPG usables.
-- [ ] Jugable por teclado y en móvil real, offline/instalable.
-- [ ] Licencia y README cerrados.
+- [x] Offline/instalable (PWA) y jugable por teclado; [~] falta probar en móvil físico.
+- [x] Licencia MIT y README/CONTRIBUTING cerrados.
