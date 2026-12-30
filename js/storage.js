@@ -6,11 +6,13 @@
 (function (global) {
   'use strict';
 
-  const CLAVE = 'cultivacodigo.progreso.v1';
+  // v2: currículo de fundamentos (la v1 era el modo granja).
+  const CLAVE = 'cultivacodigo.progreso.v2';
+  const VERSION = 2;
 
   function estadoInicial() {
     return {
-      version: 1,
+      version: VERSION,
       xp: 0,
       nivelActual: 1,
       completados: [],
@@ -22,7 +24,7 @@
 
   function normalizar(datos) {
     const base = estadoInicial();
-    if (!datos || typeof datos !== 'object') return base;
+    if (!datos || typeof datos !== 'object' || datos.version !== VERSION) return base;
 
     const xp = Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0;
     const nivelActual = Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1;
@@ -44,7 +46,7 @@
 
     const autoSangria = typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true;
 
-    return { version: 1, xp, nivelActual, completados, talentos, codigos, autoSangria };
+    return { version: VERSION, xp, nivelActual, completados, talentos, codigos, autoSangria };
   }
 
   const Progreso = {
