@@ -1,0 +1,9 @@
+{
+  "name": "cultivacodigo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación desde cero.",
+  "scripts": {
+    "test": "node tests/run.js"
+  }
+}

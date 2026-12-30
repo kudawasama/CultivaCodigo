@@ -1,8 +1,13 @@
 /*
  * CultivaCódigo — Niveles de la pre-alfa (fundamentos de programación).
- * Progresión: operaciones → textos → variables → condicionales → funciones → bucles.
- * El objetivo de cada nivel se comprueba contra lo que el programa muestra en pantalla
- * (y, en algunos retos, contra las variables o funciones definidas).
+ * Progresión: operaciones → textos → variables → condicionales → funciones → bucles → listas.
+ *
+ * Contrato del verificador: `verificar(ctx)` recibe
+ *   ctx = { lineas, salida, entorno, codigo, ast }
+ * - lineas: salida normalizada de print() (una entrada por línea)
+ * - entorno: Entorno global de ejecución (variables y funciones definidas)
+ * - codigo: texto escrito por el jugador (solo para mensajes)
+ * - ast: árbol sintáctico del programa (para comprobar el «cómo» sin regex)
  */
 (function (global) {
   'use strict';
@@ -40,8 +45,36 @@
     return total;
   }
 
-  function sinComentarios(codigo) {
-    return String(codigo || '').replace(/#.*$/gm, '');
+  /* ===== Utilidades para inspeccionar el AST ===== */
+
+  function recorrerAST(nodo, visitar) {
+    if (!nodo) return;
+    if (Array.isArray(nodo)) {
+      for (const item of nodo) recorrerAST(item, visitar);
+      return;
+    }
+    if (typeof nodo !== 'object') return;
+    if (typeof nodo.tipo === 'string') visitar(nodo);
+    for (const clave of Object.keys(nodo)) {
+      if (clave === 'tipo' || clave === 'linea') continue;
+      recorrerAST(nodo[clave], visitar);
+    }
+  }
+
+  function astTiene(ast, condicion) {
+    let encontrado = false;
+    recorrerAST(ast, (nodo) => {
+      if (!encontrado && condicion(nodo)) encontrado = true;
+    });
+    return encontrado;
+  }
+
+  function astTieneBinaria(ast, op) {
+    return astTiene(ast, (nodo) => nodo.tipo === 'Binaria' && nodo.op === op);
+  }
+
+  function astTieneComparacion(ast, op) {
+    return astTiene(ast, (nodo) => nodo.tipo === 'Comparacion' && nodo.op === op);
   }
 
   const NIVELES = [
@@ -86,7 +119,12 @@
         },
       ],
       verificar(ctx) {
-        return compararSalida(ctx.lineas, ['12', '7']);
+        const salida = compararSalida(ctx.lineas, ['12', '7']);
+        if (!salida.ok) return salida;
+        if (!astTieneBinaria(ctx.ast, '+') || !astTieneBinaria(ctx.ast, '-')) {
+          return { ok: false, detalle: 'La salida es correcta, pero este reto pide calcular las operaciones: usa + y - dentro de print(...), no escribas el resultado a mano.' };
+        }
+        return { ok: true };
       },
     },
 
@@ -129,7 +167,17 @@
         },
       ],
       verificar(ctx) {
-        return compararSalida(ctx.lineas, ['14', '20']);
+        const salida = compararSalida(ctx.lineas, ['14', '20']);
+        if (!salida.ok) return salida;
+        if (!astTieneBinaria(ctx.ast, '*')) {
+          return { ok: false, detalle: 'Debes usar la multiplicación * para el primer cálculo.' };
+        }
+        const agrupado = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Binaria' && nodo.op === '*'
+          && nodo.izq && nodo.izq.tipo === 'Binaria' && nodo.izq.op === '+');
+        if (!agrupado) {
+          return { ok: false, detalle: 'El segundo cálculo debe sumar primero dentro de paréntesis: (2 + 3) * 4.' };
+        }
+        return { ok: true };
       },
     },
 
@@ -173,7 +221,12 @@
         },
       ],
       verificar(ctx) {
-        return compararSalida(ctx.lineas, ['Hola, mundo']);
+        const salida = compararSalida(ctx.lineas, ['Hola, mundo']);
+        if (!salida.ok) return salida;
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Literal' && typeof nodo.valor === 'string')) {
+          return { ok: false, detalle: 'Debes crear el texto entre comillas (un string) dentro de print(...).' };
+        }
+        return { ok: true };
       },
     },
 
@@ -218,7 +271,7 @@
       verificar(ctx) {
         const salida = compararSalida(ctx.lineas, ['Hola, Ada']);
         if (!salida.ok) return salida;
-        if (contarVariables(ctx.entorno) < 1) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Asignar') || contarVariables(ctx.entorno) < 1) {
           return { ok: false, detalle: 'La salida es correcta, pero debes usar al menos una variable propia (por ejemplo: nombre = "Ada" y luego print("Hola, " + nombre)).' };
         }
         return { ok: true };
@@ -268,6 +321,11 @@
         if (!salida.ok) return salida;
         if (contarVariables(ctx.entorno) < 2) {
           return { ok: false, detalle: 'La salida es correcta, pero debes usar al menos dos variables propias (por ejemplo: precio = 5 y cantidad = 3).' };
+        }
+        const multiplicaVariables = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Binaria' && nodo.op === '*'
+          && nodo.izq && nodo.der && nodo.izq.tipo === 'Nombre' && nodo.der.tipo === 'Nombre');
+        if (!multiplicaVariables) {
+          return { ok: false, detalle: 'Multiplica dos variables entre sí con * (por ejemplo: total = precio * cantidad).' };
         }
         return { ok: true };
       },
@@ -336,7 +394,7 @@
         if (ctx.entorno.obtener('hora') !== 14) {
           return { ok: false, detalle: 'Deja hora = 14 para este reto (así la pantalla debe mostrar «Buenas tardes»).' };
         }
-        if (!/\bif\b/.test(sinComentarios(ctx.codigo))) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Si')) {
           return { ok: false, detalle: 'Este reto pide usar un if: el saludo debe depender de la variable hora.' };
         }
         return compararSalida(ctx.lineas, ['Buenas tardes']);
@@ -389,6 +447,9 @@
         if (global.Interpreter.parametrosDe(valor).length !== 1) {
           return { ok: false, detalle: 'La función doble debe recibir un solo parámetro: doble(n).' };
         }
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) {
+          return { ok: false, detalle: 'La función doble debe devolver el resultado con return.' };
+        }
         return compararSalida(ctx.lineas, ['16']);
       },
     },
@@ -432,7 +493,7 @@
         },
       ],
       verificar(ctx) {
-        if (!/\bfor\b/.test(sinComentarios(ctx.codigo))) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Para')) {
           return { ok: false, detalle: 'Debes usar un bucle for con range(...) para mostrar los números.' };
         }
         return compararSalida(ctx.lineas, ['1', '2', '3', '4', '5']);
@@ -480,11 +541,10 @@
         },
       ],
       verificar(ctx) {
-        const codigo = sinComentarios(ctx.codigo);
-        if (!codigo.includes('//')) {
+        if (!astTieneBinaria(ctx.ast, '//')) {
           return { ok: false, detalle: 'Debes usar el operador // (división entera) para saber cuántas monedas van en cada cofre.' };
         }
-        if (!codigo.includes('%')) {
+        if (!astTieneBinaria(ctx.ast, '%')) {
           return { ok: false, detalle: 'Debes usar el operador % (resto) para saber cuántas monedas sobran.' };
         }
         return compararSalida(ctx.lineas, ['3', '2']);
@@ -531,11 +591,10 @@
         },
       ],
       verificar(ctx) {
-        const codigo = sinComentarios(ctx.codigo);
-        if (!codigo.includes('**')) {
+        if (!astTieneBinaria(ctx.ast, '**')) {
           return { ok: false, detalle: 'Debes usar el operador ** (potencia) para calcular 2 ** 6.' };
         }
-        if (!codigo.includes('//')) {
+        if (!astTieneBinaria(ctx.ast, '//')) {
           return { ok: false, detalle: 'Debes usar el operador // (división entera) para calcular 46 // 4.' };
         }
         return compararSalida(ctx.lineas, ['64', '11']);
@@ -623,11 +682,10 @@
         if (ctx.entorno.obtener('carnet') !== true) {
           return { ok: false, detalle: 'Deja carnet = True para este reto (así debe mostrarse «Puede conducir» y «Todo en regla»).' };
         }
-        const codigo = sinComentarios(ctx.codigo);
-        if (!/\band\b/.test(codigo)) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Logico' && nodo.op === 'and')) {
           return { ok: false, detalle: 'Este reto pide combinar condiciones con el operador and.' };
         }
-        if (!/\bnot\b/.test(codigo)) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Unario' && nodo.op === 'not')) {
           return { ok: false, detalle: 'Este reto pide usar también el operador not (para la segunda salida).' };
         }
         return compararSalida(ctx.lineas, ['Puede conducir', 'Todo en regla']);
@@ -675,12 +733,11 @@
         },
       ],
       verificar(ctx) {
-        const codigo = sinComentarios(ctx.codigo);
         const faltan = [];
-        if (!codigo.includes('**')) faltan.push('** (potencia)');
-        if (!codigo.includes('//')) faltan.push('// (división entera)');
-        if (!codigo.includes('%')) faltan.push('% (resto)');
-        if (!codigo.includes('>')) faltan.push('> (comparación)');
+        if (!astTieneBinaria(ctx.ast, '**')) faltan.push('** (potencia)');
+        if (!astTieneBinaria(ctx.ast, '//')) faltan.push('// (división entera)');
+        if (!astTieneBinaria(ctx.ast, '%')) faltan.push('% (resto)');
+        if (!astTieneComparacion(ctx.ast, '>')) faltan.push('> (comparación)');
         if (faltan.length) {
           return { ok: false, detalle: `Al Autómata le faltan operadores en tu código: ${faltan.join(', ')}.` };
         }
@@ -728,7 +785,7 @@
         },
       ],
       verificar(ctx) {
-        if (!/\bwhile\b/.test(sinComentarios(ctx.codigo))) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Mientras')) {
           return { ok: false, detalle: 'Debes usar un bucle while para la cuenta atrás.' };
         }
         return compararSalida(ctx.lineas, ['5', '4', '3', '2', '1']);
@@ -776,11 +833,10 @@
         },
       ],
       verificar(ctx) {
-        const codigo = sinComentarios(ctx.codigo);
-        if (!/\bcontinue\b/.test(codigo)) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Continue')) {
           return { ok: false, detalle: 'Debes usar continue para saltarte el número 4.' };
         }
-        if (!/\bbreak\b/.test(codigo)) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Break')) {
           return { ok: false, detalle: 'Debes usar break para detener el bucle antes de llegar al 8.' };
         }
         return compararSalida(ctx.lineas, ['1', '2', '3', '5', '6', '7']);
@@ -835,7 +891,7 @@
         if (frutas.length !== 3) {
           return { ok: false, detalle: `La lista frutas debe tener exactamente 3 elementos y tiene ${frutas.length}.` };
         }
-        if (!/\bfrutas\s*\[/.test(sinComentarios(ctx.codigo))) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Indice')) {
           return { ok: false, detalle: 'Accede a los elementos de la lista con índices, por ejemplo frutas[0] y frutas[-1].' };
         }
         return compararSalida(ctx.lineas, ['3', 'manzana', 'uva']);
@@ -890,8 +946,7 @@
         if (equipo.length !== 3) {
           return { ok: false, detalle: `La lista equipo debe tener exactamente 3 nombres y tiene ${equipo.length}.` };
         }
-        const codigo = sinComentarios(ctx.codigo);
-        if (!/\bfor\b/.test(codigo) || !/\bin\b/.test(codigo)) {
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Para')) {
           return { ok: false, detalle: 'Recorre la lista con un bucle for: for nombre in equipo.' };
         }
         return compararSalida(ctx.lineas, ['Hola, Ada', 'Hola, Alan', 'Hola, Grace']);
@@ -944,12 +999,11 @@
         if (!Array.isArray(numeros) || numeros.length !== 6) {
           return { ok: false, detalle: 'Crea una lista llamada numeros con exactamente los 6 valores: [4, 8, 15, 16, 23, 42].' };
         }
-        const codigo = sinComentarios(ctx.codigo);
         const faltan = [];
-        if (!/\bfor\b/.test(codigo)) faltan.push('for');
-        if (!/\bwhile\b/.test(codigo)) faltan.push('while');
-        if (!/\bif\b/.test(codigo)) faltan.push('if');
-        if (!codigo.includes('%')) faltan.push('% (resto)');
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Para')) faltan.push('for');
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Mientras')) faltan.push('while');
+        if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Si')) faltan.push('if');
+        if (!astTieneBinaria(ctx.ast, '%')) faltan.push('% (resto)');
         if (faltan.length) {
           return { ok: false, detalle: `Al Guardián le faltan elementos en tu código: ${faltan.join(', ')}.` };
         }

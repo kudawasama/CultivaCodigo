@@ -33,7 +33,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
   15. Listas, índices y `len()`
   16. Recorrer listas con `for`
   17. Jefe de bloque: El Guardián de las Listas (listas + `for`/`while` + condiciones)
-- **Evaluación por salida**: la «pantalla» muestra lo que imprime tu programa y se compara con la salida esperada; algunos retos exigen además usar variables, la variable `hora`, la función `doble`, operadores concretos (`//`, `%`, `**`, `and`, `not`), listas, `while`/`break`/`continue` o un `for`/`if` reales.
+- **Evaluación por salida + AST**: la «pantalla» compara la salida con la esperada y, además, el verificador inspecciona el **árbol sintáctico** del programa para exigir el «cómo» sin regex: operaciones reales (`+`, `-`, `*`, paréntesis, `//`, `%`, `**`), variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return`.
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
@@ -41,6 +41,14 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Sangría automática desbloqueable**: se aprende a poner los 4 espacios a mano en el nivel 6 y, al superarlo, se desbloquea el talento «Sangría automática» (botón en la barra del editor para auto-indentar tras `:`).
 - **RPG**: XP por nivel (total 4025), 10 rangos (Aprendiz → Eterno del Código) y árbol de 18 talentos.
 - **Persistencia** en `localStorage` (progreso, nivel actual y código por nivel), aislada en `js/storage.js` con punto de integración para backend.
+
+## Tests
+
+```bash
+node tests/run.js   # o: npm test
+```
+
+123 pruebas en Node sin dependencias: intérprete (operaciones, control, funciones, listas, errores con pista), estructura de los 17 niveles, pistas/ejemplos que resuelven, soluciones alternativas válidas y trampas que deben fallar. Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
 
 ## Estructura
 
@@ -52,6 +60,8 @@ js/levels.js        Niveles, verificación de objetivos, rangos y talentos
 js/storage.js       Persistencia (localStorage → backend futuro)
 js/app.js           Estado, UI, editor, consola, pantalla y talentos
 js/world.js         (Reservado) mundo de granja 6x6 en canvas para un modo futuro
+tests/run.js        Tests en Node (intérprete, niveles, trampas)
+.github/workflows/  CI que ejecuta los tests en cada push
 ```
 
 ## Nota sobre el modo granja

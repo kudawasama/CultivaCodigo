@@ -55,6 +55,7 @@
   let pistasMostradas = 0;
   let temporizadorGuardado = null;
   let temporizadorAltura = null;
+  let lineaError = null;
 
   const totalXP = window.NIVELES.reduce((suma, nivel) => suma + nivel.xp, 0);
 
@@ -70,13 +71,13 @@
     return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function resaltarCodigo(codigo) {
-    const patron = /#[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?|[ \t]+|\n|./gu;
+  function resaltarLinea(linea) {
+    const patron = /#[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?|[ \t]+|./gu;
     let html = '';
     let palabraAnterior = '';
     let coincidencia;
 
-    while ((coincidencia = patron.exec(codigo)) !== null) {
+    while ((coincidencia = patron.exec(linea)) !== null) {
       const token = coincidencia[0];
       const primero = token[0];
 
@@ -90,15 +91,15 @@
           clase = 'tok-hechizo';
         } else {
           let j = patron.lastIndex;
-          while (j < codigo.length && (codigo[j] === ' ' || codigo[j] === '\t')) j++;
-          if (codigo[j] === '(') clase = 'tok-hechizo';
+          while (j < linea.length && (linea[j] === ' ' || linea[j] === '\t')) j++;
+          if (linea[j] === '(') clase = 'tok-hechizo';
         }
         palabraAnterior = token;
         html += clase ? `<span class="${clase}">${escaparHTML(token)}</span>` : escaparHTML(token);
         continue;
       }
 
-      if (token === ' ' || token === '\t' || token === '\n') {
+      if (token === ' ' || token === '\t') {
         html += escaparHTML(token);
         continue;
       }
@@ -113,6 +114,16 @@
     return html;
   }
 
+  function resaltarCodigo(codigo, lineaMarcada) {
+    return String(codigo).split('\n').map((linea, indice) => {
+      const html = resaltarLinea(linea);
+      if (lineaMarcada === indice + 1) {
+        return `<span class="linea-error">${html || ' '}</span>`;
+      }
+      return html;
+    }).join('\n');
+  }
+
   /* ============ Editor (altura automática + capa resaltada) ============ */
 
   function ajustarAlturaEditor() {
@@ -122,18 +133,35 @@
 
   function refrescarEditor() {
     ajustarAlturaEditor();
-    el.editorResaltado.innerHTML = `${resaltarCodigo(el.editor.value)}\n`;
+    el.editorResaltado.innerHTML = `${resaltarCodigo(el.editor.value, lineaError)}\n`;
   }
 
   function insertarEnEditor(texto) {
+    lineaError = null;
     const inicio = el.editor.selectionStart;
     const fin = el.editor.selectionEnd;
     el.editor.setRangeText(texto, inicio, fin, 'end');
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  /** Quita 4 espacios de sangría al principio de la línea actual (Shift+Tab). */
+  function quitarSangriaDeLinea() {
+    const valor = el.editor.value;
+    const posicion = el.editor.selectionStart;
+    const inicioLinea = valor.lastIndexOf('\n', posicion - 1) + 1;
+    if (valor.slice(inicioLinea, inicioLinea + 4) !== '    ') return;
+    const selInicio = el.editor.selectionStart;
+    const selFin = el.editor.selectionEnd;
+    el.editor.value = valor.slice(0, inicioLinea) + valor.slice(inicioLinea + 4);
+    const nuevoInicio = Math.max(inicioLinea, selInicio - 4);
+    el.editor.selectionStart = nuevoInicio;
+    el.editor.selectionEnd = Math.max(nuevoInicio, selFin - 4);
+    el.editor.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   /** Reemplaza el editor con el programa completo de una pista. */
   function cargarCodigoEnEditor(codigo) {
+    lineaError = null;
     el.editor.value = codigo;
     el.editor.dispatchEvent(new Event('input', { bubbles: true }));
     el.editor.focus();
@@ -150,7 +178,8 @@
     }
     if (evento.key === 'Tab') {
       evento.preventDefault();
-      insertarEnEditor('    ');
+      if (evento.shiftKey) quitarSangriaDeLinea();
+      else insertarEnEditor('    ');
       return;
     }
     if (evento.key === 'Enter') {
@@ -168,6 +197,7 @@
   });
 
   el.editor.addEventListener('input', () => {
+    lineaError = null;
     refrescarEditor();
     if (temporizadorGuardado) clearTimeout(temporizadorGuardado);
     temporizadorGuardado = setTimeout(() => {
@@ -418,6 +448,7 @@
     el.misionEsperado.hidden = !tieneEsperado;
     el.misionEsperadoCodigo.textContent = tieneEsperado ? nivel.esperado.join('\n') : '';
 
+    lineaError = null;
     const codigoGuardado = estado.codigos[nivel.id];
     el.editor.value = typeof codigoGuardado === 'string' ? codigoGuardado : nivel.codigoInicial;
     refrescarEditor();
@@ -443,6 +474,9 @@
     estado.codigos[nivel.id] = el.editor.value;
     guardar();
 
+    lineaError = null;
+    refrescarEditor();
+
     const codigo = el.editor.value;
     let resultado;
     try {
@@ -450,6 +484,10 @@
     } catch (error) {
       renderPantalla([], 'error');
       mostrarError(error);
+      if (error && error.name === 'ProgramError' && error.linea) {
+        lineaError = error.linea;
+        refrescarEditor();
+      }
       return;
     }
 
@@ -459,7 +497,7 @@
 
     let chequeo;
     try {
-      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo });
+      chequeo = nivel.verificar({ lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
     } catch (error) {
       chequeo = { ok: false, detalle: 'No pude comprobar el objetivo. Revisa tu código.' };
     }
@@ -529,6 +567,7 @@
 
   el.botonRestaurar.addEventListener('click', () => {
     const nivel = nivelActual();
+    lineaError = null;
     el.editor.value = nivel.codigoInicial;
     refrescarEditor();
     delete estado.codigos[nivel.id];

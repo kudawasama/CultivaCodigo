@@ -250,6 +250,16 @@
     parseSentencia() {
       const t = this.actual();
 
+      if (t.tipo === 'INDENT') {
+        throw new ProgramError(
+          'Esta línea tiene una sangría inesperada: los espacios del principio solo van dentro de un bloque (if, for, while, def...).',
+          t.linea, 'sintaxis'
+        );
+      }
+      if (t.tipo === 'DEDENT' || t.tipo === 'EOF') {
+        throw new ProgramError('Esperaba una instrucción.', t.linea, 'sintaxis');
+      }
+
       if (t.tipo === 'CLAVE') {
         if (t.valor === 'def') return this.parseDef();
         if (t.valor === 'if') return this.parseIf();
@@ -286,8 +296,27 @@
       }
 
       const expr = this.parseExpresion();
+      const siguiente = this.actual();
+      if (siguiente.tipo !== 'NEWLINE' && expr.tipo === 'Nombre'
+        && ['TEXTO', 'NUMERO', 'NOMBRE', 'CLAVE'].includes(siguiente.tipo)) {
+        throw new ProgramError(
+          `Si querías usar «${expr.nombre}» como función o mostrar un valor, escribe paréntesis; por ejemplo: print("hola").`,
+          siguiente.linea, 'sintaxis'
+        );
+      }
       this.esperar('NEWLINE', undefined, 'No entiendo el final de esta línea.');
       return { tipo: 'Expresion', expr, linea: t.linea };
+    }
+
+    /** Consume «:» pero da una pista si se escribió «=» (la igualdad en condiciones es ==). */
+    consumirDosPuntos(mensaje) {
+      if (this.esOp('=')) {
+        throw new ProgramError(
+          'En una condición la igualdad se escribe con dos iguales: == (un solo = sirve para guardar valores en variables).',
+          this.actual().linea, 'sintaxis'
+        );
+      }
+      this.esperar('OP', ':', mensaje);
     }
 
     parseDef() {
@@ -314,13 +343,13 @@
       const ramas = [];
 
       const condicion = this.parseExpresion();
-      this.esperar('OP', ':', 'Después de la condición va «:».');
+      this.consumirDosPuntos('Después de la condición va «:».');
       ramas.push({ condicion, cuerpo: this.parseBloque() });
 
       while (this.esClave('elif')) {
         this.avanzar();
         const cond = this.parseExpresion();
-        this.esperar('OP', ':', 'Después de la condición va «:».');
+        this.consumirDosPuntos('Después de la condición va «:».');
         ramas.push({ condicion: cond, cuerpo: this.parseBloque() });
       }
       if (this.esClave('else')) {
@@ -334,7 +363,7 @@
     parseWhile() {
       const t = this.avanzar();
       const condicion = this.parseExpresion();
-      this.esperar('OP', ':', 'Después de la condición va «:».');
+      this.consumirDosPuntos('Después de la condición va «:».');
       const cuerpo = this.parseBloque();
       return { tipo: 'Mientras', condicion, cuerpo, linea: t.linea };
     }
@@ -519,12 +548,9 @@
       }
       return undefined;
     }
+    // Como en Python: asignar crea o actualiza la variable en el ámbito actual.
+    // Dentro de una función eso la hace local; fuera, global.
     asignar(nombre, valor) {
-      let e = this;
-      while (e) {
-        if (e.variables.has(nombre)) { e.variables.set(nombre, valor); return; }
-        e = e.padre;
-      }
       this.variables.set(nombre, valor);
     }
   }
@@ -588,7 +614,7 @@
         }
         throw e;
       }
-      return { entorno: globalEntorno, salida: this.salida };
+      return { entorno: globalEntorno, salida: this.salida, ast: programa };
     }
 
     definirEstandar(entorno) {

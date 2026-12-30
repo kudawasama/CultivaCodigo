@@ -10,7 +10,8 @@
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
 - [x] 17 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **dos jefes de bloque**.
-- [x] Evaluación por salida esperada + comprobaciones de variables, función `doble`, operadores concretos (`//`, `%`, `**`, `and`, `not`), listas, `while`/`break`/`continue` e `if`/`for` (por regex).
+- [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
+- [x] Tests automatizados en `tests/run.js` (123 pruebas) + CI en GitHub Actions.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -40,15 +41,16 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 2 — Evaluación robusta, editor y tests
 
-- [ ] **2.1 Evaluación anti-trampa**: comprobar el **uso real** de operaciones/variables con el AST del parser (no con regex) — p. ej. nivel 1 exige una operación `+` y una `-`, no `print(12)`.
-- [ ] **2.2 Casos de prueba ocultos**: ejecutar el programa igual que lo haría la plataforma esperando la salida, y comprobaciones de variables/valores clave (`hora`, `doble`, salida).
-- [ ] **2.3 Contrato de verificación** claro y documentado: `{ salida, lineas, entorno, codigo, ast }`.
-- [ ] **2.4 Editor**: marcar la línea del error, `Shift+Tab` (quitar sangría), `Ctrl+Z`/deshacer robusto, atajos visibles.
-- [ ] **2.5 Mensajes de error con pista**: detectar faltas comunes (`:` olvidado, paréntesis sin cerrar, `=` en vez de `==` en un `if`, indentación irregular).
-- [ ] **2.6 Tests automatizados** en `tests/` (Node) para intérprete, niveles, trampas y flujo de UI en headless + GitHub Actions.
+- [x] **2.1 Evaluación anti-trampa**: verificador con el AST del parser (no regex) — p. ej. nivel 1 exige una operación `+` y una `-`, no `print(12)`.
+- [x] **2.2 Casos de prueba**: la salida se ejecuta y compara como en la plataforma, más comprobaciones de variables/valores clave (`hora`, `doble`, `frutas`, `equipo`, `numeros`, salida).
+- [x] **2.3 Contrato de verificación** documentado en `js/levels.js`: `{ lineas, salida, entorno, codigo, ast }`.
+- [x] **2.4 Editor**: línea del error resaltada en el resaltado, `Shift+Tab` para quitar sangría, deshacer nativo del navegador.
+- [x] **2.5 Mensajes de error con pista**: `=` en vez de `==` en condiciones, paréntesis olvidados en llamadas, sangría inesperada, dos puntos olvidados, bucle infinito y recursión.
+- [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 123 pruebas) + GitHub Actions; flujo de UI verificado en headless.
 - [ ] **2.7 Autocompletado básico** (keywords, `print`, `range`, `len`, `str`, `int`) opcional y sin estorbar.
+- [x] **2.8 Nota de alcance**: el intérprete asigna variables en el ámbito actual (como Python: asignar dentro de una función crea una local).
 
-**Hecho cuando:** `npm test` (o equivalente sin dependencias) corre en CI y una solución copiada a medias/hardcodeada no supera el nivel.
+**Hecho cuando:** `node tests/run.js` corre en CI y una solución copiada a medias/hardcodeada no supera el nivel. ✅ (salvo 2.7, opcional)
 
 ---
 
@@ -128,8 +130,9 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 1. **Iteración A — Operadores y lógica** ✅ *completada* (niveles 9–12): `//`, `%` y `**`; `and`/`or`/`not` y comparaciones; primer jefe de bloque con mezcla de operaciones y lógica.
 2. **Iteración B — Control y listas** ✅ *completada* (niveles 13–17): `while`, `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
-3. **Iteración C — Evaluación y tests** (siguiente): 2.1/2.2 (AST + casos), 2.6 (tests en CI), 2.4/2.5 (editor y mensajes de error).
-4. **Iteración D — Funciones avanzadas** (nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
+3. **Iteración C — Evaluación y tests** ✅ *completada*: AST, mensajes con pista, línea de error resaltada, `Shift+Tab`, 123 tests y CI.
+4. **Iteración D — Progresión y talentos** (siguiente): nivel de jugador por XP con curva propia, puntos de talento con talentos únicos por rama, recompensas por desempeño y «ganar/perder» (ver propuesta pendiente de confirmar).
+5. **Iteración E — Funciones avanzadas** (nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
 
 Después: Fase 3 (backend) para abrir a usuarios reales.
 
