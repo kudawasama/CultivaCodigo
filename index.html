@@ -146,8 +146,10 @@
           <dd><code>if condición:</code>, <code>elif condición:</code>, <code>else:</code>. El bloque va debajo con 4 espacios de sangría.</dd>
           <dt>Funciones</dt>
           <dd><code>def nombre(parámetros):</code> … <code>return valor</code>. Se ejecuta al llamarla con <code>nombre(...)</code>.</dd>
+          <dt>Listas</dt>
+          <dd><code>[1, 2, 3]</code> crea una lista. Se accede por índice empezando en 0: <code>lista[0]</code>, y el último es <code>lista[-1]</code>. <code>len(lista)</code> cuenta sus elementos.</dd>
           <dt>Bucles</dt>
-          <dd><code>for i in range(inicio, fin):</code> repite el bloque; <code>fin</code> no se incluye.</dd>
+          <dd><code>for i in range(inicio, fin):</code> repite con <code>i</code> de inicio a fin-1; <code>for x in lista:</code> recorre una lista; <code>while condición:</code> repite mientras sea verdadera. <code>break</code> sale del bucle y <code>continue</code> salta a la siguiente vuelta.</dd>
           <dt>Otras funciones</dt>
           <dd><code>len(x)</code>, <code>str(x)</code>, <code>int(x)</code>.</dd>
         </dl>
@@ -181,6 +183,10 @@
           <dd>Conjunto de líneas sangradas que van juntas dentro de un if, un for o un def.</dd>
           <dt>Comentario</dt>
           <dd>Línea que empieza por #. La computadora la ignora; sirve para explicar el código.</dd>
+          <dt>Índice</dt>
+          <dd>Posición de un elemento dentro de una lista. Empieza a contar en 0; el índice -1 es el último.</dd>
+          <dt>Bucle infinito</dt>
+          <dd>Bucle cuya condición nunca deja de ser verdadera. El juego lo corta a las 30 000 instrucciones y te avisa.</dd>
           <dt>Error de sintaxis</dt>
           <dd>El programa no puede ni empezar porque algo está mal escrito (falta un paréntesis, los dos puntos, comillas...). El aviso te dice la línea.</dd>
           <dt>Error de ejecución</dt>

@@ -1,6 +1,6 @@
 # Plan de desarrollo — Pre-alfa de CultivaCódigo
 
-> Estado: **pre-alfa jugable** · 12 niveles · demo en https://kudawasama.github.io/CultivaCodigo/
+> Estado: **pre-alfa jugable** · 17 niveles · demo en https://kudawasama.github.io/CultivaCodigo/
 > Este documento ordena todo lo que falta para considerar la pre-alfa «cerrada» y lista para una beta.
 > Al final está el sprint sugerido para empezar.
 
@@ -9,12 +9,12 @@
 ## Estado actual (lo que ya está)
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
-- [x] 12 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles y primer **jefe de bloque**.
-- [x] Evaluación por salida esperada + comprobaciones de variables, función `doble`, operadores concretos (`//`, `%`, `**`, `and`, `not`) e `if`/`for` (por regex).
+- [x] 17 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones, bucles `for` y `while`, `break`/`continue`, listas/índices/`len()` y **dos jefes de bloque**.
+- [x] Evaluación por salida esperada + comprobaciones de variables, función `doble`, operadores concretos (`//`, `%`, `**`, `and`, `not`), listas, `while`/`break`/`continue` e `if`/`for` (por regex).
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
-- [x] RPG: XP (2300), 8 rangos, 13 talentos, árbol de talentos.
+- [x] RPG: XP (4025), 10 rangos, 18 talentos, árbol de talentos.
 - [x] Persistencia local (`localStorage`, versión 2) aislada en `js/storage.js`.
 - [x] Publicado con GitHub Pages.
 - [x] `js/world.js` (granja 6×6) reservado y desconectado para un modo futuro.
@@ -27,10 +27,10 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 - [x] **1.1 Operadores numéricos**: `//` (división entera), `%` (resto), `**` (potencia). Niveles 9 y 10 + talentos «División y resto» y «Potencias».
 - [x] **1.2 Lógica**: `and`, `or`, `not`, comparaciones completas (`==`, `!=`, `>=`, `<=`). Nivel 11 + talento «Lógica» (el reto exige `and` y `not`; `or` queda explicado y en la chuleta).
-- [ ] **1.3 Repetición indefinida**: `while`, `break`, `continue` (el intérprete ya los soporta). 1–2 niveles + talento.
-- [ ] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. 2 niveles + talento.
+- [x] **1.3 Repetición indefinida**: `while`, `break`, `continue`. Niveles 13 y 14 + talentos «Bucle while» y «Saltos de bucle».
+- [x] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. Niveles 15 y 16 + talentos «Listas» y «Recorridos».
 - [ ] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. 1–2 niveles + talento.
-- [~] **1.6 Refuerzo**: primer «jefe» de bloque sin tiempo añadido (nivel 12, El Autómata de las Operaciones). Faltan retos extra opcionales y jefes de los demás bloques.
+- [~] **1.6 Refuerzo**: dos «jefes» de bloque sin tiempo añadidos (nivel 12, El Autómata de las Operaciones; nivel 17, El Guardián de las Listas). Faltan retos extra opcionales y jefes de los demás bloques.
 - [ ] **1.7 Mapa de conceptos**: asignar cada nivel a un bloque temático (Datos / Control / Funciones / Estructuras) y ordenar los IDs nuevos desde el 9 (sin renumerar los existentes).
 - [ ] **1.8 Coherencia didáctica**: cada nivel nuevo con historia, objetivo, salida esperada, explicación detallada (Guía), ejemplo, pista completa + explicación, talento.
 
@@ -127,8 +127,9 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 ## Sprint sugerido para empezar (2–3 iteraciones)
 
 1. **Iteración A — Operadores y lógica** ✅ *completada* (niveles 9–12): `//`, `%` y `**`; `and`/`or`/`not` y comparaciones; primer jefe de bloque con mezcla de operaciones y lógica.
-2. **Iteración B — Control y listas** (siguiente, niveles 13–16): `while` con `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
-3. **Iteración C — Evaluación y tests**: 2.1/2.2 (AST + casos), 2.6 (tests en CI), 2.4/2.5 (editor y mensajes de error).
+2. **Iteración B — Control y listas** ✅ *completada* (niveles 13–17): `while`, `break`/`continue`; listas, índices y `len()`; recorrer listas con `for`; jefe de bloque de control.
+3. **Iteración C — Evaluación y tests** (siguiente): 2.1/2.2 (AST + casos), 2.6 (tests en CI), 2.4/2.5 (editor y mensajes de error).
+4. **Iteración D — Funciones avanzadas** (nivel 18+): varios parámetros, `str()`/`int()`, funciones que se llaman entre sí + retos extra.
 
 Después: Fase 3 (backend) para abrir a usuarios reales.
 

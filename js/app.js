@@ -380,7 +380,7 @@
       el.resultado.appendChild(boton);
     } else {
       const final = document.createElement('p');
-      final.textContent = '¡Has completado la pre-alfa! Muy pronto: listas, más hechizos y el modo granja.';
+      final.textContent = '¡Has completado la pre-alfa! Muy pronto: el modo granja y más retos.';
       el.resultado.appendChild(final);
     }
 

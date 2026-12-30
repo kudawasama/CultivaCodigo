@@ -16,6 +16,8 @@
     { xp: 1200, nombre: 'Sabio de Operadores' },
     { xp: 1700, nombre: 'Maestro del Código' },
     { xp: 2300, nombre: 'Leyenda del Código' },
+    { xp: 2900, nombre: 'Gran Maestro del Código' },
+    { xp: 4025, nombre: 'Eterno del Código' },
   ];
 
   const NOMBRES_BASE = new Set(['print', 'range', 'len', 'str', 'int']);
@@ -683,6 +685,275 @@
           return { ok: false, detalle: `Al Autómata le faltan operadores en tu código: ${faltan.join(', ')}.` };
         }
         return compararSalida(ctx.lineas, ['32', '7', '5', 'True']);
+      },
+    },
+
+    {
+      id: 13,
+      titulo: 'Cuenta atrás',
+      concepto: 'Bucle while',
+      etiqueta: 'while',
+      xp: 300,
+      historia: 'El oráculo necesita una cuenta atrás para cerrar el portal: muestra los números del 5 al 1, uno por línea, usando un bucle while.',
+      objetivoTexto: 'La pantalla debe mostrar 5, 4, 3, 2 y 1, cada número en una línea, usando while.',
+      explicacion: [
+        'Un bucle while («mientras») repite un bloque de código mientras su condición siga siendo verdadera. Es distinto de for: aquí no hay una lista ni un range, sino una condición que se comprueba antes de cada vuelta.',
+        'La estructura es: while condición: y debajo, con 4 espacios de sangría, las instrucciones que se repiten. Si la condición es falsa desde el principio, el bloque no se ejecuta ninguna vez.',
+        'El peligro del while es olvidar cambiar algo dentro del bucle para que la condición llegue a ser falsa. Si mientras n >= 1 nunca modificas n, la condición siempre será verdadera y el bucle no terminará nunca: eso es un bucle infinito. (En este juego se corta a las 30 000 instrucciones y te avisa.)',
+        'Para hacer una cuenta atrás: empieza con n = 5, muestra n dentro del while y resta 1 a n en cada vuelta con n = n - 1. Cuando n llegue a 0, la condición n >= 1 será falsa y el bucle se detendrá.',
+        'Fíjate en n = n - 1: se lee «guarda en n el valor de n menos 1». No es una comparación; es una asignación que actualiza la variable.',
+      ],
+      ejemplo: 'n = 5\n\nwhile n >= 1:\n    print(n)\n    n = n - 1',
+      pistas: [
+        {
+          texto: 'Solución: una variable n que empieza en 5 y va bajando dentro del while.',
+          codigo: 'n = 5\n\nwhile n >= 1:\n    print(n)\n    n = n - 1',
+        },
+        {
+          texto: 'Si te olvidas de la línea n = n - 1, la condición nunca deja de ser verdadera y verás el aviso de «demasiadas instrucciones». Prueba también a cambiar n >= 1 por n > 3 para ver qué pasa.',
+        },
+      ],
+      codigoInicial: [
+        '# Muestra la cuenta atrás del 5 al 1 con un bucle while.',
+        '',
+      ].join('\n'),
+      esperado: ['5', '4', '3', '2', '1'],
+      talentos: [
+        {
+          id: 'while',
+          nombre: 'Bucle while',
+          concepto: 'Bucles',
+          runa: 'while',
+          descripcion: 'Sabes repetir instrucciones mientras se cumpla una condición y evitar bucles infinitos.',
+        },
+      ],
+      verificar(ctx) {
+        if (!/\bwhile\b/.test(sinComentarios(ctx.codigo))) {
+          return { ok: false, detalle: 'Debes usar un bucle while para la cuenta atrás.' };
+        }
+        return compararSalida(ctx.lineas, ['5', '4', '3', '2', '1']);
+      },
+    },
+
+    {
+      id: 14,
+      titulo: 'Saltos de bucle',
+      concepto: 'break y continue',
+      etiqueta: 'break / continue',
+      xp: 325,
+      historia: 'El oráculo recita los números del 1 al 10, pero el 4 le da mala suerte y el 8 abre la puerta prohibida. Muestra del 1 al 10 saltándote el 4 y deteniéndote justo antes del 8.',
+      objetivoTexto: 'La pantalla debe mostrar 1, 2, 3, 5, 6 y 7, uno por línea, usando break y continue.',
+      explicacion: [
+        'Dentro de un bucle (for o while) puedes decidir cuándo saltarte una vuelta o cuándo salir del bucle antes de tiempo.',
+        'continue salta el resto del bloque en ESA vuelta y pasa directamente a la siguiente. Si dentro de un for recorres números del 1 al 10 con if i == 4: continue, la vuelta del 4 se salta: no se ejecuta el print(i) de ese valor.',
+        'break sale del bucle por completo, como si el bucle hubiera terminado. Si con if i == 8: break, en cuanto i llega a 8 se corta el for: ni el 8 ni el 9 ni el 10 se muestran.',
+        'Fíjate en la diferencia: continue «se salta uno»; break «se acabó el bucle». Ambos funcionan dentro de for y de while, y van dentro de un if para decidir cuándo se aplican.',
+        'Ordena el código con cuidado: primero comprueba si toca saltar, luego si toca parar y al final imprime. Si imprimes antes de las comprobaciones, se colará algún número.',
+      ],
+      ejemplo: 'for i in range(1, 11):\n    if i == 4:\n        continue\n    if i == 8:\n        break\n    print(i)',
+      pistas: [
+        {
+          texto: 'Solución: un for del 1 al 10 con dos if: uno con continue para saltar el 4 y otro con break para cortar en el 8.',
+          codigo: 'for i in range(1, 11):\n    if i == 4:\n        continue\n    if i == 8:\n        break\n    print(i)',
+        },
+        {
+          texto: 'Prueba a quitar el continue y ejecutar: verás aparecer el 4. Prueba a quitar el break: se seguirán mostrando números hasta el 10.',
+        },
+      ],
+      codigoInicial: [
+        '# Muestra del 1 al 10, saltando el 4 y deteniéndote antes del 8.',
+        '# Usa continue para saltar y break para detener.',
+        '',
+      ].join('\n'),
+      esperado: ['1', '2', '3', '5', '6', '7'],
+      talentos: [
+        {
+          id: 'break-continue',
+          nombre: 'Saltos de bucle',
+          concepto: 'Bucles',
+          runa: 'break',
+          descripcion: 'Sabes saltar una vuelta con continue y salir de un bucle antes de tiempo con break.',
+        },
+      ],
+      verificar(ctx) {
+        const codigo = sinComentarios(ctx.codigo);
+        if (!/\bcontinue\b/.test(codigo)) {
+          return { ok: false, detalle: 'Debes usar continue para saltarte el número 4.' };
+        }
+        if (!/\bbreak\b/.test(codigo)) {
+          return { ok: false, detalle: 'Debes usar break para detener el bucle antes de llegar al 8.' };
+        }
+        return compararSalida(ctx.lineas, ['1', '2', '3', '5', '6', '7']);
+      },
+    },
+
+    {
+      id: 15,
+      titulo: 'Listas e índices',
+      concepto: 'Listas',
+      etiqueta: '[ ] · len()',
+      xp: 350,
+      historia: 'El guardián te entrega una cesta: crea una lista llamada frutas con exactamente estos textos: "manzana", "pera" y "uva". Muestra cuántas frutas hay con len(frutas), y después la primera y la última.',
+      objetivoTexto: 'La pantalla debe mostrar 3, manzana y uva, en ese orden, usando una lista llamada frutas, len() y sus índices.',
+      explicacion: [
+        'Una lista es una colección ordenada de valores. Se escribe entre corchetes y separando los elementos con comas: frutas = ["manzana", "pera", "uva"].',
+        'Cada elemento tiene una posición, llamada índice. Los índices empiezan a contar en 0: frutas[0] es "manzana", frutas[1] es "pera" y frutas[2] es "uva". ¡El último elemento NO es el del número de elementos, sino uno menos!',
+        'Existe un atajo para el último: el índice -1 cuenta desde el final. frutas[-1] es "uva" y frutas[-2] es "pera".',
+        'len(...) significa «longitud»: len(frutas) devuelve cuántos elementos tiene la lista, en este caso 3. También funciona con textos: len("hola") es 4.',
+        'Si pides un índice que no existe (por ejemplo frutas[5] en una lista de 3), el programa da error. Cuenta con cuidado: en una lista de 3 elementos, los índices válidos son 0, 1 y 2 (o -1, -2 y -3).',
+      ],
+      ejemplo: 'frutas = ["manzana", "pera", "uva"]\n\nprint(len(frutas))\nprint(frutas[0])\nprint(frutas[-1])',
+      pistas: [
+        {
+          texto: 'Solución: crea la lista con los tres textos, imprime len(frutas), luego frutas[0] y por último frutas[-1].',
+          codigo: 'frutas = ["manzana", "pera", "uva"]\n\nprint(len(frutas))\nprint(frutas[0])\nprint(frutas[-1])',
+        },
+        {
+          texto: 'Prueba frutas[1] para ver "pera" y frutas[-2] para verla también desde el final. Si añades otra fruta a la lista, len(frutas) pasará a 4 automáticamente.',
+        },
+      ],
+      codigoInicial: [
+        '# Crea la lista frutas con "manzana", "pera" y "uva".',
+        '# Muestra cuántas frutas hay (len) y luego la primera y la última.',
+        '',
+      ].join('\n'),
+      esperado: ['3', 'manzana', 'uva'],
+      talentos: [
+        {
+          id: 'listas',
+          nombre: 'Listas',
+          concepto: 'Listas',
+          runa: '[ ]',
+          descripcion: 'Sabes crear listas, contar sus elementos con len() y acceder a ellos por índice (incluido el -1).',
+        },
+      ],
+      verificar(ctx) {
+        const frutas = ctx.entorno.obtener('frutas');
+        if (!Array.isArray(frutas)) {
+          return { ok: false, detalle: 'Crea una lista llamada frutas con los tres textos: ["manzana", "pera", "uva"].' };
+        }
+        if (frutas.length !== 3) {
+          return { ok: false, detalle: `La lista frutas debe tener exactamente 3 elementos y tiene ${frutas.length}.` };
+        }
+        if (!/\bfrutas\s*\[/.test(sinComentarios(ctx.codigo))) {
+          return { ok: false, detalle: 'Accede a los elementos de la lista con índices, por ejemplo frutas[0] y frutas[-1].' };
+        }
+        return compararSalida(ctx.lineas, ['3', 'manzana', 'uva']);
+      },
+    },
+
+    {
+      id: 16,
+      titulo: 'Recorrer listas',
+      concepto: 'For sobre listas',
+      etiqueta: 'for x in lista',
+      xp: 350,
+      historia: 'El equipo de héroes se presenta. Crea una lista llamada equipo con exactamente estos nombres: "Ada", "Alan" y "Grace". Recórrela con un bucle for y muestra un saludo por persona: «Hola, » seguido del nombre.',
+      objetivoTexto: 'La pantalla debe mostrar «Hola, Ada», «Hola, Alan» y «Hola, Grace», uno por línea, recorriendo la lista equipo con for.',
+      explicacion: [
+        'Ya sabes recorrer una secuencia de números con for i in range(...). El for también puede recorrer directamente una lista: en cada vuelta, la variable del bucle toma el valor del siguiente elemento.',
+        'Se escribe for nombre in equipo: y debajo, con 4 espacios de sangría, las instrucciones que se repiten. En la primera vuelta nombre vale "Ada"; en la segunda "Alan"; en la tercera "Grace".',
+        'La variable del bucle (aquí nombre) la eliges tú; no hace falta que sea i. Lo importante es que dentro del bucle contiene el elemento actual, sea un texto o un número.',
+        'Como nombre ya es un texto, puedes concatenarlo con +: "Hola, " + nombre produce "Hola, Ada" en la primera vuelta. El bucle termina solo cuando ya no quedan más elementos en la lista.',
+        'Recorrer una lista es más cómodo que usar índices cuando quieres todos sus elementos: no necesitas len() ni range(), y funciona igual si la lista crece o se encoge.',
+      ],
+      ejemplo: 'equipo = ["Ada", "Alan", "Grace"]\n\nfor nombre in equipo:\n    print("Hola, " + nombre)',
+      pistas: [
+        {
+          texto: 'Solución: crea la lista con los tres nombres y recórrela con for nombre in equipo, imprimiendo el saludo.',
+          codigo: 'equipo = ["Ada", "Alan", "Grace"]\n\nfor nombre in equipo:\n    print("Hola, " + nombre)',
+        },
+        {
+          texto: 'Prueba a añadir otro nombre a la lista y ejecutar: el bucle mostrará un saludo más automáticamente, sin escribir una línea nueva.',
+        },
+      ],
+      codigoInicial: [
+        '# Crea la lista equipo con "Ada", "Alan" y "Grace".',
+        '# Recórrela con for y muestra "Hola, " + nombre en cada vuelta.',
+        '',
+      ].join('\n'),
+      esperado: ['Hola, Ada', 'Hola, Alan', 'Hola, Grace'],
+      talentos: [
+        {
+          id: 'recorrer-listas',
+          nombre: 'Recorridos',
+          concepto: 'Listas y bucles',
+          runa: 'for in',
+          descripcion: 'Sabes recorrer listas elemento a elemento con for variable in lista.',
+        },
+      ],
+      verificar(ctx) {
+        const equipo = ctx.entorno.obtener('equipo');
+        if (!Array.isArray(equipo)) {
+          return { ok: false, detalle: 'Crea una lista llamada equipo con los tres nombres: ["Ada", "Alan", "Grace"].' };
+        }
+        if (equipo.length !== 3) {
+          return { ok: false, detalle: `La lista equipo debe tener exactamente 3 nombres y tiene ${equipo.length}.` };
+        }
+        const codigo = sinComentarios(ctx.codigo);
+        if (!/\bfor\b/.test(codigo) || !/\bin\b/.test(codigo)) {
+          return { ok: false, detalle: 'Recorre la lista con un bucle for: for nombre in equipo.' };
+        }
+        return compararSalida(ctx.lineas, ['Hola, Ada', 'Hola, Alan', 'Hola, Grace']);
+      },
+    },
+
+    {
+      id: 17,
+      titulo: 'Jefe: El Guardián de las Listas',
+      concepto: 'Jefe de bloque · Control y listas',
+      etiqueta: '¡JEFE!',
+      xp: 400,
+      historia: 'JEFE DE BLOQUE: el Guardián te desafía. Crea una lista llamada numeros con exactamente [4, 8, 15, 16, 23, 42]. Recórrela con for y muestra solo los números pares (los que tienen resto 0 al dividirlos entre 2). Al terminar, muestra una cuenta atrás del 3 al 1 con un bucle while.',
+      objetivoTexto: 'La pantalla debe mostrar 4, 8, 16, 42, 3, 2 y 1, uno por línea.',
+      explicacion: [
+        'Este es el segundo jefe de bloque. Mezcla listas, bucle for, condición, resto (%) y bucle while: si te atascas, repasa los niveles 9, 13, 14 y 15.',
+        'Recuerda cómo se comprueba si un número es par: numero % 2 == 0. El operador % devuelve lo que sobra al dividir entre 2; si sobra 0, el número es par.',
+        'Para recorrer la lista y filtrar: for numero in numeros: y dentro un if numero % 2 == 0: que imprime solo los pares. Los impares (15 y 23) simplemente no entran en el if.',
+        'Después, la cuenta atrás: una variable n = 3, while n >= 1:, muestra n y resta 1. Al llegar n a 0 la condición es falsa y el bucle acaba.',
+        'Puedes combinar varios bloques en un mismo programa: primero el for, luego el while, en el orden del enunciado. Ejecuta y comprueba la salida línea a línea.',
+      ],
+      ejemplo: 'numeros = [4, 8, 15, 16, 23, 42]\n\nfor numero in numeros:\n    if numero % 2 == 0:\n        print(numero)\n\nn = 3\nwhile n >= 1:\n    print(n)\n    n = n - 1',
+      pistas: [
+        {
+          texto: 'Solución del jefe: un for sobre la lista con un if que filtra los pares y, después, un while para la cuenta atrás.',
+          codigo: 'numeros = [4, 8, 15, 16, 23, 42]\n\nfor numero in numeros:\n    if numero % 2 == 0:\n        print(numero)\n\nn = 3\nwhile n >= 1:\n    print(n)\n    n = n - 1',
+        },
+        {
+          texto: 'Si te falta el 42 o te sobra el 15, revisa la condición del if: debe ser numero % 2 == 0. Si la cuenta atrás no termina, revisa que hayas restado 1 a n dentro del while.',
+        },
+      ],
+      codigoInicial: [
+        '# JEFE DE BLOQUE',
+        '# Crea numeros = [4, 8, 15, 16, 23, 42] y muestra solo los pares con for.',
+        '# Después muestra la cuenta atrás del 3 al 1 con while.',
+        '',
+      ].join('\n'),
+      esperado: ['4', '8', '16', '42', '3', '2', '1'],
+      talentos: [
+        {
+          id: 'jefe-control',
+          nombre: 'Maestro de control',
+          concepto: 'Jefe de bloque · Control y listas',
+          runa: '★',
+          descripcion: 'Has vencido al Guardián: combinas listas, bucles for y while, break/continue y condiciones.',
+        },
+      ],
+      verificar(ctx) {
+        const numeros = ctx.entorno.obtener('numeros');
+        if (!Array.isArray(numeros) || numeros.length !== 6) {
+          return { ok: false, detalle: 'Crea una lista llamada numeros con exactamente los 6 valores: [4, 8, 15, 16, 23, 42].' };
+        }
+        const codigo = sinComentarios(ctx.codigo);
+        const faltan = [];
+        if (!/\bfor\b/.test(codigo)) faltan.push('for');
+        if (!/\bwhile\b/.test(codigo)) faltan.push('while');
+        if (!/\bif\b/.test(codigo)) faltan.push('if');
+        if (!codigo.includes('%')) faltan.push('% (resto)');
+        if (faltan.length) {
+          return { ok: false, detalle: `Al Guardián le faltan elementos en tu código: ${faltan.join(', ')}.` };
+        }
+        return compararSalida(ctx.lineas, ['4', '8', '16', '42', '3', '2', '1']);
       },
     },
   ];
