@@ -52,7 +52,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **2.4 Editor**: línea del error resaltada en el resaltado, `Shift+Tab` para quitar sangría, deshacer nativo del navegador.
 - [x] **2.5 Mensajes de error con pista**: `=` en vez de `==` en condiciones, paréntesis olvidados en llamadas, sangría inesperada, dos puntos olvidados, bucle infinito y recursión.
 - [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 114 pruebas) + GitHub Actions; flujo de UI verificado en headless.
-- [ ] **2.7 Autocompletado básico** (keywords, `print`, `range`, `len`, `str`, `int`) opcional y sin estorbar.
+- [x] **2.7 Autocompletado básico** como talento tardío (palabras clave, funciones del juego y nombres propios; solo completa palabras, no resuelve el ejercicio).
 - [x] **2.8 Nota de alcance**: el intérprete asigna variables en el ámbito actual (como Python: asignar dentro de una función crea una local).
 
 **Hecho cuando:** `node tests/run.js` corre en CI y una solución copiada a medias/hardcodeada no supera el nivel. ✅ (salvo 2.7, opcional)
@@ -74,10 +74,11 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 4 — RPG y motivación
 
-- [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno (pista extra), Auto-sangría, Chispa extra y bonus de XP por rama/Mochila. Faltan deshacer, temas visuales y mascota.
+- [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno, Auto-sangría, Chispa extra, bonus de XP por rama/Mochila y **Autocompletado** (último del árbol). También tema claro/oscuro y mascota «Brote». Falta solo deshacer.
 - [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con 5 bloques temáticos (21 niveles) y mapa propio del modo Granja (5 retos).
 - [x] **4.3 Sonido y animaciones**: efectos sintetizados con Web Audio (exito, error, nivel, talento, insignia), botón Sonido sí/no persistido; transiciones suaves respetando `prefers-reduced-motion`.
 - [x] **4.4 Insignias/logros**: 9 insignias (primer hechizo, practicante, coleccionista, 3 jefes, granjero, cosecha maestra, leyenda) con reclamo automático y panel en Talentos.
+- [x] **4.6 Tema claro/oscuro y mascota**: botón Tema persistido (`data-theme="light"`), mascota «Brote» con mensajes según el evento y consola redundante eliminada.
 - [ ] **4.5 Balance**: revisar XP y rangos con el currículo ampliado.
 
 **Hecho cuando:** existen al menos 3 habilidades desbloqueables que se usan de verdad dentro del juego.
