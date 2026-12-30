@@ -99,7 +99,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 ## Fase 6 — Pulido técnico y publicación
 
 - [~] **6.1 Accesibilidad**: pestañas con flechas/`Home`/`End` (`role="tablist"`), `Esc` sale del editor, diálogo nativo, foco visible y `prefers-reduced-motion`. Falta revisión con lector de pantalla real.
-- [~] **6.2 Móvil**: CSS móvil con inputs a 16 px (sin zoom iOS), objetivos táctiles 44 px, pestañas con scroll horizontal y botones a ancho completo. Falta probar en dispositivo físico.
+- [~] **6.2 Móvil**: inputs a 16 px (sin zoom iOS), objetivos táctiles 44 px, pestañas con scroll horizontal, botones a ancho completo y **botón Ejecutar flotante** (≤900 px, solo en Jugar). Verificado con emulación móvil; falta probar en dispositivo físico.
 - [x] **6.3 PWA/offline**: `manifest.webmanifest`, iconos 192/512 + SVG (`scripts/generate-icons.js`), service worker `sw.js` (precache del shell, navegación red-primero con respaldo en caché, API nunca se cachea) registrado en https/localhost.
 - [x] **6.4 Licencia**: MIT añadida (`LICENSE`).
 - [x] **6.5 Repo**: `CONTRIBUTING.md`, `og:`/`theme-color`/favicon, estructura documentada; plantilla de issues pendiente.

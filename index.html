@@ -120,7 +120,7 @@
             <button type="button" class="boton boton-secundario boton-pequeno" id="boton-reintentar" hidden>Reintentar</button>
             <button type="button" class="boton boton-secundario" id="boton-sangria" aria-pressed="true" hidden>Auto-sangría: activada</button>
             <button type="button" class="boton boton-secundario" id="boton-restaurar">Restaurar</button>
-            <button type="button" class="boton boton-primario" id="boton-ejecutar">Ejecutar <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+            <button type="button" class="boton boton-primario" id="boton-ejecutar" aria-keyshortcuts="Control+Enter Meta+Enter">Ejecutar <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
           </div>
         </div>
         <div id="estado-ejecucion" class="estado-ejecucion" role="status" aria-live="polite" hidden></div>
@@ -304,6 +304,8 @@
       </div>
     </form>
   </dialog>
+
+  <button type="button" class="fab-ejecutar" id="boton-ejecutar-flotante" aria-label="Ejecutar código">Ejecutar</button>
 
   <script src="js/core/interpreter.js"></script>
   <script src="js/game/levels.js"></script>

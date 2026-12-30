@@ -39,6 +39,7 @@
     chispas: $('chispas'),
     botonReintentar: $('boton-reintentar'),
     botonEjecutar: $('boton-ejecutar'),
+    botonEjecutarFlotante: $('boton-ejecutar-flotante'),
     botonRestaurar: $('boton-restaurar'),
     botonSangria: $('boton-sangria'),
     estadoEjecucion: $('estado-ejecucion'),
@@ -244,6 +245,11 @@
       el.botonTema.textContent = claro ? 'Tema: claro' : 'Tema: oscuro';
       el.botonTema.setAttribute('aria-pressed', String(claro));
     }
+    const metaTema = document.querySelector('meta[name="theme-color"]');
+    if (metaTema) metaTema.setAttribute('content', claro ? '#f4eee2' : '#17120f');
+    if (estado.modo === 'granja' && granjaActual && mundoGranjaVisible) {
+      pintarGranja(mundoGranjaVisible, granjaActual);
+    }
   }
 
   function mensajeMascota(texto, animo) {
@@ -399,6 +405,7 @@
     el.chispas.classList.toggle('sin-chispas', chispas <= 0);
     el.chispas.setAttribute('aria-label', `Chispas restantes: ${chispas} de ${chispasMaxSesion}`);
     el.botonEjecutar.disabled = chispas <= 0;
+    if (el.botonEjecutarFlotante) el.botonEjecutarFlotante.disabled = chispas <= 0;
     el.botonReintentar.hidden = chispas > 0;
   }
 
@@ -733,7 +740,7 @@
 
   function pintarGranja(mundo, ejercicio) {
     mundoGranjaVisible = mundo;
-    window.dibujarMundo(el.canvasGranja, mundo, ejercicio.resaltar || []);
+    window.dibujarMundo(el.canvasGranja, mundo, ejercicio.resaltar || [], estado.tema === 'claro' ? 'claro' : 'oscuro');
   }
 
   function cargarGranja(id) {
@@ -1182,6 +1189,7 @@
   /* ============ Botones del editor ============ */
 
   el.botonEjecutar.addEventListener('click', ejecutarCodigo);
+  if (el.botonEjecutarFlotante) el.botonEjecutarFlotante.addEventListener('click', ejecutarCodigo);
 
   el.botonRestaurar.addEventListener('click', () => {
     const id = idEjercicioActual();
@@ -1365,6 +1373,7 @@
       pestana.tabIndex = activa ? 0 : -1;
     }
     el.vistaJugar.hidden = nombre !== 'jugar';
+    if (el.botonEjecutarFlotante) el.botonEjecutarFlotante.hidden = nombre !== 'jugar';
     el.vistaMapa.hidden = nombre !== 'mapa';
     el.vistaGuia.hidden = nombre !== 'guia';
     el.vistaTalentos.hidden = nombre !== 'talentos';
