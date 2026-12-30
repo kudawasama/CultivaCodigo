@@ -12,8 +12,10 @@
     { xp: 150, nombre: 'Iniciado' },
     { xp: 350, nombre: 'Conjurador' },
     { xp: 600, nombre: 'Tejedor de Lógica' },
-    { xp: 850, nombre: 'Arquitecto del Código' },
-    { xp: 1125, nombre: 'Maestro del Código' },
+    { xp: 900, nombre: 'Arquitecto del Código' },
+    { xp: 1200, nombre: 'Sabio de Operadores' },
+    { xp: 1700, nombre: 'Maestro del Código' },
+    { xp: 2300, nombre: 'Leyenda del Código' },
   ];
 
   const NOMBRES_BASE = new Set(['print', 'range', 'len', 'str', 'int']);
@@ -432,6 +434,255 @@
           return { ok: false, detalle: 'Debes usar un bucle for con range(...) para mostrar los números.' };
         }
         return compararSalida(ctx.lineas, ['1', '2', '3', '4', '5']);
+      },
+    },
+
+    {
+      id: 9,
+      titulo: 'Reparto justo',
+      concepto: 'División entera y resto',
+      etiqueta: '//  %',
+      xp: 250,
+      historia: 'El oráculo tiene 17 monedas y las reparte entre 5 cofres por igual. Muestra primero cuántas monedas van en cada cofre y después cuántas monedas sobran.',
+      objetivoTexto: 'La pantalla debe mostrar 3 y 2, en ese orden (17 // 5 y 17 % 5).',
+      explicacion: [
+        'La división normal / da un resultado con decimales: 17 / 5 da 3.4. Pero muchas veces no quieres decimales, sino saber cuántas unidades enteras caben y cuánto sobra.',
+        'La división entera // responde «cuántas veces cabe el segundo número en el primero, sin decimales»: 17 // 5 = 3, porque 5 cabe 3 veces enteras en 17 (5 + 5 + 5 = 15).',
+        'El operador % (el resto o módulo) responde «cuánto sobra después de repartir»: 17 % 5 = 2, porque 17 menos 15 deja 2.',
+        'Truco para recordarlo: el resultado de // y el de % se reparten el mismo número. 17 = (5 * 3) + 2. Y si el reparto es exacto, el resto es 0 (por ejemplo 20 % 5 = 0).',
+        'Para este reto escribe dos líneas: una con print(17 // 5) y otra con print(17 % 5).',
+      ],
+      ejemplo: 'print(17 // 5)\nprint(17 % 5)',
+      pistas: [
+        {
+          texto: 'Solución: la primera línea muestra la división entera (cuántas caben) y la segunda el resto (cuánto sobra).',
+          codigo: 'print(17 // 5)\nprint(17 % 5)',
+        },
+        {
+          texto: 'Prueba a cambiar los números: 17 // 3 = 5 y 17 % 3 = 2. Fíjate en que 3 * 5 + 2 = 17: siempre se cumple.',
+        },
+      ],
+      codigoInicial: [
+        '# Reparte 17 monedas entre 5 cofres.',
+        '# Muestra cuántas van en cada cofre (//) y cuántas sobran (%).',
+        '',
+      ].join('\n'),
+      esperado: ['3', '2'],
+      talentos: [
+        {
+          id: 'division-resto',
+          nombre: 'División y resto',
+          concepto: 'Operaciones',
+          runa: '// %',
+          descripcion: 'Sabes repartir en partes enteras con // y calcular lo que sobra con %.',
+        },
+      ],
+      verificar(ctx) {
+        const codigo = sinComentarios(ctx.codigo);
+        if (!codigo.includes('//')) {
+          return { ok: false, detalle: 'Debes usar el operador // (división entera) para saber cuántas monedas van en cada cofre.' };
+        }
+        if (!codigo.includes('%')) {
+          return { ok: false, detalle: 'Debes usar el operador % (resto) para saber cuántas monedas sobran.' };
+        }
+        return compararSalida(ctx.lineas, ['3', '2']);
+      },
+    },
+
+    {
+      id: 10,
+      titulo: 'Potencias',
+      concepto: 'Operador de potencia',
+      etiqueta: '**',
+      xp: 275,
+      historia: 'Una vieja leyenda habla de un tablero con 2 elevado a 6 casillas y de 46 monedas repartidas entre 4 cofres. Muestra la potencia 2 ** 6 y la división entera 46 // 4.',
+      objetivoTexto: 'La pantalla debe mostrar 64 y 11, en ese orden (2 ** 6 y 46 // 4).',
+      explicacion: [
+        'El operador ** (dos asteriscos juntos) sirve para calcular potencias: 2 ** 6 significa «2 multiplicado por sí mismo 6 veces».',
+        '2 ** 6 = 2 * 2 * 2 * 2 * 2 * 2 = 64. Fíjate en la serie: 2 ** 2 es 4, 2 ** 3 es 8 y 2 ** 4 es 16; cada vez que subes el exponente, el resultado se multiplica por 2.',
+        'La potencia se calcula antes que la multiplicación, la suma y la división, igual que en matemáticas. Si quieres cambiar el orden, usa paréntesis: (1 + 1) ** 6 también da 64.',
+        'Recuerda que // es la división entera: 46 // 4 = 11 porque 4 cabe 11 veces enteras en 46 (4 * 11 = 44 y sobran 2).',
+        'Para el reto escribe dos líneas: print(2 ** 6) y print(46 // 4).',
+      ],
+      ejemplo: 'print(2 ** 6)\nprint(46 // 4)',
+      pistas: [
+        {
+          texto: 'Solución: la primera línea usa la potencia y la segunda la división entera.',
+          codigo: 'print(2 ** 6)\nprint(46 // 4)',
+        },
+        {
+          texto: 'Cuidado con los asteriscos: un solo asterisco multiplica (2 * 6 = 12); dos asteriscos calculan la potencia (2 ** 6 = 64).',
+        },
+      ],
+      codigoInicial: [
+        '# Muestra primero la potencia 2 ** 6 y después la división entera 46 // 4.',
+        '',
+      ].join('\n'),
+      esperado: ['64', '11'],
+      talentos: [
+        {
+          id: 'potencias',
+          nombre: 'Potencias',
+          concepto: 'Operaciones',
+          runa: '**',
+          descripcion: 'Sabes calcular potencias con ** y respetar el orden de las operaciones.',
+        },
+      ],
+      verificar(ctx) {
+        const codigo = sinComentarios(ctx.codigo);
+        if (!codigo.includes('**')) {
+          return { ok: false, detalle: 'Debes usar el operador ** (potencia) para calcular 2 ** 6.' };
+        }
+        if (!codigo.includes('//')) {
+          return { ok: false, detalle: 'Debes usar el operador // (división entera) para calcular 46 // 4.' };
+        }
+        return compararSalida(ctx.lineas, ['64', '11']);
+      },
+    },
+
+    {
+      id: 11,
+      titulo: 'Decisiones compuestas',
+      concepto: 'Lógica: and, or, not',
+      etiqueta: 'and / or / not',
+      xp: 300,
+      historia: 'El guardia de la ciudad necesita tu ayuda con las condiciones. Declara edad = 20 y carnet = True y muestra: «Puede conducir» si la edad es 18 o más y tiene carnet (si no, «No puede conducir»); y «Revisión pendiente» si no tiene carnet (si no, «Todo en regla»).',
+      objetivoTexto: 'La pantalla debe mostrar «Puede conducir» y «Todo en regla», en ese orden, usando and y not.',
+      explicacion: [
+        'Hasta ahora cada if tenía una sola condición. Con los operadores lógicos puedes combinar varias condiciones en una sola.',
+        'and significa «y»: una expresión con and solo es verdadera si las DOS partes son verdaderas. Por ejemplo, edad >= 18 and carnet solo se cumple si la edad es 18 o más Y además hay carnet.',
+        'or significa «o»: es verdadera si al menos una de las dos partes es verdadera. Por ejemplo, dia == "sábado" or dia == "domingo" se cumple en cualquiera de esos dos días.',
+        'not significa «no»: invierte un valor verdadero en falso y al revés. not carnet es verdadero cuando carnet es False. True y False (con mayúscula inicial) son los dos valores de verdad.',
+        'Las comparaciones (==, !=, <, >, <=, >=) producen True o False y se pueden combinar con and, or y not. Ejemplo: not (edad < 18) es lo mismo que edad >= 18.',
+        'En este reto: si edad >= 18 and carnet, muestra «Puede conducir»; si no, «No puede conducir». Y aparte: si not carnet, muestra «Revisión pendiente»; si no, «Todo en regla».',
+      ],
+      ejemplo: [
+        'edad = 20',
+        'carnet = True',
+        '',
+        'if edad >= 18 and carnet:',
+        '    print("Puede conducir")',
+        'else:',
+        '    print("No puede conducir")',
+        '',
+        'if not carnet:',
+        '    print("Revisión pendiente")',
+        'else:',
+        '    print("Todo en regla")',
+      ].join('\n'),
+      pistas: [
+        {
+          texto: 'Solución: dos estructuras if/else seguidas, una con and y otra con not.',
+          codigo: [
+            'edad = 20',
+            'carnet = True',
+            '',
+            'if edad >= 18 and carnet:',
+            '    print("Puede conducir")',
+            'else:',
+            '    print("No puede conducir")',
+            '',
+            'if not carnet:',
+            '    print("Revisión pendiente")',
+            'else:',
+            '    print("Todo en regla")',
+          ].join('\n'),
+        },
+        {
+          texto: 'Prueba a cambiar carnet a False y ejecutar: la primera salida pasará a «No puede conducir» y la segunda a «Revisión pendiente». Así ves cómo las condiciones deciden qué bloque se ejecuta.',
+        },
+      ],
+      codigoInicial: [
+        '# Declara edad = 20 y carnet = True.',
+        '# Muestra "Puede conducir" si edad >= 18 and carnet; si no, "No puede conducir".',
+        '# Muestra "Revisión pendiente" si not carnet; si no, "Todo en regla".',
+        '',
+      ].join('\n'),
+      esperado: ['Puede conducir', 'Todo en regla'],
+      talentos: [
+        {
+          id: 'logica',
+          nombre: 'Lógica',
+          concepto: 'Lógica y comparaciones',
+          runa: 'and',
+          descripcion: 'Sabes combinar condiciones con and, or y not y usar comparaciones que devuelven True o False.',
+        },
+      ],
+      verificar(ctx) {
+        if (!ctx.entorno.tiene('edad')) {
+          return { ok: false, detalle: 'Declara la variable edad = 20 al principio del programa.' };
+        }
+        if (!ctx.entorno.tiene('carnet')) {
+          return { ok: false, detalle: 'Declara la variable carnet = True al principio del programa.' };
+        }
+        if (ctx.entorno.obtener('edad') !== 20) {
+          return { ok: false, detalle: 'Deja edad = 20 para este reto.' };
+        }
+        if (ctx.entorno.obtener('carnet') !== true) {
+          return { ok: false, detalle: 'Deja carnet = True para este reto (así debe mostrarse «Puede conducir» y «Todo en regla»).' };
+        }
+        const codigo = sinComentarios(ctx.codigo);
+        if (!/\band\b/.test(codigo)) {
+          return { ok: false, detalle: 'Este reto pide combinar condiciones con el operador and.' };
+        }
+        if (!/\bnot\b/.test(codigo)) {
+          return { ok: false, detalle: 'Este reto pide usar también el operador not (para la segunda salida).' };
+        }
+        return compararSalida(ctx.lineas, ['Puede conducir', 'Todo en regla']);
+      },
+    },
+
+    {
+      id: 12,
+      titulo: 'Jefe: El Autómata de las Operaciones',
+      concepto: 'Jefe de bloque · Operaciones y lógica',
+      etiqueta: '¡JEFE!',
+      xp: 350,
+      historia: 'JEFE DE BLOQUE: el Autómata de las Operaciones te desafía. Para vencerlo muestra en pantalla, en este orden: la potencia 2 ** 5, la división entera 47 // 6, el resto 47 % 6 y el resultado de la comparación (3 + 4) * 2 > 10.',
+      objetivoTexto: 'La pantalla debe mostrar 32, 7, 5 y True, cada valor en una línea.',
+      explicacion: [
+        'Este es el primer jefe de bloque: un reto que mezcla todo lo aprendido sobre operaciones. No hay tiempo límite; puedes ejecutar tantas veces como quieras.',
+        '2 ** 5 es una potencia: 2 * 2 * 2 * 2 * 2 = 32.',
+        '47 // 6 es una división entera: 6 cabe 7 veces enteras en 47 (6 * 7 = 42), así que da 7. Y 47 % 6 es lo que sobra: 47 - 42 = 5. Observa que 6 * 7 + 5 = 47.',
+        'Las comparaciones, como (3 + 4) * 2 > 10, devuelven True o False. Primero se calcula lo de dentro del paréntesis: 3 + 4 = 7; luego 7 * 2 = 14; y por último 14 > 10 es verdadero, o sea True.',
+        'Repasa el orden de las operaciones: primero paréntesis, luego potencias, después multiplicaciones y divisiones, luego sumas y restas, y al final las comparaciones. Con paréntesis puedes forzar cualquier orden.',
+      ],
+      ejemplo: 'print(2 ** 5)\nprint(47 // 6)\nprint(47 % 6)\nprint((3 + 4) * 2 > 10)',
+      pistas: [
+        {
+          texto: 'Solución del jefe: una línea por cálculo, en el mismo orden que pide el enunciado.',
+          codigo: 'print(2 ** 5)\nprint(47 // 6)\nprint(47 % 6)\nprint((3 + 4) * 2 > 10)',
+        },
+        {
+          texto: 'Repaso rápido: ** potencia, // división entera, % resto y > comparación (devuelve True o False). Si te equivocas en un número, cambia solo esa línea y vuelve a ejecutar.',
+        },
+      ],
+      codigoInicial: [
+        '# JEFE DE BLOQUE: muestra en este orden:',
+        '# 2 ** 5, 47 // 6, 47 % 6 y (3 + 4) * 2 > 10',
+        '',
+      ].join('\n'),
+      esperado: ['32', '7', '5', 'True'],
+      talentos: [
+        {
+          id: 'maestro-operaciones',
+          nombre: 'Maestro de operaciones',
+          concepto: 'Jefe de bloque · Operaciones',
+          runa: '★',
+          descripcion: 'Has vencido al Autómata: combinas potencias, divisiones enteras, restos, paréntesis y comparaciones.',
+        },
+      ],
+      verificar(ctx) {
+        const codigo = sinComentarios(ctx.codigo);
+        const faltan = [];
+        if (!codigo.includes('**')) faltan.push('** (potencia)');
+        if (!codigo.includes('//')) faltan.push('// (división entera)');
+        if (!codigo.includes('%')) faltan.push('% (resto)');
+        if (!codigo.includes('>')) faltan.push('> (comparación)');
+        if (faltan.length) {
+          return { ok: false, detalle: `Al Autómata le faltan operadores en tu código: ${faltan.join(', ')}.` };
+        }
+        return compararSalida(ctx.lineas, ['32', '7', '5', 'True']);
       },
     },
   ];

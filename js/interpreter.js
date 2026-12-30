@@ -42,7 +42,7 @@
     'def', 'if', 'elif', 'else', 'for', 'in', 'while', 'return',
     'break', 'continue', 'pass', 'and', 'or', 'not', 'True', 'False', 'None',
   ]);
-  const OPERADORES_DOBLES = ['//', '==', '!=', '<=', '>='];
+  const OPERADORES_DOBLES = ['//', '==', '!=', '<=', '>=', '**'];
   const OPERADORES_SIMPLES = '+-*/%=<>(),:[]';
 
   /* ============ 1. Tokenizador ============ */
@@ -411,7 +411,18 @@
         const op = this.avanzar();
         return { tipo: 'Unario', op: op.valor, valor: this.parseUnario(), linea: op.linea };
       }
-      return this.parsePostfijo();
+      return this.parsePotencia();
+    }
+
+    // «**» se asocia por la derecha: 2 ** 3 ** 2 = 2 ** (3 ** 2) = 512.
+    parsePotencia() {
+      const base = this.parsePostfijo();
+      if (this.esOp('**')) {
+        const op = this.avanzar();
+        const exponente = this.parseUnario();
+        return { tipo: 'Binaria', op: '**', izq: base, der: exponente, linea: op.linea };
+      }
+      return base;
     }
 
     parsePostfijo() {
@@ -883,6 +894,8 @@
         case '%':
           if (b === 0) throw new ProgramError('No se puede calcular el resto entre cero.', linea, 'ejecucion');
           return a % b;
+        case '**':
+          return a ** b;
         default:
           throw new ProgramError(`No conozco el operador «${op}».`, linea, 'ejecucion');
       }

@@ -15,7 +15,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 
 ## Qué incluye esta pre-alfa
 
-- **8 niveles** con progresión de fundamentos:
+- **12 niveles** con progresión de fundamentos:
   1. Operaciones básicas (`print`, `+`, `-`)
   2. Orden de las operaciones (`*` y paréntesis)
   3. Hola, mundo (textos entre comillas y concatenación con `+`)
@@ -24,13 +24,17 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
   6. Condicionales (`if / elif / else` y sangría)
   7. Funciones (`def`, parámetros, `return`)
   8. Bucles (`for`, `range`)
-- **Evaluación por salida**: la «pantalla» muestra lo que imprime tu programa y se compara con la salida esperada; algunos retos exigen además usar variables, la variable `hora`, la función `doble` o un `for`/`if` reales.
+  9. División entera y resto (`//`, `%`)
+  10. Potencias (`**`)
+  11. Lógica (`and`, `or`, `not` y comparaciones)
+  12. Jefe de bloque: El Autómata de las Operaciones (mezcla de todo lo anterior)
+- **Evaluación por salida**: la «pantalla» muestra lo que imprime tu programa y se compara con la salida esperada; algunos retos exigen además usar variables, la variable `hora`, la función `doble`, operadores concretos (`//`, `%`, `**`, `and`, `not`) o un `for`/`if` reales.
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
 - **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
 - **Sangría automática desbloqueable**: se aprende a poner los 4 espacios a mano en el nivel 6 y, al superarlo, se desbloquea el talento «Sangría automática» (botón en la barra del editor para auto-indentar tras `:`).
-- **RPG**: XP por nivel (total 1125), 6 rangos (Aprendiz → Maestro del Código) y árbol de 9 talentos.
+- **RPG**: XP por nivel (total 2300), 8 rangos (Aprendiz → Leyenda del Código) y árbol de 13 talentos.
 - **Persistencia** en `localStorage` (progreso, nivel actual y código por nivel), aislada en `js/storage.js` con punto de integración para backend.
 
 ## Estructura
