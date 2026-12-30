@@ -56,6 +56,7 @@
     </div>
 
     <div class="cuenta" id="cuenta">
+      <button type="button" class="boton boton-secundario boton-pequeno" id="boton-tema" aria-pressed="false">Tema: oscuro</button>
       <button type="button" class="boton boton-secundario boton-pequeno" id="boton-sonido" aria-pressed="true">Sonido: sí</button>
       <span class="cuenta-sesion" id="cuenta-sesion" hidden></span>
       <button type="button" class="boton boton-secundario boton-pequeno" id="boton-cuenta" hidden>Entrar / Crear cuenta</button>
@@ -83,6 +84,16 @@
           <span id="mision-concepto">Funciones</span>
         </p>
         <p class="mision-historia" id="mision-historia"></p>
+        <div class="mascota" id="mascota" data-animo="feliz">
+          <svg class="mascota-figura" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="#e7f4e3" stroke="#4f9b3a" stroke-width="3"/>
+            <path d="M32 12c4-6 10-8 16-7-1 6-5 10-11 11" fill="#7ed957" stroke="#4f9b3a" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="24" cy="30" r="3" fill="#2a211a"/>
+            <circle cx="40" cy="30" r="3" fill="#2a211a"/>
+            <path d="M24 40c3 4 13 4 16 0" fill="none" stroke="#2a211a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="mascota-dicho" id="mascota-dicho" aria-live="polite">¡Hola! Soy Brote, tu brote compañero. ¿Programamos algo?</p>
+        </div>
         <div class="mision-objetivo">
           <strong>Objetivo</strong>
           <span id="mision-objetivo"></span>
@@ -118,10 +129,7 @@
           <label class="etiqueta-oculta" for="editor">Código de tu hechizo</label>
           <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="14"></textarea>
         </div>
-        <div class="consola-cabecera">
-          <h3 class="subtitulo">Consola</h3>
-        </div>
-        <div id="consola" class="consola" role="log" aria-live="polite"></div>
+        <div id="autocompletar" class="autocompletar" role="listbox" aria-label="Sugerencias de autocompletado" hidden></div>
       </section>
 
       <section class="panel panel-pantalla" aria-labelledby="pantalla-titulo">
@@ -218,6 +226,7 @@
           <li><code>:</code>: dos puntos, con <kbd>Shift</kbd> + <kbd>;</kbd>.</li>
           <li><code>#</code>: almohadilla, para los comentarios (el editor las pone en gris).</li>
           <li>Teclado del editor: <kbd>Tab</kbd> inserta 4 espacios, <kbd>Shift</kbd>+<kbd>Tab</kbd> los quita y <kbd>Esc</kbd> sale del editor.</li>
+          <li>Con el talento <strong>Autocompletado</strong> (casi al final del árbol): al escribir 2 o más letras aparece una barra de sugerencias; <kbd>Tab</kbd>/<kbd>Enter</kbd> acepta, las flechas eligen y <kbd>Esc</kbd> la cierra. Solo completa palabras, no resuelve el ejercicio.</li>
           <li>Truco: los botones «Usar este código» de las pistas cargan el programa completo en el editor por ti.</li>
         </ul>
       </section>

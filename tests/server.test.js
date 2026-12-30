@@ -38,6 +38,7 @@ function progresoDemo(extra) {
     modo: 'fundamentos',
     granja: { actualId: 101, completados: [] },
     sonido: true,
+    tema: 'oscuro',
     insignias: [],
     ...(extra || {}),
   };

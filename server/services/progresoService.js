@@ -29,6 +29,7 @@ function progresoVacio() {
     modo: 'fundamentos',
     granja: { actualId: 101, completados: [] },
     sonido: true,
+    tema: 'oscuro',
     insignias: [],
   };
 }
@@ -89,6 +90,7 @@ function normalizarProgreso(entrada) {
   const autoSangria = typeof entrada.autoSangria === 'boolean' ? entrada.autoSangria : true;
   const modo = entrada.modo === 'granja' ? 'granja' : 'fundamentos';
   const sonido = typeof entrada.sonido === 'boolean' ? entrada.sonido : true;
+  const tema = entrada.tema === 'claro' ? 'claro' : 'oscuro';
   if (entrada.insignias !== undefined && !Array.isArray(entrada.insignias)) invalido('insignias');
   const insignias = Array.isArray(entrada.insignias)
     ? Array.from(new Set(entrada.insignias.filter((i) => typeof i === 'string' && /^[a-z0-9-]{1,40}$/.test(i)))).slice(0, 50)
@@ -119,6 +121,7 @@ function normalizarProgreso(entrada) {
     modo,
     granja,
     sonido,
+    tema,
     insignias,
   };
 }

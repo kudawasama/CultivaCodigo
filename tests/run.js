@@ -432,7 +432,7 @@ grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
 
   prueba('talentos únicos, con rama y coste válidos', () => {
     const ids = Progression.TALENTOS.map((t) => t.id);
-    assert.strictEqual(ids.length, 9);
+    assert.strictEqual(ids.length, 10);
     assert.strictEqual(new Set(ids).size, ids.length);
     for (const t of Progression.TALENTOS) {
       assert.ok(Progression.RAMAS[t.rama], 'rama válida en ' + t.id);
@@ -442,6 +442,10 @@ grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
     for (const rama of Object.keys(Progression.RAMAS)) {
       assert.ok(Progression.TALENTOS.filter((t) => t.rama === rama).length >= 2, 'rama ' + rama + ' con al menos 2 talentos');
     }
+    const ultimo = Progression.TALENTOS[Progression.TALENTOS.length - 1];
+    assert.strictEqual(ultimo.id, 'autocompletar');
+    assert.strictEqual(ultimo.rama, 'voz');
+    assert.strictEqual(ultimo.coste, 2);
   });
 
   prueba('puntos de talento: 1 por nivel de jugador, no negativos', () => {

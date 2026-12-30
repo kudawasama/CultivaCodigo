@@ -42,7 +42,6 @@
     botonRestaurar: $('boton-restaurar'),
     botonSangria: $('boton-sangria'),
     estadoEjecucion: $('estado-ejecucion'),
-    consola: $('consola'),
     pantallaTitulo: $('pantalla-titulo'),
     pantalla: $('pantalla'),
     pantallaMeta: $('pantalla-meta'),
@@ -50,6 +49,10 @@
     botonModoFundamentos: $('modo-fundamentos'),
     botonModoGranja: $('modo-granja'),
     botonSonido: $('boton-sonido'),
+    botonTema: $('boton-tema'),
+    autocompletar: $('autocompletar'),
+    mascota: $('mascota'),
+    mascotaDicho: $('mascota-dicho'),
     vistaMapa: $('vista-mapa'),
     mapaContenedor: $('mapa-contenedor'),
     insigniasContenedor: $('insignias'),
@@ -223,6 +226,7 @@
     rotarVariante(nivel.id);
     cargarNivel(nivel.id);
     mostrarEstado('Nuevo ejercicio aleatorio cargado. ¡A por él!', 'info');
+    mensajeMascota('Otro reto nuevo: ¡a por él!', 'feliz');
     CultivaEditor.enfocar();
   }
 
@@ -230,6 +234,22 @@
 
   function sonar(nombre) {
     if (window.CultivaSonido) window.CultivaSonido.sonar(nombre);
+  }
+
+  function aplicarTema() {
+    const claro = estado.tema === 'claro';
+    if (claro) document.documentElement.dataset.theme = 'light';
+    else delete document.documentElement.dataset.theme;
+    if (el.botonTema) {
+      el.botonTema.textContent = claro ? 'Tema: claro' : 'Tema: oscuro';
+      el.botonTema.setAttribute('aria-pressed', String(claro));
+    }
+  }
+
+  function mensajeMascota(texto, animo) {
+    if (!el.mascota || !el.mascotaDicho) return;
+    el.mascotaDicho.textContent = texto;
+    el.mascota.dataset.animo = animo || 'feliz';
   }
 
   function renderSonido() {
@@ -287,6 +307,15 @@
       guardar();
       renderSonido();
       if (estado.sonido !== false) sonar('talento');
+    });
+  }
+
+  if (el.botonTema) {
+    el.botonTema.addEventListener('click', () => {
+      estado.tema = estado.tema === 'claro' ? 'oscuro' : 'claro';
+      guardar();
+      aplicarTema();
+      sonar('talento');
     });
   }
 
@@ -450,19 +479,7 @@
     return avisos;
   }
 
-  /* ============ Consola y estados ============ */
-
-  function limpiarConsola() {
-    el.consola.replaceChildren();
-  }
-
-  function agregarConsola(texto, tipo) {
-    const linea = document.createElement('p');
-    linea.className = `consola-linea consola-${tipo || 'salida'}`;
-    linea.textContent = texto;
-    el.consola.appendChild(linea);
-    el.consola.scrollTop = el.consola.scrollHeight;
-  }
+  /* ============ Estados y mensajes ============ */
 
   function formatearError(error) {
     const esSintaxis = error && error.tipo === 'sintaxis';
@@ -744,7 +761,6 @@
     const codigoGuardado = estado.codigos[ejercicio.id];
     CultivaEditor.ponerValor(typeof codigoGuardado === 'string' ? codigoGuardado : ejercicio.codigoInicial);
 
-    limpiarConsola();
     ocultarResultado();
     limpiarEstado();
     mostrarPantallaVacia('La granja está lista. Pulsa «Ejecutar» para ver el resultado de tu programa.', 'vacio');
@@ -763,6 +779,7 @@
     estado.modo = modo;
     guardar();
     renderModo();
+    mensajeMascota(modo === 'granja' ? '¡A la granja! Aquí también se programa.' : 'De vuelta a los fundamentos.', 'feliz');
     if (modo === 'granja') {
       let id = estado.granja.actualId;
       if (!granjaPorId(id) || !granjaDesbloqueada(id)) {
@@ -829,7 +846,6 @@
     const ejercicio = granjaActual;
     if (!ejercicio || chispas <= 0) return;
 
-    limpiarConsola();
     ocultarResultado();
     limpiarEstado();
 
@@ -842,7 +858,6 @@
       const avisos = revisarDescuidos(codigo);
       if (avisos.length) {
         const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
-        agregarConsola(texto, 'info');
         mostrarEstado(texto, 'info');
         const coincidencia = avisos[0].match(/^línea (\d+)/);
         if (coincidencia) CultivaEditor.marcarError(Number(coincidencia[1]));
@@ -859,15 +874,14 @@
       renderPantalla([], 'error');
       perderChispa();
       sonar('error');
+      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
       const mensaje = formatearError(error);
-      agregarConsola(`✖ ${mensaje}`, 'error');
       mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
       if (error && error.name === 'ProgramError' && error.linea) CultivaEditor.marcarError(error.linea);
       return;
     }
 
     const lineas = normalizarSalida(resultado.salida);
-    for (const linea of lineas) agregarConsola(linea, 'salida');
     renderPantalla(lineas, 'ok');
     pintarGranja(mundo, ejercicio);
 
@@ -879,7 +893,6 @@
     }
 
     if (chequeo.ok) {
-      agregarConsola('✔ Objetivo cumplido.', 'exito');
       const recompensa = calcularRecompensaEjercicio(ejercicio);
       const info = completarGranja(ejercicio, recompensa, codigo);
       let aviso;
@@ -887,12 +900,13 @@
       else aviso = '✔ Correcto, pero sin XP nueva: este reto ya te dio XP con este mismo código.';
       if (info.puntosGanados > 0) aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
       sonar(info.puntosGanados > 0 ? 'nivel' : 'exito');
+      mensajeMascota(info.puntosGanados > 0 ? '¡Subiste de nivel! Se nota que practicas.' : '¡Bien hecho! El código ha brotado.', 'feliz');
       mostrarEstado(aviso, 'exito');
     } else {
       perderChispa();
       sonar('error');
+      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
       const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
-      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
       mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
     }
   }
@@ -929,7 +943,6 @@
     const codigoGuardado = estado.codigos[nivel.id];
     CultivaEditor.ponerValor(typeof codigoGuardado === 'string' ? codigoGuardado : varianteActual.codigoInicial);
 
-    limpiarConsola();
     ocultarResultado();
     limpiarEstado();
     mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
@@ -1006,6 +1019,7 @@
     } else {
       mostrarEstado('Consejo del Cuaderno revelado (no cuenta como pista para el bonus de XP).', 'info');
     }
+    mensajeMascota('Una pista nunca viene mal: ya sabes por dónde seguir.', 'pensativa');
     pistasMostradas++;
     if (pistasMostradas >= pistas.length) {
       el.botonPista.disabled = true;
@@ -1073,7 +1087,6 @@
     const nivel = nivelActual();
     if (chispas <= 0) return;
 
-    limpiarConsola();
     ocultarResultado();
     limpiarEstado();
 
@@ -1088,7 +1101,6 @@
       const avisos = revisarDescuidos(codigo);
       if (avisos.length) {
         const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
-        agregarConsola(texto, 'info');
         mostrarEstado(texto, 'info');
         const coincidencia = avisos[0].match(/^línea (\d+)/);
         if (coincidencia) {
@@ -1105,8 +1117,8 @@
       renderPantalla([], 'error');
       perderChispa();
       sonar('error');
+      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
       const mensaje = formatearError(error);
-      agregarConsola(`✖ ${mensaje}`, 'error');
       mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
       if (error && error.name === 'ProgramError' && error.linea) {
         CultivaEditor.marcarError(error.linea);
@@ -1115,7 +1127,6 @@
     }
 
     const lineas = normalizarSalida(resultado.salida);
-    for (const linea of lineas) agregarConsola(linea, 'salida');
     renderPantalla(lineas, 'ok');
 
     let chequeo;
@@ -1126,7 +1137,6 @@
     }
 
     if (chequeo.ok) {
-      agregarConsola('✔ Objetivo cumplido.', 'exito');
       const recompensa = calcularRecompensa(nivel);
       const info = completarNivel(nivel, varianteActual, recompensa, codigo);
       let aviso;
@@ -1141,12 +1151,13 @@
         aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
       }
       sonar(info.puntosGanados > 0 ? 'nivel' : 'exito');
+      mensajeMascota(info.puntosGanados > 0 ? '¡Subiste de nivel! Se nota que practicas.' : '¡Bien hecho! El código ha brotado.', 'feliz');
       mostrarEstado(aviso, 'exito');
     } else {
       perderChispa();
       sonar('error');
+      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
       const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
-      agregarConsola(`Aún no se cumple el objetivo: ${detalle}`, 'info');
       mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
     }
   }
@@ -1177,7 +1188,6 @@
     CultivaEditor.ponerValor(codigoInicialActual());
     delete estado.codigos[id];
     guardar();
-    limpiarConsola();
     ocultarResultado();
     limpiarEstado();
     mostrarPantallaVacia(PLANTILLA_VACIA, 'vacio');
@@ -1203,6 +1213,7 @@
     renderInsignias();
     sonar('talento');
     reclamarInsignias();
+    mensajeMascota('¡Nuevo talento! Se nota el esfuerzo.', 'feliz');
     mostrarEstado(`Talento aprendido: ${talento.nombre}.`, 'exito');
   }
 
@@ -1369,14 +1380,16 @@
   function iniciar() {
     if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
 
-    CultivaEditor.init({ editor: el.editor, capa: el.editorResaltado }, {
+    CultivaEditor.init({ editor: el.editor, capa: el.editorResaltado, sugerencias: el.autocompletar }, {
       alEjecutar: ejecutarCodigo,
       autoSangriaActiva: () => tieneTalento('auto-sangria') && estado.autoSangria,
+      autocompletarActivo: () => tieneTalento('autocompletar'),
       alEscribir: alEscribirEditor,
     });
 
     if (window.CultivaSonido) window.CultivaSonido.init({ activo: estado.sonido !== false });
     if (el.botonSonido) renderSonido();
+    aplicarTema();
 
     if (window.CultivaInsignias) {
       estado.insignias = Array.isArray(estado.insignias) ? estado.insignias : [];

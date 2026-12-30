@@ -30,7 +30,7 @@ h1, h2, h3 {
   line-height: 1.25;
 }
 
-code, kbd, .editor, .consola {
+code, kbd, .editor {
   font-family: var(--mono);
 }
 

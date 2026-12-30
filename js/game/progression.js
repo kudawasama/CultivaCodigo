@@ -90,6 +90,14 @@
       coste: 2,
       descripcion: 'Ganas un 10 % más de XP en todos los retos (se suma a los demás bonus).',
     },
+    {
+      id: 'autocompletar',
+      rama: 'voz',
+      nombre: 'Autocompletado',
+      runa: 'abc',
+      coste: 2,
+      descripcion: 'Muestra una barra con sugerencias simples mientras escribes (palabras clave, funciones del juego y tus propios nombres). Tab/Enter acepta, las flechas eligen y Esc la cierra. No resuelve el ejercicio: solo completa lo que estás escribiendo.',
+    },
   ];
 
   /* Títulos según el nivel de jugador (no según el ejercicio). */

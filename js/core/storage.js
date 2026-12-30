@@ -27,6 +27,7 @@
       modo: 'fundamentos',
       granja: { actualId: 101, completados: [] },
       sonido: true,
+      tema: 'oscuro',
       insignias: [],
     };
   }
@@ -127,6 +128,7 @@
         modo: datos.modo === 'granja' ? 'granja' : 'fundamentos',
         granja: limpiarGranja(datos),
         sonido: typeof datos.sonido === 'boolean' ? datos.sonido : true,
+        tema: datos.tema === 'claro' ? 'claro' : 'oscuro',
         insignias: Array.isArray(datos.insignias)
           ? Array.from(new Set(datos.insignias.filter((i) => typeof i === 'string' && i.length <= 40)))
           : [],
