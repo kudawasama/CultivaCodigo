@@ -9,7 +9,7 @@
 ## Estado actual (lo que ya está)
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
-- [x] **Mundos RPG y misiones (rediseño de currículo)**: 7 mundos con narrativa, **nivel mínimo de jugador como compuerta**, misiones con dificultad (Fácil/Media/Difícil/Prueba final), **Mundo 1 con 14 misiones + prueba final** (print/textos paso a paso), misiones **únicas que no se repiten**, práctica opcional independiente y pruebas finales por mundo. Persistencia **v6** (reinicio limpio).
+- [x] **Mundos RPG y misiones (rediseño de currículo)**: 7 mundos con narrativa, **nivel mínimo de jugador como compuerta**, misiones con dificultad (Fácil/Media/Difícil/Prueba final), **14 misiones + la 15.ª prueba final en cada mundo** (111 misiones únicas), misiones **únicas que no se repiten**, práctica opcional ★ independiente y pruebas finales por mundo. Persistencia **v6** (reinicio limpio).
 - [x] Currículo: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (varios parámetros, composición), `str()`/`int()`, bucles `for`/`while`, `break`/`continue`, listas/índices/`len()`, asignación aumentada (`+=`…), retos mixtos y jefe final.
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
@@ -17,10 +17,10 @@
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
-- [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
-- [x] Persistencia local (`localStorage`, versión 5, con migración desde v4 y v3) aislada en `js/core/storage.js`.
+- [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 10 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
+- [x] Persistencia local (`localStorage`, versión 6 con reinicio limpio) aislada en `js/core/storage.js`.
 - [x] **Modo Granja (Fase 5)**: mundo 6x6 en canvas (`js/game/world.js`), 5 retos con API `poner/estado/pasar_turno/cosechar` (`js/game/farm.js`), retos únicos y deterministas, selector de modo en cabecera, XP/chispas/pistas compartidas y persistencia v6 (`modo` + `granja`).
-- [x] **RPG (Fase 4)**: sonido sintetizado (`js/ui/sonido.js`, botón en cabecera), mapa de aventura por bloques temáticos (`js/ui/mapa.js`, pestaña Mapa) e insignias (`js/ui/insignias.js`, 9 logros).
+- [x] **RPG (Fase 4)**: sonido sintetizado (`js/ui/sonido.js`, botón en cabecera), mapa de aventura por bloques temáticos (`js/ui/mapa.js`, pestaña Mapa) e insignias (`js/ui/insignias.js`, 10 logros).
 - [x] **Backend de cuentas (Fase 3)**: servidor Node sin dependencias con capas (`http/`, `auth/`, `repositories/`, `services/`), registro/login/logout, sesiones con token (hash en servidor), contraseñas `scrypt`, validación/saneado del progreso, rate limit, estáticos seguros y cliente de sincronización en el frontend (`js/core/api.js`, `js/ui/auth.js`).
 - [x] Arquitectura frontend modular por carpetas: `css/`, `js/core/`, `js/game/`, `js/ui/`, `server/`, `tests/`.
 - [x] Publicado con GitHub Pages.
@@ -37,7 +37,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **1.3 Repetición indefinida**: `while`, `break`, `continue`. Niveles 13 y 14 + talentos «Bucle while» y «Saltos de bucle».
 - [x] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. Niveles 15 y 16 + talentos «Listas» y «Recorridos».
 - [x] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. Niveles 18–20 + jefe 21.
-- [~] **1.6 Refuerzo**: tres «jefes» de bloque sin tiempo (nivel 12, El Autómata de las Operaciones; nivel 17, El Guardián de las Listas; nivel 21, El Hechicero de las Funciones). Faltan retos extra opcionales.
+- [x] **1.6 Refuerzo**: pruebas finales por mundo (ids 12, 17, 21, 24, 39, 40 y 41) y 6 misiones ★ opcionales de práctica independientes (ids 42–47); ninguna repetitiva.
 - [x] **1.7 Mapa de conceptos**: 6 bloques temáticos en la pestaña Mapa (`js/ui/mapa.js`) para los 24 niveles y mapa propio de Granja; IDs nuevos desde el 22 sin renumerar.
 - [x] **1.8 Coherencia didáctica**: los 24 niveles (y los 5 retos de Granja) tienen historia, objetivo, explicación detallada en la Guía, ejemplo, pista con código + explicación; verificado por los tests de estructura y de variantes.
 
@@ -52,7 +52,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **2.3 Contrato de verificación** documentado en `js/levels.js`: `{ lineas, salida, entorno, codigo, ast }`.
 - [x] **2.4 Editor**: línea del error resaltada en el resaltado, `Shift+Tab` para quitar sangría, deshacer nativo del navegador.
 - [x] **2.5 Mensajes de error con pista**: `=` en vez de `==` en condiciones, paréntesis olvidados en llamadas, sangría inesperada, dos puntos olvidados, bucle infinito y recursión.
-- [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 114 pruebas) + GitHub Actions; flujo de UI verificado en headless.
+- [x] **2.6 Tests automatizados** en `tests/run.js` (Node, 283 pruebas) + GitHub Actions; flujo de UI verificado en headless.
 - [x] **2.7 Autocompletado básico** como talento tardío (palabras clave, funciones del juego y nombres propios; solo completa palabras, no resuelve el ejercicio).
 - [x] **2.8 Nota de alcance**: el intérprete asigna variables en el ámbito actual (como Python: asignar dentro de una función crea una local).
 
@@ -75,7 +75,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 
 ## Fase 4 — RPG y motivación
 
-- [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno, Auto-sangría, Chispa extra, bonus de XP por rama/Mochila y **Autocompletado** (último del árbol). También tema claro/oscuro y mascota «Brote». Falta solo deshacer.
+- [x] **4.1 Talentos con habilidades jugables**: Revisor, Cuaderno, Auto-sangría, Chispa extra, bonus de XP por rama/Mochila y **Autocompletado** (último del árbol). Tema claro/oscuro, mascota «Brote» y deshacer nativo del editor (ver 2.4).
 - [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con los 7 mundos y sus 111 misiones (bloqueo por nivel mínimo y por prueba final) y mapa propio del modo Granja (5 retos).
 - [x] **4.3 Sonido y animaciones**: efectos sintetizados con Web Audio (exito, error, nivel, talento, insignia), botón Sonido sí/no persistido; transiciones suaves respetando `prefers-reduced-motion`.
 - [x] **4.4 Insignias/logros**: 10 insignias (primer hechizo, practicante, coleccionista, 3 jefes de bloque, oráculo vencido, granjero, cosecha maestra, leyenda) con reclamo automático y panel en Talentos.
@@ -91,7 +91,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **5.1 Reconectar `js/game/world.js`** como modo escenario, reutilizando editor, consola y pistas.
 - [x] **5.2 API de la granja**: `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()`, `cosechar(x, y)` inyectada solo en los retos de este modo.
 - [x] **5.3 Niveles del modo**: 5 retos (tierra, siembra y riego, turnos y cosecha, granja automática con bucles y jefe de 4 parcelas).
-- [x] **5.4 Selector de modo** (Fundamentos / Granja) en la cabecera y persistencia separada (`modo` + `granja` en v5).
+- [x] **5.4 Selector de modo** (Fundamentos / Granja) en la cabecera y persistencia separada (`modo` + `granja` en v6).
 
 **Hecho cuando:** el modo granja se juega de principio a fin sin tocar el modo fundamentos. ✅
 
@@ -103,7 +103,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [~] **6.2 Móvil**: inputs a 16 px (sin zoom iOS), objetivos táctiles 44 px, pestañas con scroll horizontal, botones a ancho completo y **botón Ejecutar flotante** (≤900 px, solo en Jugar). Verificado con emulación móvil; falta probar en dispositivo físico.
 - [x] **6.3 PWA/offline**: `manifest.webmanifest`, iconos 192/512 + SVG (`scripts/generate-icons.js`), service worker `sw.js` (precache del shell, navegación red-primero con respaldo en caché, API nunca se cachea) registrado en https/localhost.
 - [x] **6.4 Licencia**: MIT añadida (`LICENSE`).
-- [x] **6.5 Repo**: `CONTRIBUTING.md`, `og:`/`theme-color`/favicon, estructura documentada; plantilla de issues pendiente.
+- [x] **6.5 Repo**: `CONTRIBUTING.md`, `og:`/`theme-color`/favicon, estructura documentada y plantillas de issues/PR en `.github/`.
 - [x] **6.6 ADR de lenguaje**: `docs/adr/0001-interprete-propio.md` (mantener intérprete propio en pre-alfa, revisar en beta).
 - [~] **6.7 Rendimiento**: sin fuentes externas ni dependencias; iconos ligeros (0.9 KB / 3.4 KB) y shell pequeño. Falta medir en conexión lenta.
 - [x] **6.8 Calidad**: refactor de `app.js` (extraídos `js/ui/granja.js` y `js/core/revisor.js`), lint propio (`scripts/lint.js`) y E2E en Chrome headless dentro de CI.

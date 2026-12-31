@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🌐 Jugar CultivaCódigo
+    url: https://kudawasama.github.io/CultivaCodigo/
+    about: Demo pública del juego
+  - name: 📖 Cómo contribuir
+    url: https://github.com/kudawasama/CultivaCodigo/blob/main/CONTRIBUTING.md
+    about: Guía de contribución y convenciones del proyecto
