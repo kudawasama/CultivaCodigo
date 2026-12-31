@@ -15,24 +15,24 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 
 ## Qué incluye esta pre-alfa
 
-- **7 mundos RPG → 47 misiones** (con dificultad Fácil/Media/Difícil/Prueba final y **nivel mínimo de jugador por mundo**):
+- **7 mundos RPG → 111 misiones** (con dificultad Fácil/Media/Difícil/Prueba final y **nivel mínimo de jugador por mundo**). Cada mundo tiene siempre **14 misiones + la 15.ª como prueba final** (y 0–2 misiones ★ de práctica opcional):
   - **Mundo 1 · Nace un guerrero** (req. Nivel 1): 14 misiones + prueba final, enseñando `print`, textos, comillas y `+` paso a paso, más 1 misión de práctica opcional.
-  - **Mundo 2 · El oráculo y los números** (req. Nivel 3): operaciones, orden, `//`, `%`, `**`, prueba final y práctica.
-  - **Mundo 3 · Cajas de memoria** (req. Nivel 4): textos, variables, expresiones, `str()`/`int()`, prueba final y práctica.
-  - **Mundo 4 · El arte de decidir** (req. Nivel 5): `if/elif/else`, lógica `and/or/not`, prueba final y práctica.
-  - **Mundo 5 · Hechizos con nombre** (req. Nivel 6): `def`, parámetros, `return`, composición y prueba final.
-  - **Mundo 6 · El poder de repetir** (req. Nivel 7): `for`, `while`, `break/continue`, listas, prueba final y 2 prácticas.
-  - **Mundo 7 · Retos del oráculo** (req. Nivel 8): retos mixtos (`contar_mayores`, `or` + `+=`) y jefe final.
-  - Cada mundo exige su **nivel mínimo de jugador** y la prueba final del anterior; las misiones **no se repiten** (cada una es única) y las **opcionales de práctica** son independientes y también únicas. XP según dificultad (40/70/110/200 en las misiones nuevas).
+  - **Mundo 2 · El oráculo y los números** (req. Nivel 3): 10 micro-misiones de `+ - * /` y paréntesis, más el currículo de orden, `//`, `%`, `**`, prueba final y práctica.
+  - **Mundo 3 · Cajas de memoria** (req. Nivel 4): 10 micro-misiones de variables, reasignación, `str()`/`int()` e intercambio, más textos/expresiones, prueba final y práctica.
+  - **Mundo 4 · El arte de decidir** (req. Nivel 5): 12 micro-misiones de `if/else/elif`, comparaciones, `and/or/not` y anidados, más los retos de decisión, prueba final y práctica.
+  - **Mundo 5 · Hechizos con nombre** (req. Nivel 6): 11 micro-misiones de `def`, parámetros, `return`, composición y textos, más el currículo de funciones y prueba final.
+  - **Mundo 6 · El poder de repetir** (req. Nivel 7): 9 micro-misiones de `for`/`range`, acumuladores, índices, `while`, `len()`, más el currículo de bucles/listas, prueba final y 2 prácticas.
+  - **Mundo 7 · Retos del oráculo** (req. Nivel 8): 12 retos mixtos (operaciones, listas filtradas, funciones con bucles, `break`) más `contar_mayores`, `or` + `+=` y jefe final.
+  - Cada mundo exige su **nivel mínimo de jugador** y la prueba final del anterior; las misiones **no se repiten** (cada una es única) y las **opcionales de práctica** son independientes y también únicas. XP según dificultad (40/70/110/200 en las misiones nuevas; 14 415 XP base en total).
 - **Evaluación por salida + AST**: la «pantalla» compara la salida con la esperada y, además, el verificador inspecciona el **árbol sintáctico** del programa para exigir el «cómo» sin regex: operaciones reales (`+`, `-`, `*`, paréntesis, `//`, `%`, `**`), variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not`, funciones con parámetros, `return` y llamadas a `str()`/`int()`. Las funciones se prueban además con **argumentos ocultos** (no vale devolver el resultado fijo del ejemplo) y en la granja se exige el estado final exacto (sin bloques sobrantes ni parcelas sin cosechar).
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
 - **Pestaña «Guía»**: explicaciones paso a paso del concepto actual (pensadas para quien no conoce nada), lecciones ya superadas para repasar, chuleta de Python, guía de símbolos del teclado `( ) " , : #` y glosario rápido (programa, sangría, bloque, error de sintaxis…). La tarjeta de misión queda solo con historia, objetivo, salida esperada y pistas.
-- **Ejercicios aleatorios por nivel (infinitos)**: cada concepto genera variantes con otros números, nombres, listas u horas (deterministas por semilla). Botón «Otro ejercicio de este nivel» en la misión y en el resultado; el botón de nivel ya superado también sortea una variante nueva.
-- **Regla de XP por ejercicio**: resolver el **mismo ejercicio con el mismo código** no vuelve a dar XP; si **cambias el código** (y sigue siendo correcto) o pides **otro ejercicio**, vuelves a ganar XP. El registro guarda por ejercicio la mejor marca y el último código que dio XP.
+- **Misiones únicas (sin repetición)**: cada misión tiene contenido y semilla fijos; no hay «Otro ejercicio» aleatorio. Las misiones ★ de práctica son independientes de las obligatorias y también únicas.
+- **Regla de XP por ejercicio**: resolver el **mismo ejercicio con el mismo código** no vuelve a dar XP; repetir una misión ya superada no paga de nuevo. El registro guarda por ejercicio la mejor marca y el último código que dio XP.
 - **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
 - **Progresión por experiencia (no por ejercicio)**: cada ejercicio da XP base (50–500) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código. Asignación aumentada (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`) soportada por el intérprete y practicada en los retos mixtos.
-- **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
+- **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Las misiones son únicas y no se repiten; las opcionales ★ sirven para practicar y subir de nivel.
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (10 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo) y **Autocompletado** (último del árbol, 2 puntos: sugerencias simples de palabras clave, funciones del juego y tus propios nombres; Tab/Enter acepta, flechas eligen, Esc cierra; solo completa palabras, no resuelve el ejercicio). Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
 - **Persistencia local** en `localStorage` (versión 6: XP, misiones completadas, mundos/misiones actuales, talentos, registro por ejercicio, código por misión, modo, granja, sonido, tema e insignias; **reinicio limpio** al cambiar de versión — el progreso de la v5 no se migra).
 - **Cuentas y progreso en servidor (opcional)**: registro/login, sesión con token (hash SHA-256 en servidor, contraseñas con `scrypt`), sincronización del progreso entre dispositivos y modo local si no hay servidor. La demo estática de GitHub Pages funciona sin cuentas; para usarlas hay que ejecutar el servidor incluido (ver abajo).
@@ -78,7 +78,7 @@ npm run test:e2e    # Chrome headless vía CDP (requiere Node 22+ y Chrome/Chrom
 npm run check       # lint + tests + E2E
 ```
 
-- `tests/run.js`: **209 pruebas** de núcleo (intérprete con `+=`, progresión, mundos y compuertas de nivel, 47 misiones, trampas con casos ocultos, granja, Revisor, insignias y respaldo v6).
+- `tests/run.js`: **283 pruebas** de núcleo (intérprete con `+=`, progresión, mundos y compuertas de nivel, 111 misiones con 14+prueba final por mundo, trampas con casos ocultos, granja, Revisor, insignias y respaldo v6).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
 - `tests/e2e.js`: **18 comprobaciones** en Chrome headless (escritorio/móvil, FAB, nivel 1 con pista, XP e insignia, tema + canvas de granja, pestañas con flechas, `Esc`, autocompletado con talento, mapa y cero errores JS). Se omite con aviso si faltan Node 22+ o Chrome.
 - `scripts/lint.js`: lint propio sin dependencias (sintaxis, espacios/tabuladores, `var`/`debugger`/`console.log` olvidados, llaves CSS, referencias de `index.html`, IDs usados por la UI, JSON válidos).
@@ -104,7 +104,7 @@ js/
     revisor.js          Revisor de descuidos comunes (puro, talento «Revisor»)
     api.js              Cliente HTTP de cuentas (/api)
   game/
-    levels.js           47 misiones (24 con variantes + 23 fijas nuevas) y verificación AST
+    levels.js           111 misiones (24 del currículo base + 87 fijas nuevas) y verificación AST
     worlds.js           7 mundos: nivel mínimo, orden de misiones, pruebas finales y práctica opcional
     progression.js      Curva de XP, títulos, talentos, recompensas y registro de ejercicios
     farm.js             5 retos del modo Granja con variantes aleatorias

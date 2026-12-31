@@ -1947,5 +1947,164 @@
 
   for (const mision of NUEVAS_MISIONES) NIVELES.push(mision);
 
+  /* ===== Micro-misiones por mundo (ampliación a 14 + prueba final) ===== */
+
+  const requiereBinaria = (...ops) => (ctx) => ops.every((op) => astTieneBinaria(ctx.ast, op))
+    ? { ok: true }
+    : { ok: false, detalle: `Este reto pide usar el operador: ${ops.join(', ')}.` };
+  const requiereLlamada = (nombre) => (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'Llamada' && n.funcion && n.funcion.tipo === 'Nombre' && n.funcion.nombre === nombre)
+    ? { ok: true }
+    : { ok: false, detalle: `Este reto pide usar ${nombre}(...).` };
+  const requiereNodo = (tipo, detalle) => (ctx) => astTiene(ctx.ast, (n) => n.tipo === tipo)
+    ? { ok: true }
+    : { ok: false, detalle };
+  const requiereLogico = (op) => (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'Logico' && n.op === op)
+    ? { ok: true }
+    : { ok: false, detalle: `Combina condiciones con el operador ${op}.` };
+  const requiereNo = (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'Unario' && n.op === 'not')
+    ? { ok: true }
+    : { ok: false, detalle: 'Usa el operador not en la condición.' };
+  const requiereComparacion = (op) => (ctx) => astTieneComparacion(ctx.ast, op)
+    ? { ok: true }
+    : { ok: false, detalle: `Usa la comparación ${op}.` };
+  const requiereEnv = (valores, extra) => (ctx) => {
+    for (const clave of Object.keys(valores)) {
+      if (ctx.entorno.obtener(clave) !== valores[clave]) {
+        return { ok: false, detalle: `Comprueba la variable ${clave} = ${JSON.stringify(valores[clave])}.` };
+      }
+    }
+    return extra ? extra(ctx) : { ok: true };
+  };
+  const requiereAsignarCompuesto = (op) => (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'AsignarCompuesto' && (!op || n.op === op))
+    ? { ok: true }
+    : { ok: false, detalle: `Usa la asignación aumentada ${op || '+='}.` };
+  const requiereFuncion = (nombre, parametros, casos) => (ctx) => {
+    const fn = ctx.entorno.obtener(nombre);
+    if (!global.Interpreter.esFuncion(fn)) return { ok: false, detalle: `Define la función ${nombre}() con «def».` };
+    if (global.Interpreter.parametrosDe(fn).length !== parametros) {
+      return { ok: false, detalle: `${nombre}() debe recibir ${parametros} parámetro(s).` };
+    }
+    if (casos && casos.length) return probarFuncion(ctx.entorno, nombre, casos);
+    return { ok: true };
+  };
+  const combinacion = (...fns) => (ctx) => {
+    for (const fn of fns) {
+      const r = fn(ctx);
+      if (!r.ok) return r;
+    }
+    return { ok: true };
+  };
+
+  const CONCEPTO_POR_RAMA = { manos: 'Operaciones', voz: 'Datos y texto', mente: 'Decisiones', ritmo: 'Bucles y listas' };
+
+  function micro(id, rama, titulo, etiqueta, xp, historia, esperado, codigo, clave, extra, codigoInicial) {
+    return misionSalida({
+      id,
+      titulo,
+      concepto: CONCEPTO_POR_RAMA[rama] || 'Misiones',
+      etiqueta,
+      xp,
+      rama,
+      historia,
+      objetivoTexto: `La pantalla debe mostrar ${esperado.map((l) => '«' + l + '»').join(', ')}.`,
+      esperado,
+      explicacion: [
+        clave,
+        'Ejecuta el programa y compara lo que aparece en la pantalla con el resultado esperado.',
+        'Si algo falla, lee el aviso junto al botón Ejecutar: te dice la línea y qué corregir.',
+      ],
+      pistas: [
+        { texto: 'Solución: puedes insertarla con el botón o escribirla tú.', codigo },
+        { texto: `Comprueba que tu programa muestre exactamente: ${esperado.join(' / ')}.` },
+      ],
+      codigoInicial: codigoInicial || `# ${titulo}: escribe tu código aquí\n`,
+      ejemplo: codigo,
+      extra,
+    });
+  }
+
+  const MICRO_MISIONES = [
+    /* ---- Mundo 2 · El oráculo y los números (manos) ---- */
+    micro(48, 'manos', 'Suma del herrero', '+', 40, 'El herrero suma 9 + 4 monedas de hierro. Muestra el resultado de 9 + 4.', ['13'], 'print(9 + 4)', 'El operador + suma números y print muestra el resultado.', requiereBinaria('+')),
+    micro(49, 'manos', 'Resta del mercader', '-', 40, 'El mercader tenía 15 monedas y gastó 6. Muestra el resultado de 15 - 6.', ['9'], 'print(15 - 6)', 'El operador - resta: 15 - 6 es 9.', requiereBinaria('-')),
+    micro(50, 'manos', 'Multiplica las antorchas', '*', 40, '6 estanterías con 7 antorchas cada una. Muestra el resultado de 6 * 7.', ['42'], 'print(6 * 7)', 'El operador * multiplica; se escribe con asterisco, no con la letra equis.', requiereBinaria('*')),
+    micro(51, 'manos', 'Reparte el pan', '/', 40, 'Reparte 20 panes entre 4 aldeanos. Muestra el resultado de 20 / 4.', ['5'], 'print(20 / 4)', 'El operador / divide y da el resultado exacto cuando es entero.', requiereBinaria('/')),
+    micro(52, 'manos', 'Paréntesis del sabio', '( )', 70, 'Calcula (8 + 2) * 3: primero el paréntesis y luego la multiplicación.', ['30'], 'print((8 + 2) * 3)', 'Lo que está dentro de los paréntesis se calcula primero: 8 + 2 = 10 y 10 * 3 = 30.', requiereBinaria('*', '+')),
+    micro(53, 'manos', 'Doble operación', 'dos print', 70, 'Muestra dos resultados, uno por línea: 10 + 5 y 20 - 8.', ['15', '12'], 'print(10 + 5)\nprint(20 - 8)', 'Un print por línea; cada uno calcula su propia operación.', requiereBinaria('+', '-')),
+    micro(54, 'manos', 'Multiplica y suma', 'precedencia', 70, 'Muestra el resultado de 4 * 3 + 5 respetando el orden de las operaciones.', ['17'], 'print(4 * 3 + 5)', 'La multiplicación se hace antes que la suma: 4 * 3 = 12 y 12 + 5 = 17.', requiereBinaria('*', '+')),
+    micro(55, 'manos', 'Doble paréntesis', '( ) * ( )', 110, 'Muestra el resultado de (10 - 2) * (3 + 1).', ['32'], 'print((10 - 2) * (3 + 1))', 'Calcula cada paréntesis por separado: 8 y 4; luego 8 * 4 = 32.', requiereBinaria('*', '-', '+')),
+    micro(56, 'manos', 'La cuenta del oráculo', 'tres cuentas', 110, 'Muestra tres líneas: 7 * 8, 100 - 37 y 81 / 9.', ['56', '63', '9'], 'print(7 * 8)\nprint(100 - 37)\nprint(81 / 9)', 'Tres operaciones distintas, una por print.', requiereBinaria('*', '-', '/')),
+    micro(57, 'manos', 'Con y sin paréntesis', 'precedencia', 110, 'Muestra 3 + 4 * 2 y después (3 + 4) * 2 para ver la diferencia.', ['11', '14'], 'print(3 + 4 * 2)\nprint((3 + 4) * 2)', 'Sin paréntesis primero se multiplica (3 + 8 = 11); con paréntesis primero se suma (7 * 2 = 14).', requiereBinaria('+', '*')),
+
+    /* ---- Mundo 3 · Cajas de memoria (voz) ---- */
+    micro(58, 'voz', 'Primera variable', 'x = ...', 40, 'Guarda el texto "Hola" en una variable llamada mensaje y muéstrala.', ['Hola'], 'mensaje = "Hola"\nprint(mensaje)', 'Una variable guarda un valor con nombre: mensaje = "Hola". Después print(mensaje) muestra lo guardado.', requiereNodo('Asignar', 'Usa una variable con = para guardar el texto.')),
+    micro(59, 'voz', 'Guarda un número', 'x = 42', 40, 'Guarda el número 42 en una variable llamada numero y muéstralo.', ['42'], 'numero = 42\nprint(numero)', 'Las variables también guardan números, sin comillas: numero = 42.', requiereEnv({ numero: 42 })),
+    micro(60, 'voz', 'Dos variables, un saludo', 'a + b', 70, 'Guarda "Hola" en saludo y "Ada" en nombre; muestra saludo + ", " + nombre.', ['Hola, Ada'], 'saludo = "Hola"\nnombre = "Ada"\nprint(saludo + ", " + nombre)', 'Dos variables de texto se unen con + como si fueran textos normales.', combinacion(requiereBinaria('+'), requiereEnv({ saludo: 'Hola', nombre: 'Ada' }))),
+    micro(61, 'voz', 'Cambia el valor', 'reasignar', 70, 'Empieza con puntos = 10, cámbialo a 25 y muestra puntos.', ['25'], 'puntos = 10\npuntos = 25\nprint(puntos)', 'Una variable puede cambiar de valor: la última asignación es la que queda.', requiereEnv({ puntos: 25 })),
+    micro(62, 'voz', 'Suma de variables', 'a + b', 70, 'Guarda a = 6 y b = 7, y muestra a + b.', ['13'], 'a = 6\nb = 7\nprint(a + b)', 'Puedes operar con variables igual que con números: a + b = 13.', combinacion(requiereBinaria('+'), requiereEnv({ a: 6, b: 7 }))),
+    micro(63, 'voz', 'El doble guardado', 'base * 2', 70, 'Guarda base = 9, guarda en doble el resultado de base * 2 y muestra doble.', ['18'], 'base = 9\ndoble = base * 2\nprint(doble)', 'Una variable puede guardar el resultado de una operación con otra variable.', combinacion(requiereBinaria('*'), requiereEnv({ base: 9, doble: 18 }))),
+    micro(64, 'voz', 'Nombre completo', 'a + " " + b', 70, 'Guarda nombre = "Ada" y apellido = "Lovelace"; muestra los dos unidos con un espacio.', ['Ada Lovelace'], 'nombre = "Ada"\napellido = "Lovelace"\nprint(nombre + " " + apellido)', 'Para unir con un espacio, concatena el texto " " entre las dos variables.', requiereBinaria('+')),
+    micro(65, 'voz', 'Texto y número (str)', 'str()', 110, 'Guarda nivel = 4 y muestra "Nivel 4" uniendo texto y número con str().', ['Nivel 4'], 'nivel = 4\nprint("Nivel " + str(nivel))', 'str(nivel) convierte el número en texto para poder unirlo con +.', combinacion(requiereLlamada('str'), requiereEnv({ nivel: 4 }))),
+    micro(66, 'voz', 'De texto a número (int)', 'int()', 110, 'Guarda texto = "12" y muestra int(texto) + 3.', ['15'], 'texto = "12"\nprint(int(texto) + 3)', 'int("12") convierte el texto en el número 12; 12 + 3 = 15.', combinacion(requiereLlamada('int'), requiereEnv({ texto: '12' }))),
+    micro(67, 'voz', 'Intercambio de cajas', 'a = b', 110, 'Empieza con a = 3 y b = 8. Intercámbialos (a debe quedar 8 y b 3) y muéstralos en dos líneas.', ['8', '3'], 'a = 3\nb = 8\nc = a\na = b\nb = c\nprint(a)\nprint(b)', 'Con una variable auxiliar c guardas a, mueves b a a y c a b.', requiereEnv({ a: 8, b: 3 })),
+
+    /* ---- Mundo 4 · El arte de decidir (mente) ---- */
+    micro(68, 'mente', 'Si es mayor', 'if', 40, 'Declara edad = 20. Si edad >= 18, muestra "mayor".', ['mayor'], 'edad = 20\nif edad >= 18:\n    print("mayor")', 'El if ejecuta su bloque solo si la condición es verdadera. No olvides los dos puntos y la sangría.', combinacion(requiereNodo('Si', 'Usa un if para decidir.'), requiereEnv({ edad: 20 }))),
+    micro(69, 'mente', 'Si no...', 'if / else', 40, 'Declara vida = 0. Si vida > 0 muestra "vivo"; si no, "caido".', ['caido'], 'vida = 0\nif vida > 0:\n    print("vivo")\nelse:\n    print("caido")', 'else es el camino alternativo cuando la condición del if es falsa.', requiereEnv({ vida: 0 }, requiereNodo('Si', 'Usa un if con else.'))),
+    micro(70, 'mente', 'Igual o distinto', '==', 40, 'Declara clave = "sol". Si clave == "sol", muestra "abre".', ['abre'], 'clave = "sol"\nif clave == "sol":\n    print("abre")', 'Para comparar si dos valores son iguales se usan dos iguales: ==.', requiereNodo('Si', 'Usa un if con la comparación ==.')),
+    micro(71, 'mente', 'Dos caminos', 'if / else', 70, 'Declara oro = 15. Si oro >= 10 muestra "compra"; si no, "espera".', ['compra'], 'oro = 15\nif oro >= 10:\n    print("compra")\nelse:\n    print("espera")', 'Con dos caminos (if y else) el programa hace una cosa u otra según la condición.', requiereEnv({ oro: 15 })),
+    micro(72, 'mente', 'El semáforo', 'elif', 70, 'Declara luz = "amarillo". Verde → "pasa", amarillo → "espera", si no → "para".', ['espera'], 'luz = "amarillo"\nif luz == "verde":\n    print("pasa")\nelif luz == "amarillo":\n    print("espera")\nelse:\n    print("para")', 'elif añade una segunda condición; else cubre el resto de casos.', requiereEnv({ luz: 'amarillo' })),
+    micro(73, 'mente', 'Compara números', '<', 70, 'Declara a = 7 y b = 12. Si a < b, muestra "menor".', ['menor'], 'a = 7\nb = 12\nif a < b:\n    print("menor")', 'El operador < significa «menor que».', requiereNodo('Si', 'Usa un if con una comparación.')),
+    micro(74, 'mente', 'Dos llaves (and)', 'and', 70, 'Declara tiene_llave = True y puerta_abierta = False. Si tiene_llave and not puerta_abierta, muestra "abre".', ['abre'], 'tiene_llave = True\npuerta_abierta = False\nif tiene_llave and not puerta_abierta:\n    print("abre")', 'and exige que las dos condiciones sean verdaderas; not invierte una.', combinacion(requiereNodo('Si', 'Usa un if.'), requiereLogico('and'))),
+    micro(75, 'mente', 'Caminos alternos (or)', 'or', 70, 'Declara dia = "domingo". Si dia == "sábado" or dia == "domingo" muestra "descanso"; si no, "trabajo".', ['descanso'], 'dia = "domingo"\nif dia == "sábado" or dia == "domingo":\n    print("descanso")\nelse:\n    print("trabajo")', 'or es verdadero si se cumple al menos una de las dos condiciones.', combinacion(requiereNodo('Si', 'Usa un if.'), requiereLogico('or'))),
+    micro(76, 'mente', 'La mazmorra (anidado)', 'if anidado', 110, 'Declara llave = True y vida = 50. Si hay llave: si vida > 0 muestra "avanza", si no "descansa"; si no hay llave, "vuelve".', ['avanza'], 'llave = True\nvida = 50\nif llave:\n    if vida > 0:\n        print("avanza")\n    else:\n        print("descansa")\nelse:\n    print("vuelve")', 'Puedes colocar un if dentro de otro if; cada nivel añade 4 espacios de sangría.', requiereEnv({ llave: true, vida: 50 })),
+    micro(77, 'mente', 'Clasifica el número', 'if / elif / else', 110, 'Declara numero = 0. Positivo → "positivo", negativo → "negativo", cero → "cero".', ['cero'], 'numero = 0\nif numero > 0:\n    print("positivo")\nelif numero < 0:\n    print("negativo")\nelse:\n    print("cero")', 'Solo se ejecuta el primer bloque cuya condición sea verdadera; si ninguna lo es, entra el else.', requiereEnv({ numero: 0 })),
+    micro(78, 'mente', 'Doble condición', 'and', 110, 'Declara edad = 25. Si edad >= 18 and edad < 65, muestra "adulto"; si no, "otro".', ['adulto'], 'edad = 25\nif edad >= 18 and edad < 65:\n    print("adulto")\nelse:\n    print("otro")', 'Con and unes dos comparaciones dentro de un mismo if.', combinacion(requiereNodo('Si', 'Usa un if.'), requiereLogico('and'))),
+    micro(79, 'mente', 'Guardián seguro (not)', 'not', 110, 'Declara atacado = False. Si not atacado, muestra "seguro".', ['seguro'], 'atacado = False\nif not atacado:\n    print("seguro")', 'not invierte el valor: not False es True, así que el bloque se ejecuta.', combinacion(requiereNodo('Si', 'Usa un if.'), requiereNo)),
+
+    /* ---- Mundo 5 · Hechizos con nombre (voz) ---- */
+    micro(80, 'voz', 'Tu primera función', 'def', 40, 'Define la función saludar() que muestre "Hola" y llámala.', ['Hola'], 'def saludar():\n    print("Hola")\n\nsaludar()', 'def crea una función; su cuerpo va con 4 espacios de sangría; se ejecuta al llamarla con saludar().', requiereFuncion('saludar', 0)),
+    micro(81, 'voz', 'Llama dos veces', 'llamadas', 40, 'Define grito() que muestre "Hey" y llámala dos veces.', ['Hey', 'Hey'], 'def grito():\n    print("Hey")\n\ngrito()\ngrito()', 'Definir la función no la ejecuta: cada llamada grito() la ejecuta una vez.', requiereFuncion('grito', 0)),
+    micro(82, 'voz', 'Función con parámetro', 'parámetro', 40, 'Define saluda(nombre) que muestre "Hola, " + nombre y llama a saluda("Ada").', ['Hola, Ada'], 'def saluda(nombre):\n    print("Hola, " + nombre)\n\nsaluda("Ada")', 'El parámetro nombre recibe el valor que pasas al llamar: en saluda("Ada"), nombre vale "Ada".', requiereFuncion('saluda', 1)),
+    micro(83, 'voz', 'return básico', 'return', 70, 'Define cinco() que devuelva 5 con return y muestra cinco().', ['5'], 'def cinco():\n    return 5\n\nprint(cinco())', 'return devuelve un valor a quien llamó a la función; puedes mostrarlo con print.', combinacion(requiereFuncion('cinco', 0), requiereNodo('Return', 'Usa return para devolver 5.'))),
+    micro(84, 'voz', 'Devuelve el triple', 'return *', 70, 'Define triple(n) que devuelva n * 3 y muestra triple(4).', ['12'], 'def triple(n):\n    return n * 3\n\nprint(triple(4))', 'La función debe servir para cualquier número: devuelve n * 3, no un resultado fijo.', requiereFuncion('triple', 1, [{ args: [0], esperado: 0 }, { args: [2], esperado: 6 }, { args: [7], esperado: 21 }])),
+    micro(85, 'voz', 'Dos parámetros, suma', 'def (a, b)', 70, 'Define sumar(a, b) que devuelva a + b y muestra sumar(4, 9).', ['13'], 'def sumar(a, b):\n    return a + b\n\nprint(sumar(4, 9))', 'Varios parámetros van separados por coma y se usan como variables dentro de la función.', requiereFuncion('sumar', 2, [{ args: [0, 0], esperado: 0 }, { args: [2, 5], esperado: 7 }, { args: [10, 10], esperado: 20 }])),
+    micro(86, 'voz', 'Resta de parámetros', 'def (a, b)', 70, 'Define restar(a, b) que devuelva a - b y muestra restar(10, 3).', ['7'], 'def restar(a, b):\n    return a - b\n\nprint(restar(10, 3))', 'El orden de los parámetros importa: restar(10, 3) es 10 - 3.', requiereFuncion('restar', 2, [{ args: [5, 2], esperado: 3 }, { args: [0, 4], esperado: -4 }])),
+    micro(87, 'voz', 'Texto en función', 'return texto', 110, 'Define presentar(nombre) que devuelva "Soy " + nombre y muestra presentar("Ada").', ['Soy Ada'], 'def presentar(nombre):\n    return "Soy " + nombre\n\nprint(presentar("Ada"))', 'La función puede devolver un texto construido con +.', requiereFuncion('presentar', 1, [{ args: ['Alan'], esperado: 'Soy Alan' }])),
+    micro(88, 'voz', 'Función que usa otra', 'composición', 110, 'Define doble(n) que devuelva n * 2 y diez(n) que devuelva doble(n) + 1; muestra diez(4).', ['9'], 'def doble(n):\n    return n * 2\n\ndef diez(n):\n    return doble(n) + 1\n\nprint(diez(4))', 'Una función puede llamar a otra ya definida y usar su resultado.', combinacion(requiereFuncion('doble', 1), requiereFuncion('diez', 1, [{ args: [0], esperado: 1 }, { args: [5], esperado: 11 }]))),
+    micro(89, 'voz', 'Varias operaciones', 'perímetro', 110, 'Define perimetro(lado) que devuelva lado * 4 y muestra perimetro(6).', ['24'], 'def perimetro(lado):\n    return lado * 4\n\nprint(perimetro(6))', 'Un cuadrado tiene 4 lados iguales: el perímetro es lado * 4.', requiereFuncion('perimetro', 1, [{ args: [1], esperado: 4 }, { args: [10], esperado: 40 }])),
+    micro(90, 'voz', 'Ficha con texto y número', 'str()', 110, 'Define ficha(nombre, nivel) que devuelva nombre + ": " + str(nivel) y muestra ficha("Ada", 3).', ['Ada: 3'], 'def ficha(nombre, nivel):\n    return nombre + ": " + str(nivel)\n\nprint(ficha("Ada", 3))', 'str(nivel) convierte el número a texto para unirlo con +.', requiereFuncion('ficha', 2, [{ args: ['Alan', 5], esperado: 'Alan: 5' }])),
+
+    /* ---- Mundo 6 · El poder de repetir (ritmo) ---- */
+    micro(91, 'ritmo', 'Repite con range', 'for', 40, 'Muestra "Hola" tres veces usando un bucle for con range(3).', ['Hola', 'Hola', 'Hola'], 'for i in range(3):\n    print("Hola")', 'range(3) genera 0, 1 y 2: el bloque del for se ejecuta 3 veces.', requiereNodo('Para', 'Usa un bucle for con range.')),
+    micro(92, 'ritmo', 'Cuenta del 0 al 2', 'range(3)', 40, 'Muestra los números 0, 1 y 2, uno por línea, con un for.', ['0', '1', '2'], 'for i in range(3):\n    print(i)', 'La variable i del bucle toma cada valor del range en cada vuelta.', requiereNodo('Para', 'Usa un bucle for.')),
+    micro(93, 'ritmo', 'Cuenta del 1 al 4', 'range(1, 5)', 70, 'Muestra los números del 1 al 4 con range(1, 5).', ['1', '2', '3', '4'], 'for i in range(1, 5):\n    print(i)', 'range(1, 5) empieza en 1 y se detiene antes de 5.', requiereNodo('Para', 'Usa un bucle for.')),
+    micro(94, 'ritmo', 'Suma con range', 'acumulador', 70, 'Suma 1 + 2 + 3 con un for y un acumulador total que empieza en 0; muestra el total.', ['6'], 'total = 0\nfor i in range(1, 4):\n    total += i\nprint(total)', 'total += i suma i al total en cada vuelta: 1 + 2 + 3 = 6.', combinacion(requiereNodo('Para', 'Usa un bucle for.'), requiereAsignarCompuesto('+='), requiereEnv({ total: 6 }))),
+    micro(95, 'ritmo', 'Muestra la lista', 'for lista', 70, 'Crea colores = ["rojo", "verde", "azul"] y recórrela con for mostrando cada color.', ['rojo', 'verde', 'azul'], 'colores = ["rojo", "verde", "azul"]\nfor color in colores:\n    print(color)', 'for color in colores recorre la lista: en cada vuelta color es el siguiente elemento.', requiereNodo('Para', 'Recorre la lista con un for.')),
+    micro(96, 'ritmo', 'Primer y último', 'índices', 70, 'Crea numeros = [4, 8, 15] y muestra el primero y el último con índices 0 y -1.', ['4', '15'], 'numeros = [4, 8, 15]\nprint(numeros[0])\nprint(numeros[-1])', 'El índice 0 es el primero; el índice -1 es el último.', requiereNodo('Indice', 'Accede con índices: numeros[0] y numeros[-1].')),
+    micro(97, 'ritmo', 'Cuenta atrás con while', 'while', 110, 'Declara n = 3 y muestra 3, 2, 1 con un bucle while.', ['3', '2', '1'], 'n = 3\nwhile n >= 1:\n    print(n)\n    n -= 1', 'Mientras n >= 1 se repite el bloque; n -= 1 acerca el final del bucle.', requiereNodo('Mientras', 'Usa un bucle while.')),
+    micro(98, 'ritmo', 'Solo los pares', 'for + if', 110, 'Muestra los números pares del 1 al 6 usando for, if y el operador %.', ['2', '4', '6'], 'for i in range(1, 7):\n    if i % 2 == 0:\n        print(i)', 'i % 2 == 0 es verdadero cuando i es par; el if imprime solo esos.', combinacion(requiereNodo('Para', 'Usa un for.'), requiereNodo('Si', 'Filtra con un if.'), requiereBinaria('%'))),
+    micro(99, 'ritmo', 'Longitud de lista', 'len()', 110, 'Crea frutas = ["pera", "uva", "kiwi", "higo"] y muestra cuántas hay con len().', ['4'], 'frutas = ["pera", "uva", "kiwi", "higo"]\nprint(len(frutas))', 'len(frutas) devuelve el número de elementos de la lista.', combinacion(requiereLlamada('len'), (ctx) => {
+      const frutas = ctx.entorno.obtener('frutas');
+      return Array.isArray(frutas) && frutas.length === 4 ? { ok: true } : { ok: false, detalle: 'Crea la lista frutas con 4 elementos.' };
+    })),
+
+    /* ---- Mundo 7 · Retos del oráculo (ritmo) ---- */
+    micro(100, 'ritmo', 'Operaciones combinadas', '( )', 70, 'Muestra 10 + 2 * 5 y después (10 + 2) * 5.', ['20', '60'], 'print(10 + 2 * 5)\nprint((10 + 2) * 5)', 'Sin paréntesis primero se multiplica (10 + 10 = 20); con paréntesis primero se suma (12 * 5 = 60).', requiereBinaria('+', '*')),
+    micro(101, 'ritmo', 'Variables y operaciones', 'precio * cantidad', 70, 'Declara precio = 12 y cantidad = 4; guarda total = precio * cantidad y muéstralo.', ['48'], 'precio = 12\ncantidad = 4\ntotal = precio * cantidad\nprint(total)', 'Las variables se combinan en una expresión: total = precio * cantidad.', combinacion(requiereBinaria('*'), requiereEnv({ precio: 12, cantidad: 4, total: 48 }))),
+    micro(102, 'ritmo', 'Condición y variable', 'if', 70, 'Declara vida = 30. Si vida > 0 muestra "sigue"; si no, "fin".', ['sigue'], 'vida = 30\nif vida > 0:\n    print("sigue")\nelse:\n    print("fin")', 'La condición usa una variable y decide qué mensaje mostrar.', combinacion(requiereNodo('Si', 'Usa un if.'), requiereEnv({ vida: 30 }))),
+    micro(103, 'ritmo', 'Función y condición', 'def + %', 70, 'Define es_par(n) que devuelva n % 2 == 0; muestra es_par(6) y es_par(7).', ['True', 'False'], 'def es_par(n):\n    return n % 2 == 0\n\nprint(es_par(6))\nprint(es_par(7))', 'Una comparación devuelve True o False, y return lo entrega a quien llamó.', requiereFuncion('es_par', 1, [{ args: [0], esperado: true }, { args: [3], esperado: false }])),
+    micro(104, 'ritmo', 'Bucle y condición', 'for + if', 110, 'Muestra los números impares del 1 al 5 usando for, if y %.', ['1', '3', '5'], 'for i in range(1, 6):\n    if i % 2 == 1:\n        print(i)', 'i % 2 == 1 es verdadero cuando i es impar.', combinacion(requiereNodo('Para', 'Usa un for.'), requiereNodo('Si', 'Usa un if.'), requiereBinaria('%'))),
+    micro(105, 'ritmo', 'Función con bucle', 'def + for + return', 110, 'Define contar_hasta(n) que sume de 1 a n con un for y lo devuelva; muestra contar_hasta(4).', ['10'], 'def contar_hasta(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total\n\nprint(contar_hasta(4))', 'Dentro de la función: acumula con += y devuelve el total con return; debe servir para cualquier n.', combinacion(requiereFuncion('contar_hasta', 1, [{ args: [1], esperado: 1 }, { args: [5], esperado: 15 }, { args: [0], esperado: 0 }]), requiereNodo('Para', 'Usa un bucle for.'))),
+    micro(106, 'ritmo', 'Lista filtrada', 'for + if + lista', 110, 'Crea numeros = [2, 5, 8, 11, 14] y muestra solo los mayores que 6.', ['8', '11', '14'], 'numeros = [2, 5, 8, 11, 14]\nfor n in numeros:\n    if n > 6:\n        print(n)', 'Recorre la lista y usa un if para imprimir solo los que cumplen la condición.', combinacion(requiereNodo('Para', 'Usa un for.'), requiereNodo('Si', 'Usa un if.'), requiereComparacion('>'))),
+    micro(107, 'ritmo', 'While y suma', 'while + +=', 110, 'Declara n = 4 y total = 0; con while suma n a total y baja n hasta 0; muestra total.', ['10'], 'n = 4\ntotal = 0\nwhile n > 0:\n    total += n\n    n -= 1\nprint(total)', 'El while repite mientras n > 0: acumula con += y decrementa n para terminar.', combinacion(requiereNodo('Mientras', 'Usa while.'), requiereAsignarCompuesto('+='), requiereEnv({ total: 10 }))),
+    micro(108, 'ritmo', 'Construir texto con bucle', '+= texto', 110, 'Empieza con resultado = "" y añade "x" tres veces con un for y +=; muestra resultado.', ['xxx'], 'resultado = ""\nfor i in range(3):\n    resultado += "x"\nprint(resultado)', 'El operador += también funciona con textos: resultado += "x" añade una x al final.', combinacion(requiereNodo('Para', 'Usa un for.'), requiereAsignarCompuesto('+='), requiereEnv({ resultado: 'xxx' }))),
+    micro(109, 'ritmo', 'Función y texto repetido', 'def + for', 110, 'Define repetir_texto(texto, veces) que devuelva texto repetido veces (con un for y +=) y muestra repetir_texto("ab", 3).', ['ababab'], 'def repetir_texto(texto, veces):\n    resultado = ""\n    for i in range(veces):\n        resultado += texto\n    return resultado\n\nprint(repetir_texto("ab", 3))', 'Recorre range(veces), acumula el texto con += y devuelve el resultado; debe servir para cualquier texto y cantidad.', requiereFuncion('repetir_texto', 2, [{ args: ['x', 0], esperado: '' }, { args: ['-', 2], esperado: '--' }])),
+    micro(110, 'ritmo', 'Diferencia absoluta', 'if + parámetros', 110, 'Define calcular(a, b) que devuelva la diferencia sin signo (el mayor menos el menor); muestra calcular(10, 4) y calcular(3, 9).', ['6', '6'], 'def calcular(a, b):\n    if a > b:\n        return a - b\n    return b - a\n\nprint(calcular(10, 4))\nprint(calcular(3, 9))', 'Con un if eliges qué resta hacer: si a > b, a - b; si no, b - a.', requiereFuncion('calcular', 2, [{ args: [5, 5], esperado: 0 }, { args: [0, 7], esperado: 7 }])),
+    micro(111, 'ritmo', 'Corte con break', 'break', 110, 'Muestra los números del 1 al 9 pero detente al llegar al 4 (sin mostrarlo).', ['1', '2', '3'], 'for i in range(1, 10):\n    if i == 4:\n        break\n    print(i)', 'break sale del bucle por completo en cuanto se ejecuta.', combinacion(requiereNodo('Para', 'Usa un for.'), requiereNodo('Break', 'Usa break para cortar el bucle.'))),
+  ];
+
+  for (const mision of MICRO_MISIONES) NIVELES.push(mision);
+
   global.NIVELES = NIVELES;
 })(typeof window !== 'undefined' ? window : globalThis);

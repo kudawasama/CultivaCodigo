@@ -1,6 +1,6 @@
 # Plan de desarrollo — Pre-alfa de CultivaCódigo
 
-> Estado: **pre-alfa jugable** · 7 mundos RPG · 47 misiones (+ 5 retos de granja) · demo en https://kudawasama.github.io/CultivaCodigo/
+> Estado: **pre-alfa jugable** · 7 mundos RPG · 111 misiones (14 + prueba final por mundo; + 5 retos de granja) · demo en https://kudawasama.github.io/CultivaCodigo/
 > Este documento ordena todo lo que falta para considerar la pre-alfa «cerrada» y lista para una beta.
 > Al final está el sprint sugerido para empezar.
 
@@ -13,7 +13,7 @@
 - [x] Currículo: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (varios parámetros, composición), `str()`/`int()`, bucles `for`/`while`, `break`/`continue`, listas/índices/`len()`, asignación aumentada (`+=`…), retos mixtos y jefe final.
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (209 pruebas), `tests/server.test.js` (19) y `tests/e2e.js` (18 comprobaciones en Chrome headless) + lint propio (`scripts/lint.js`); CI ejecuta `npm run check` (lint + tests + E2E) con Node 22.
+- [x] Tests automatizados en `tests/run.js` (283 pruebas), `tests/server.test.js` (19) y `tests/e2e.js` (18 comprobaciones en Chrome headless) + lint propio (`scripts/lint.js`); CI ejecuta `npm run check` (lint + tests + E2E) con Node 22.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -76,11 +76,11 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 ## Fase 4 — RPG y motivación
 
 - [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno, Auto-sangría, Chispa extra, bonus de XP por rama/Mochila y **Autocompletado** (último del árbol). También tema claro/oscuro y mascota «Brote». Falta solo deshacer.
-- [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con los 7 mundos y sus 47 misiones (bloqueo por nivel mínimo y por prueba final) y mapa propio del modo Granja (5 retos).
+- [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con los 7 mundos y sus 111 misiones (bloqueo por nivel mínimo y por prueba final) y mapa propio del modo Granja (5 retos).
 - [x] **4.3 Sonido y animaciones**: efectos sintetizados con Web Audio (exito, error, nivel, talento, insignia), botón Sonido sí/no persistido; transiciones suaves respetando `prefers-reduced-motion`.
 - [x] **4.4 Insignias/logros**: 10 insignias (primer hechizo, practicante, coleccionista, 3 jefes de bloque, oráculo vencido, granjero, cosecha maestra, leyenda) con reclamo automático y panel en Talentos.
 - [x] **4.6 Tema claro/oscuro y mascota**: botón Tema persistido (`data-theme="light"`), mascota «Brote» con mensajes según el evento y consola redundante eliminada.
-- [ ] **4.5 Balance**: revisar XP y rangos con el currículo ampliado.
+- [x] **4.5 Balance**: XP por dificultad (40/70/110/200, 14 415 XP base), 111 misiones únicas y compuertas de nivel por mundo (1/3/4/5/6/7/8) para practicar antes de avanzar.
 
 **Hecho cuando:** existen al menos 3 habilidades desbloqueables que se usan de verdad dentro del juego.
 
@@ -161,7 +161,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 ## Definición de «pre-alfa terminada»
 
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
-- [x] Tests automatizados en CI (209 núcleo + 19 servidor + 18 E2E) y lint sin dependencias.
+- [x] Tests automatizados en CI (283 núcleo + 19 servidor + 18 E2E) y lint sin dependencias.
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [x] Modo granja jugable (5 retos con canvas).
 - [x] Al menos 3 habilidades RPG usables (Revisor, Cuaderno, Auto-sangría, Chispa extra, bonos de XP).

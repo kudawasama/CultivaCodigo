@@ -273,8 +273,8 @@ grupo('Intérprete — errores con pista', () => {
  * ===================================================================== */
 
 grupo('Niveles — estructura', () => {
-  prueba('47 misiones con ids únicos y todas asignadas a un mundo', () => {
-    assert.strictEqual(NIVELES.length, 47);
+  prueba('111 misiones con ids únicos y todas asignadas a un mundo', () => {
+    assert.strictEqual(NIVELES.length, 111);
     const ids = NIVELES.map((n) => n.id);
     assert.strictEqual(new Set(ids).size, ids.length);
     const enMundos = MUNDOS.flatMap((m) => m.misiones.map((x) => x.id));
@@ -314,9 +314,9 @@ grupo('Niveles — estructura', () => {
     }
   });
 
-  prueba('XP base total de las 47 misiones', () => {
+  prueba('XP base total de las 111 misiones', () => {
     const total = NIVELES.reduce((s, n) => s + n.xp, 0);
-    assert.strictEqual(total, 9355);
+    assert.strictEqual(total, 14415);
   });
 });
 
@@ -332,11 +332,13 @@ grupo('Mundos — compuertas, orden y práctica', () => {
     assert.ok(MUNDOS[0].misiones.some((m) => m.opcional), 'práctica opcional en Mundo 1');
   });
 
-  prueba('Mundo 1 tiene 14 misiones + la 15.ª prueba final', () => {
-    const obligatorias = MUNDOS[0].misiones.filter((m) => !m.opcional);
-    assert.strictEqual(obligatorias.length, 15);
-    assert.strictEqual(obligatorias[obligatorias.length - 1].dificultad, 'prueba');
-    assert.ok(obligatorias.slice(0, 14).every((m) => m.dificultad !== 'prueba'));
+  prueba('todos los mundos tienen 14 misiones + la 15.ª prueba final', () => {
+    for (const mundo of MUNDOS) {
+      const obligatorias = mundo.misiones.filter((m) => !m.opcional);
+      assert.strictEqual(obligatorias.length, 15, mundo.id);
+      assert.strictEqual(obligatorias[14].dificultad, 'prueba', mundo.id);
+      assert.ok(obligatorias.slice(0, 14).every((m) => m.dificultad !== 'prueba'), mundo.id);
+    }
   });
 
   prueba('una misión se desbloquea en orden dentro del mundo', () => {
@@ -455,6 +457,16 @@ grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
     [41, () => ({ codigo: 'numero = 7\nprint("impar")\nprint("entre 1 y 9")\nprint("listo")', fragmento: 'if' })],
     [46, () => ({ codigo: 'def eco(texto, veces):\n    print(texto)\neco("Hola", 3)', fragmento: 'for' })],
     [47, () => ({ codigo: 'numeros = [3, 5, 7, 10]\ndef suma_lista(lista):\n    total = 10\n    for x in lista:\n        total = total\n    return total\nprint(suma_lista(numeros))', fragmento: 'Debe funcionar para cualquier valor' })],
+    [48, () => ({ codigo: 'print(13)', fragmento: 'operador' })],
+    [68, () => ({ codigo: 'print("mayor")', fragmento: 'if' })],
+    [80, () => ({ codigo: 'print("Hola")', fragmento: 'función saludar' })],
+    [84, () => ({ codigo: 'def triple(n):\n    return 12\nprint(triple(4))', fragmento: 'Debe funcionar para cualquier valor' })],
+    [85, () => ({ codigo: 'def sumar(a, b):\n    return 13\nprint(sumar(4, 9))', fragmento: 'Debe funcionar para cualquier valor' })],
+    [91, () => ({ codigo: 'print("Hola")\nprint("Hola")\nprint("Hola")', fragmento: 'bucle for' })],
+    [99, () => ({ codigo: 'frutas = ["pera", "uva", "kiwi", "higo"]\nprint(4)', fragmento: 'len' })],
+    [103, () => ({ codigo: 'def es_par(n):\n    return True\nprint(es_par(6))\nprint(es_par(7))', fragmento: 'Tu programa mostró' })],
+    [106, () => ({ codigo: 'numeros = [2, 5, 8, 11, 14]\nfor n in numeros:\n    print(n)', fragmento: 'Tu programa mostró' })],
+    [107, () => ({ codigo: 'n = 4\ntotal = 0\nwhile n > 0:\n    total = total + n\n    n = n - 1\nprint(total)', fragmento: '+=' })],
   ];
 
   for (const [id, construir] of trampas) {

@@ -257,7 +257,7 @@ async function main() {
       q('pestana-mapa').click();
       return { bloques: document.querySelectorAll('#vista-mapa .bloque').length, nodos: document.querySelectorAll('#vista-mapa .mapa-nodo').length };
     })()`);
-    comprobar('mapa: 7 mundos y 47 misiones', mapa.bloques === 7 && mapa.nodos === 47, JSON.stringify(mapa));
+    comprobar('mapa: 7 mundos y 111 misiones', mapa.bloques === 7 && mapa.nodos === 111, JSON.stringify(mapa));
 
     comprobar('sin errores JS en la página', erroresPagina.length === 0, erroresPagina.join(' | '));
   } catch (error) {

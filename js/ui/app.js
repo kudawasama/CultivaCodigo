@@ -557,7 +557,7 @@
     if (mismoCodigo) {
       const nota = document.createElement('p');
       nota.className = 'resultado-detalle';
-      nota.textContent = config.notaMismoCodigo || 'Para volver a ganar XP en este mismo ejercicio cambia tu código (y que siga siendo correcto), o pulsa «Otro ejercicio» para recibir una variante nueva del mismo nivel.';
+      nota.textContent = config.notaMismoCodigo || 'Este ejercicio ya te dio XP con este mismo código. Las misiones son únicas: la XP de cada una se gana una sola vez.';
       el.resultado.appendChild(nota);
     }
 
@@ -920,7 +920,7 @@
           ? `✔ ¡Nivel completado! +${info.xpGanada} XP`
           : `✔ ¡Objetivo cumplido! +${info.xpGanada} XP`;
       } else {
-        aviso = '✔ Correcto, pero sin XP nueva: este ejercicio ya te dio XP con este mismo código. Cámbialo o pide «Otro ejercicio».';
+        aviso = '✔ Correcto, pero sin XP nueva: este ejercicio ya te dio XP con este mismo código.';
       }
       if (info.puntosGanados > 0) {
         aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
