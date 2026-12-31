@@ -38,6 +38,12 @@
       descripcion: 'Varios parámetros, composición, str()/int() y jefe de bloque',
       niveles: [18, 19, 20, 21],
     },
+    {
+      id: 'mixtos',
+      nombre: 'Bloque 6 · Retos mixtos y jefe final',
+      descripcion: 'Funciones + listas + if, lógica or + acumulador +=, while y jefe final',
+      niveles: [22, 23, 24],
+    },
   ];
 
   function crearNodo(opciones) {

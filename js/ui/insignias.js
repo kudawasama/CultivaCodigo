@@ -68,6 +68,13 @@
       comprobar: (e) => Array.isArray(e.completados) && e.completados.includes(21),
     },
     {
+      id: 'oraculo-vencido',
+      nombre: 'Oráculo vencido',
+      runa: 'J4',
+      descripcion: 'Supera al jefe final (nivel 24).',
+      comprobar: (e) => Array.isArray(e.completados) && e.completados.includes(24),
+    },
+    {
       id: 'leyenda',
       nombre: 'Leyenda del Código',
       runa: '12',

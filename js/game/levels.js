@@ -1304,6 +1304,213 @@
         };
       },
     },
+
+    {
+      id: 22,
+      titulo: 'Reto mixto: contar mayores',
+      concepto: 'Función + lista + if',
+      etiqueta: 'def + for + if',
+      xp: 450,
+      rama: 'voz',
+      explicacion: [
+        'Primer reto mixto: junta lo aprendido de funciones, listas, bucles y condiciones en un solo programa.',
+        'La función contar_mayores(lista, limite) recibe dos parámetros: una lista de números y un número límite. Dentro recorre la lista con for y, por cada elemento, comprueba con if si es mayor que el límite.',
+        'Necesitas un contador: empieza en total = 0 y, cada vez que un número cumpla la condición, súmale 1 con total = total + 1. Al terminar el bucle, return total devuelve la cuenta.',
+        'Fíjate en que la comparación debe ser estricta (numero > limite): si usas >= contarías también los iguales al límite y la función fallaría en las pruebas con otros valores.',
+        'Al final crea la lista numeros con los valores del enunciado, llama a contar_mayores(numeros, límite) y muestra el resultado con print(...).',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const numeros = [];
+        while (numeros.length < 6) {
+          const n = rng.entero(1, 40);
+          if (!numeros.includes(n)) numeros.push(n);
+        }
+        const limite = rng.entero(10, 30);
+        const cuenta = numeros.filter((n) => n > limite).length;
+        const esperado = [String(cuenta)];
+        const listaTexto = numeros.join(', ');
+        const codigo = [
+          `numeros = [${listaTexto}]`,
+          '',
+          'def contar_mayores(lista, limite):',
+          '    total = 0',
+          '    for numero in lista:',
+          '        if numero > limite:',
+          '            total = total + 1',
+          '    return total',
+          '',
+          `print(contar_mayores(numeros, ${limite}))`,
+        ].join('\n');
+        return {
+          semilla,
+          datos: { numeros, limite, cuenta },
+          historia: `Reto mixto: crea la lista numeros = [${listaTexto}]. Define contar_mayores(lista, limite) que recorra la lista y devuelva cuántos números son estrictamente mayores que limite. Después muestra contar_mayores(numeros, ${limite}).`,
+          objetivoTexto: `La pantalla debe mostrar ${cuenta}, usando una función contar_mayores(lista, limite) con for e if.`,
+          esperado,
+          pistas: [
+            { texto: 'Solución: contador a 0, for sobre la lista, un if con numero > limite que sume 1 al contador y return al final.', codigo },
+            { texto: `Pruébala mentalmente: de [${listaTexto}], ¿cuántos son mayores que ${limite}? La función debe dar ${cuenta} con esos números y también funcionar con cualquier otra lista.` },
+          ],
+          codigoInicial: `# Reto mixto: define contar_mayores(lista, limite) y muestra contar_mayores([${listaTexto}], ${limite}).\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const numerosEnv = ctx.entorno.obtener('numeros');
+            if (!Array.isArray(numerosEnv) || numerosEnv.length !== 6) {
+              return { ok: false, detalle: `Crea la lista numeros con exactamente los 6 valores: [${listaTexto}].` };
+            }
+            const funcion = ctx.entorno.obtener('contar_mayores');
+            if (!global.Interpreter.esFuncion(funcion)) {
+              return { ok: false, detalle: 'Define la función contar_mayores(lista, limite) con «def».' };
+            }
+            if (global.Interpreter.parametrosDe(funcion).length !== 2) {
+              return { ok: false, detalle: 'La función contar_mayores debe recibir dos parámetros: contar_mayores(lista, limite).' };
+            }
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Para')) return { ok: false, detalle: 'Recorre la lista con un bucle for dentro de la función.' };
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Si')) return { ok: false, detalle: 'Comprueba cada número con un if dentro del bucle.' };
+            if (!astTieneComparacion(ctx.ast, '>')) return { ok: false, detalle: 'Compara cada número con el límite usando >.' };
+            const ocultos = probarFuncion(ctx.entorno, 'contar_mayores', [
+              { args: [[], 5], esperado: 0 },
+              { args: [[1, 9], 5], esperado: 1 },
+              { args: [[6, 7, 8], 5], esperado: 3 },
+              { args: [[5, 5, 5], 5], esperado: 0 },
+              { args: [[10, 20, 30], 15], esperado: 2 },
+            ]);
+            if (!ocultos.ok) return ocultos;
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
+
+    {
+      id: 23,
+      titulo: 'Reto mixto: fin de semana',
+      concepto: 'Lógica or y acumulador +=',
+      etiqueta: 'or · +=',
+      xp: 475,
+      rama: 'mente',
+      explicacion: [
+        'Este reto combina listas, bucles for, condiciones y dos herramientas nuevas: el operador lógico or y la asignación con +=.',
+        'or («o») es verdadero si se cumple al menos una de las dos condiciones: dia == "sábado" or dia == "domingo" se cumple en sábado y también en domingo.',
+        '+= es un atajo para acumular: total += 1 hace lo mismo que total = total + 1. Suma el valor de la derecha a la variable de la izquierda y guarda el resultado en ella. También funciona con textos: saludo += "!" añade un signo.',
+        'Para contar: empieza con findes = 0; dentro del for, si el día cumple la condición unida con or, haz findes += 1. Al terminar el bucle, print(findes) muestra el total.',
+        'Este reto pide usar tanto or como +=: si usas dos if separados sin or o escribes findes = findes + 1, el verificador te lo recordará.',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const pool = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+        const dias = rng.varios(pool, 5);
+        const findes = dias.filter((d) => d === 'sábado' || d === 'domingo').length;
+        const esperado = [String(findes)];
+        const listaTexto = dias.map((d) => `"${d}"`).join(', ');
+        const codigo = [
+          `dias = [${listaTexto}]`,
+          'findes = 0',
+          '',
+          'for dia in dias:',
+          '    if dia == "sábado" or dia == "domingo":',
+          '        findes += 1',
+          '',
+          'print(findes)',
+        ].join('\n');
+        return {
+          semilla,
+          datos: { dias, findes },
+          historia: `Reto mixto: crea la lista dias con estos textos exactos: ${listaTexto}. Recórrela con for y cuenta cuántos días son fin de semana («sábado» o «domingo») usando or y el acumulador +=. Muestra el total.`,
+          objetivoTexto: `La pantalla debe mostrar ${findes}, usando la lista dias, un bucle for, el operador or y +=.`,
+          esperado,
+          pistas: [
+            { texto: 'Solución: lista con los días, contador findes = 0, for, if con or y findes += 1, y print al final.', codigo },
+            { texto: `Cuenta a mano: de [${listaTexto}], ¿cuántos son sábado o domingo? Debe dar ${findes}. Prueba a cambiar la lista y verás que el bucle se adapta.` },
+          ],
+          codigoInicial: `# Reto mixto: crea dias = [${listaTexto}] y cuenta los fines de semana con or y +=.\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const diasEnv = ctx.entorno.obtener('dias');
+            if (!Array.isArray(diasEnv) || diasEnv.length !== 5) {
+              return { ok: false, detalle: `Crea la lista dias con exactamente los 5 textos: [${listaTexto}].` };
+            }
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Logico' && nodo.op === 'or')) {
+              return { ok: false, detalle: 'Usa el operador or para unir las dos condiciones (sábado o domingo).' };
+            }
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'AsignarCompuesto' && nodo.op === '+=')) {
+              return { ok: false, detalle: 'Usa el acumulador += para sumar los días de fin de semana (findes += 1).' };
+            }
+            const findesEnv = ctx.entorno.obtener('findes');
+            if (findesEnv !== findes) {
+              return { ok: false, detalle: `La variable findes debe terminar valiendo ${findes} y vale ${findesEnv === undefined ? 'nada (no declarada)' : findesEnv}.` };
+            }
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
+
+    {
+      id: 24,
+      titulo: 'Jefe final: El Oráculo del Código',
+      concepto: 'Jefe final · Funciones, while y +=',
+      etiqueta: '¡JEFE FINAL!',
+      xp: 500,
+      rama: 'ritmo',
+      explicacion: [
+        'Último desafío de la pre-alfa: mezcla funciones, bucle while, acumulador +=, return y conversión a texto con str().',
+        'Define suma_hasta(n): debe devolver la suma de todos los números del 1 al n. Empieza total = 0 e i = 1; con un while i <= n suma i a total (total += i) y aumenta i (i += 1) en cada vuelta.',
+        'Cuando i supera a n el while termina y return total entrega la suma. Comprueba: suma_hasta(3) = 1 + 2 + 3 = 6. Si n es 0, el while no entra y devuelve 0.',
+        'La función debe funcionar para cualquier n, no solo para el del enunciado: el verificador la prueba con varios valores ocultos.',
+        'Al final muestra el resultado con el texto «Suma: » unido con str(): print("Suma: " + str(suma_hasta(N))).',
+      ],
+      generar(semilla) {
+        const rng = crearRng(semilla);
+        const n = rng.entero(4, 12);
+        const total = (n * (n + 1)) / 2;
+        const esperado = [`Suma: ${total}`];
+        const codigo = [
+          'def suma_hasta(n):',
+          '    total = 0',
+          '    i = 1',
+          '    while i <= n:',
+          '        total += i',
+          '        i += 1',
+          '    return total',
+          '',
+          `print("Suma: " + str(suma_hasta(${n})))`,
+        ].join('\n');
+        return {
+          semilla,
+          datos: { n, total },
+          historia: `JEFE FINAL: el Oráculo del Código te desafía. Define suma_hasta(n) que devuelva la suma de 1 a n usando while y +=. Después muestra «Suma: » seguido de suma_hasta(${n}) convertido con str().`,
+          objetivoTexto: `La pantalla debe mostrar «Suma: ${total}», usando una función suma_hasta con while, +=, return y str().`,
+          esperado,
+          pistas: [
+            { texto: 'Solución del jefe: total = 0, i = 1, while i <= n con total += i e i += 1, return total y print con str().', codigo },
+            { texto: `Comprobación: 1 + 2 + ... + ${n} = ${total}. Si n es 0 el while no entra y suma_hasta(0) devuelve 0; el verificador prueba también esos casos.` },
+          ],
+          codigoInicial: `# JEFE FINAL\n# Define suma_hasta(n) con while y +=, y muestra "Suma: " + str(suma_hasta(${n})).\n`,
+          ejemplo: codigo,
+          verificar(ctx) {
+            const funcion = ctx.entorno.obtener('suma_hasta');
+            if (!global.Interpreter.esFuncion(funcion)) return { ok: false, detalle: 'Define la función suma_hasta(n) con «def».' };
+            if (global.Interpreter.parametrosDe(funcion).length !== 1) return { ok: false, detalle: 'La función suma_hasta debe recibir un solo parámetro: suma_hasta(n).' };
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Mientras')) return { ok: false, detalle: 'Usa un bucle while dentro de la función.' };
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'AsignarCompuesto' && nodo.op === '+=')) return { ok: false, detalle: 'Usa la asignación += para acumular (total += i) y avanzar (i += 1).' };
+            if (!astTiene(ctx.ast, (nodo) => nodo.tipo === 'Return')) return { ok: false, detalle: 'La función debe devolver el total con return.' };
+            const usaStr = astTiene(ctx.ast, (nodo) => nodo.tipo === 'Llamada' && nodo.funcion && nodo.funcion.tipo === 'Nombre' && nodo.funcion.nombre === 'str');
+            if (!usaStr) return { ok: false, detalle: 'Convierte el resultado a texto con str() para unirlo a «Suma: ».' };
+            const ocultos = probarFuncion(ctx.entorno, 'suma_hasta', [
+              { args: [0], esperado: 0 },
+              { args: [1], esperado: 1 },
+              { args: [5], esperado: 15 },
+              { args: [10], esperado: 55 },
+              { args: [12], esperado: 78 },
+            ]);
+            if (!ocultos.ok) return ocultos;
+            return compararSalida(ctx.lineas, esperado);
+          },
+        };
+      },
+    },
   ];
 
   global.NIVELES = NIVELES;

@@ -15,7 +15,7 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 
 ## Qué incluye esta pre-alfa
 
-- **21 niveles** con progresión de fundamentos:
+- **24 niveles** con progresión de fundamentos:
   1. Operaciones básicas (`print`, `+`, `-`)
   2. Orden de las operaciones (`*` y paréntesis)
   3. Hola, mundo (textos entre comillas y concatenación con `+`)
@@ -37,6 +37,9 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
   19. Funciones que llaman a funciones (`doble(doble(n))`)
   20. Convertir tipos: `str()` e `int()`
   21. Jefe de bloque: El Hechicero de las Funciones (función con dos parámetros + `//` + `str()`)
+  22. Reto mixto: contar mayores (función + lista + `for` + `if`, con casos ocultos)
+  23. Reto mixto: fin de semana (lógica `or` + acumulador `+=` + lista)
+  24. Jefe final: El Oráculo del Código (`while` + `+=` + `return` + `str()`, con casos ocultos)
 - **Evaluación por salida + AST**: la «pantalla» compara la salida con la esperada y, además, el verificador inspecciona el **árbol sintáctico** del programa para exigir el «cómo» sin regex: operaciones reales (`+`, `-`, `*`, paréntesis, `//`, `%`, `**`), variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not`, funciones con parámetros, `return` y llamadas a `str()`/`int()`. Las funciones se prueban además con **argumentos ocultos** (no vale devolver el resultado fijo del ejemplo) y en la granja se exige el estado final exacto (sin bloques sobrantes ni parcelas sin cosechar).
 - **Intérprete propio** de un subconjunto de Python (`js/interpreter.js`): sin dependencias externas, con límite de instrucciones (anti bucles infinitos) y errores amigables en español con línea.
 - **Keywords nativos en inglés** (`def`, `if`, `elif`, `else`, `for`, `in`, `while`, `return`…), resaltados en el editor (keywords azul, textos verde, números naranja, comentarios gris).
@@ -44,15 +47,15 @@ Demo publicada: https://kudawasama.github.io/CultivaCodigo/
 - **Ejercicios aleatorios por nivel (infinitos)**: cada concepto genera variantes con otros números, nombres, listas u horas (deterministas por semilla). Botón «Otro ejercicio de este nivel» en la misión y en el resultado; el botón de nivel ya superado también sortea una variante nueva.
 - **Regla de XP por ejercicio**: resolver el **mismo ejercicio con el mismo código** no vuelve a dar XP; si **cambias el código** (y sigue siendo correcto) o pides **otro ejercicio**, vuelves a ganar XP. El registro guarda por ejercicio la mejor marca y el último código que dio XP.
 - **Pistas con solución cargable**: la primera pista de cada nivel trae un programa completo con botón «Usar este código» (reemplaza el editor); la segunda explica el porqué.
-- **Progresión por experiencia (no por ejercicio)**: cada ejercicio da XP base (50–500) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código.
+- **Progresión por experiencia (no por ejercicio)**: cada ejercicio da XP base (50–500) y el **nivel de jugador** sube con una curva propia (100, 300, 600, 1000, 1500… XP). Títulos por nivel: Aprendiz, Iniciado, Conjurador, Tejedor de Lógica, Arquitecto del Código, Sabio de Operadores, Maestro del Código, Leyenda del Código. Asignación aumentada (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`) soportada por el intérprete y practicada en los retos mixtos.
 - **Chispas y XP en riesgo (ganar/perder)**: cada reto empieza con 3 chispas (4 con el talento «Chispa extra»). Cada ejecución fallida gasta una y reduce la XP en juego (×1.00 → ×0.83 → ×0.67 → ×0.50). Sin chispas se pulsa «Reintentar»: recuperas las chispas pero la XP del reto queda a la mitad. Repetir un reto superado solo paga si mejoras tu marca.
 - **Puntos de talento y árbol único**: cada nivel de jugador da 1 punto para comprar talentos únicos (10 en 4 ramas: Manos, Mente, Ritmo, Voz): bonus de XP por rama, Mochila, **Revisor** (detecta despistes antes de ejecutar sin gastar chispa), **Chispa extra**, **Auto-sangría** (auto-indentado tras `:`), **Cuaderno** (pista extra con consejo y ejemplo) y **Autocompletado** (último del árbol, 2 puntos: sugerencias simples de palabras clave, funciones del juego y tus propios nombres; Tab/Enter acepta, flechas eligen, Esc cierra; solo completa palabras, no resuelve el ejercicio). Los talentos no se repiten y no alcanzan los puntos para comprarlos todos.
 - **Persistencia local** en `localStorage` (versión 5: XP, completados, talentos comprados, variante por nivel, registro por ejercicio, código por nivel, modo activo, progreso de la granja, sonido e insignias; migra desde v4 y v3).
 - **Cuentas y progreso en servidor (opcional)**: registro/login, sesión con token (hash SHA-256 en servidor, contraseñas con `scrypt`), sincronización del progreso entre dispositivos y modo local si no hay servidor. La demo estática de GitHub Pages funciona sin cuentas; para usarlas hay que ejecutar el servidor incluido (ver abajo).
 - **PWA / offline**: `manifest.webmanifest`, iconos PNG/SVG y service worker (`sw.js`) que precarga el shell; navegación red-primero con respaldo en caché, estáticos caché-primero y la API nunca se cachea. Instalable y jugable sin conexión (se registra en https/localhost).
 - **Accesibilidad y móvil**: pestañas navegables con flechas/`Home`/`End`, `Esc` sale del editor, diálogo nativo de cuenta, foco visible, `aria-keyshortcuts` en Ejecutar, y en móvil inputs a 16 px (sin zoom en iOS), objetivos táctiles de 44 px y **botón Ejecutar flotante** (visible solo en ≤900 px y oculto fuera de la pestaña Jugar). El canvas de la granja respeta el **tema claro/oscuro** y el `theme-color` del navegador se actualiza con el tema.
-- **Modo Granja (Fase 5)**: escenario 2D en canvas con 5 retos propios (tierra, siembra y riego, turnos y cosecha, granja automática y jefe) usando la API `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()` y `cosechar(x, y)`. Selector de modo (Fundamentos / Granja) en la cabecera; comparte editor, chispas, pistas, XP y talentos.
-- **RPG (Fase 4)**: **sonido** sintetizado con Web Audio (sin archivos; botón Sonido sí/no persistido), **mapa de aventura** por 5 bloques temáticos (pestaña Mapa; en modo Granja muestra sus 5 retos), **insignias** (9 logros que se reclaman solos y se muestran en Talentos), **tema claro/oscuro** (botón Tema, persistido) y **mascota «Brote»** que reacciona a aciertos, fallos, pistas, talentos y cambios de modo.
+- **Modo Granja (Fase 5)**: escenario 2D en canvas con 5 retos propios **con variantes aleatorias** (tierra, siembra y riego, turnos y cosecha, granja automática y jefe; botón «Otro reto de la granja») usando la API `poner(x, y, tipo)`, `estado(x, y)`, `pasar_turno()` y `cosechar(x, y)`. Selector de modo (Fundamentos / Granja) en la cabecera; comparte editor, chispas, pistas, XP y talentos.
+- **RPG (Fase 4)**: **sonido** sintetizado con Web Audio (sin archivos; botón Sonido sí/no persistido), **mapa de aventura** por 5 bloques temáticos (pestaña Mapa; en modo Granja muestra sus 5 retos), **insignias** (10 logros que se reclaman solos y se muestran en Talentos), **tema claro/oscuro** (botón Tema, persistido) y **mascota «Brote»** que reacciona a aciertos, fallos, pistas, talentos y cambios de modo.
 - **Sin consola redundante**: la salida de `print` vive en «Tu pantalla» y los errores/avisos junto al botón Ejecutar.
 - **Respaldo de progreso**: botones «Exportar progreso» / «Importar progreso» en el pie (archivo JSON con metadatos; acepta paquetes o progreso suelto y migra desde v3/v4; pide confirmación antes de reemplazar).
 - **Licencia MIT** (`LICENSE`), guía de contribución (`CONTRIBUTING.md`) y ADR del lenguaje (`docs/adr/0001-interprete-propio.md`).
@@ -89,7 +92,7 @@ npm test
 # equivale a: node tests/run.js && node tests/server.test.js
 ```
 
-- `tests/run.js`: **151 pruebas** de núcleo (intérprete, progresión, 21 niveles × 8 variantes, trampas con casos ocultos, 5 retos del modo Granja, insignias y respaldo de progreso).
+- `tests/run.js`: **167 pruebas** de núcleo (intérprete con `+=`, progresión, 24 niveles × 8 variantes, trampas con casos ocultos, 5 retos de Granja × 8 variantes, insignias y respaldo de progreso).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
 
 Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.

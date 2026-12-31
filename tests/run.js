@@ -114,6 +114,21 @@ grupo('Intérprete — variables y condicionales', () => {
   prueba('asignación y reutilización', () => {
     assert.deepStrictEqual(lineas('a = 5\nb = 3\nprint(a * b)'), ['15']);
   });
+  prueba('asignación aumentada (+=, -=, *=, /=, //=, %=)', () => {
+    assert.deepStrictEqual(lineas('x = 5\nx += 3\nprint(x)'), ['8']);
+    assert.deepStrictEqual(lineas('x = 10\nx -= 2\nx *= 3\nprint(x)'), ['24']);
+    assert.deepStrictEqual(lineas('x = 9\nx //= 2\nprint(x)'), ['4']);
+    assert.deepStrictEqual(lineas('x = 10\nx %= 3\nprint(x)'), ['1']);
+    assert.deepStrictEqual(lineas('x = 9\nx /= 2\nprint(x)'), ['4.5']);
+    assert.deepStrictEqual(lineas('s = "ho"\ns += "la"\nprint(s)'), ['hola']);
+  });
+
+  prueba('+= sobre variable inexistente da error con pista', () => {
+    const e = errorDe('y += 1');
+    assert.ok(/No existe «y»/.test(e.message), e.message);
+    assert.ok(/\+=/.test(e.message), e.message);
+  });
+
   prueba('asignación en cadena dentro de función es local', () => {
     const codigo = 'x = 10\ndef f():\n    x = 1\n    return x\nprint(f(), x)';
     assert.deepStrictEqual(lineas(codigo), ['1 10']);
@@ -256,8 +271,8 @@ grupo('Intérprete — errores con pista', () => {
  * ===================================================================== */
 
 grupo('Niveles — estructura', () => {
-  prueba('21 niveles con ids consecutivos', () => {
-    assert.strictEqual(NIVELES.length, 21);
+  prueba('24 niveles con ids consecutivos', () => {
+    assert.strictEqual(NIVELES.length, 24);
     NIVELES.forEach((n, i) => assert.strictEqual(n.id, i + 1));
   });
 
@@ -282,9 +297,9 @@ grupo('Niveles — estructura', () => {
     }
   });
 
-  prueba('XP base total de los 21 retos', () => {
+  prueba('XP base total de los 24 retos', () => {
     const total = NIVELES.reduce((s, n) => s + n.xp, 0);
-    assert.strictEqual(total, 5800);
+    assert.strictEqual(total, 7225);
   });
 });
 
@@ -356,6 +371,11 @@ grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
     [18, (v) => ({ codigo: `def area(base, altura):\n    return ${v.datos.superficie}\nprint(area(${v.datos.base}, ${v.datos.altura}))`, fragmento: 'Debe funcionar para cualquier valor' })],
     [19, (v) => ({ codigo: `def doble(n):\n    return ${v.datos.k * 2}\ndef cuadruple(n):\n    return doble(doble(n))\nprint(cuadruple(${v.datos.k}))`, fragmento: 'Debe funcionar para cualquier valor' })],
     [21, (v) => ({ codigo: `def total_con_iva(precio, iva):\n    return ${v.datos.total} + 0 * 0 // 1\nprint("Total con IVA: " + str(total_con_iva(${v.datos.precio}, ${v.datos.iva})))`, fragmento: 'Debe funcionar para cualquier valor' })],
+    [22, (v) => ({ codigo: `numeros = [${v.datos.numeros.join(', ')}]\ndef contar_mayores(lista, limite):\n    total = ${v.esperado[0]}\n    for x in lista:\n        if x > limite:\n            total = total\n    return total\nprint(contar_mayores(numeros, ${v.datos.limite}))`, fragmento: 'Debe funcionar para cualquier valor' })],
+    [23, (v) => ({ codigo: `dias = [${v.datos.dias.map((d) => '"' + d + '"').join(', ')}]\nfindes = 0\nfor dia in dias:\n    if dia == "sábado":\n        findes += 1\n    if dia == "domingo":\n        findes += 1\nprint(findes)`, fragmento: 'or' })],
+    [23, (v) => ({ codigo: `dias = [${v.datos.dias.map((d) => '"' + d + '"').join(', ')}]\nfindes = 0\nfor dia in dias:\n    if dia == "sábado" or dia == "domingo":\n        findes = findes + 1\nprint(findes)`, fragmento: '+=' })],
+    [24, (v) => ({ codigo: `def suma_hasta(n):\n    total = 0\n    i = 1\n    while i <= n:\n        total = total + i\n        i = i + 1\n    return total\nprint("Suma: " + str(suma_hasta(${v.datos.n})))`, fragmento: '+=' })],
+    [24, (v) => ({ codigo: `def suma_hasta(n):\n    total = 0\n    for j in range(0, n):\n        total += 1\n    return total\nprint("Suma: " + str(suma_hasta(${v.datos.n})))`, fragmento: 'while' })],
   ];
 
   for (const [id, construir] of trampas) {
@@ -541,9 +561,9 @@ grupo('Progresión — XP, talentos, chispas y registro de ejercicios', () => {
   });
 });
 
-grupo('Granja — retos del modo granja', () => {
-  function correrGranja(ejercicio, codigo) {
-    const mundo = new global.Mundo({ cols: 6, rows: 6, bloques: ejercicio.bloques || [] });
+grupo('Granja — retos con variantes aleatorias', () => {
+  function correrGranja(variante, codigo) {
+    const mundo = new global.Mundo({ cols: 6, rows: 6, bloques: variante.bloques || [] });
     const builtins = {
       poner: Interpreter.crearHechizo('poner', 3, (a) => { mundo.poner(a[0], a[1], a[2]); return null; }),
       estado: Interpreter.crearHechizo('estado', 2, (a) => mundo.estado(a[0], a[1])),
@@ -554,65 +574,101 @@ grupo('Granja — retos del modo granja', () => {
     return { mundo, lineas: Interpreter.normalizarSalida(r.salida), salida: r.salida, entorno: r.entorno, codigo, ast: r.ast };
   }
 
-  prueba('5 retos con estructura completa', () => {
+  prueba('5 retos con generador y campos base', () => {
     assert.strictEqual(GRANJA_NIVELES.length, 5);
     GRANJA_NIVELES.forEach((g, i) => {
       assert.strictEqual(g.id, 101 + i);
-      assert.ok(g.titulo && g.concepto && g.historia && g.objetivoTexto && g.etiqueta);
+      assert.ok(g.titulo && g.concepto && g.etiqueta);
       assert.ok(Array.isArray(g.explicacion) && g.explicacion.length >= 4);
-      assert.ok(Array.isArray(g.pistas) && g.pistas.length >= 2 && g.pistas[0].codigo);
-      assert.ok(g.ejemplo && g.codigoInicial);
-      assert.strictEqual(typeof g.verificar, 'function');
+      assert.strictEqual(typeof g.generar, 'function');
     });
+  });
+
+  prueba('misma semilla genera el mismo reto (determinista)', () => {
+    for (const g of GRANJA_NIVELES) {
+      const a = g.generar(777);
+      const b = g.generar(777);
+      assert.strictEqual(a.historia, b.historia);
+      assert.deepStrictEqual(a.bloques, b.bloques);
+    }
+  });
+
+  prueba('cada reto de granja genera al menos 2 variantes distintas en 8 semillas', () => {
+    for (const g of GRANJA_NIVELES) {
+      const variantes = new Set(SEMILLAS.map((s) => JSON.stringify(g.generar(s).datos)));
+      assert.ok(variantes.size >= 2, 'reto ' + g.id + ' solo ' + variantes.size + ' variante(s)');
+    }
   });
 
   for (const g of GRANJA_NIVELES) {
-    prueba(`granja ${g.id} · ${g.titulo}: pista y ejemplo resuelven`, () => {
-      const pista = g.pistas.find((p) => p.codigo);
-      const rp = g.verificar(correrGranja(g, pista.codigo));
-      assert.ok(rp.ok, rp.detalle || 'la pista no cumple');
-      const re = g.verificar(correrGranja(g, g.ejemplo));
-      assert.ok(re.ok, re.detalle || 'el ejemplo no cumple');
+    prueba(`granja ${g.id} · ${g.titulo}: 8 variantes con pista y ejemplo`, () => {
+      for (const semilla of SEMILLAS) {
+        const v = g.generar(semilla);
+        assert.ok(v.historia && v.objetivoTexto && v.codigoInicial, 'textos del reto');
+        assert.ok(Array.isArray(v.pistas) && v.pistas.length >= 2 && v.pistas[0].codigo, 'pistas con código');
+        assert.strictEqual(typeof v.verificar, 'function');
+        const pista = v.pistas.find((p) => p.codigo);
+        const rp = v.verificar(correrGranja(v, pista.codigo));
+        assert.ok(rp.ok, `semilla ${semilla}: la pista no pasa (${rp.detalle})`);
+        const re = v.verificar(correrGranja(v, v.ejemplo));
+        assert.ok(re.ok, `semilla ${semilla}: el ejemplo no pasa (${re.detalle})`);
+      }
     });
   }
 
-  prueba('granja 101 rechaza granja vacía', () => {
-    const r = GRANJA_NIVELES[0].verificar(correrGranja(GRANJA_NIVELES[0], 'pass'));
-    assert.strictEqual(r.ok, false);
-  });
-
-  prueba('granja 103: cosechar antes de tiempo no cumple', () => {
-    const r = GRANJA_NIVELES[2].verificar(correrGranja(GRANJA_NIVELES[2], 'pasar_turno()\ncosechar(0, 0)'));
-    assert.strictEqual(r.ok, false);
-  });
-
-  prueba('granja 104: exige 3 frutos', () => {
-    const codigo = 'for x in range(3):\n    poner(x, 0, "tierra")\n    poner(x, 1, "agua")\n    poner(x, 0, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(2):\n    cosechar(x, 0)';
-    const r = GRANJA_NIVELES[3].verificar(correrGranja(GRANJA_NIVELES[3], codigo));
-    assert.strictEqual(r.ok, false);
+  prueba('granja 101: rechaza granja vacía', () => {
+    const v = GRANJA_NIVELES[0].generar(42);
+    assert.strictEqual(v.verificar(correrGranja(v, 'pass')).ok, false);
   });
 
   prueba('granja 101: rechaza bloques fuera de las celdas marcadas', () => {
-    const r = GRANJA_NIVELES[0].verificar(correrGranja(GRANJA_NIVELES[0], 'for x in range(4):\n    poner(x, 0, "tierra")'));
+    const v = GRANJA_NIVELES[0].generar(42);
+    const fila = v.datos.celdas[0][1];
+    const r = v.verificar(correrGranja(v, `for x in range(4):\n    poner(x, ${fila}, "tierra")`));
     assert.strictEqual(r.ok, false);
     assert.ok(r.detalle.includes('fuera de las celdas marcadas'), r.detalle);
   });
 
+  prueba('granja 103: cosechar antes de tiempo no cumple', () => {
+    const v = GRANJA_NIVELES[2].generar(42);
+    const [x, y] = v.datos.parcela;
+    const r = v.verificar(correrGranja(v, `pasar_turno()\ncosechar(${x}, ${y})`));
+    assert.strictEqual(r.ok, false);
+  });
+
+  prueba('granja 103: tres turnos y cosecha sí cumplen (y dejan tierra)', () => {
+    const v = GRANJA_NIVELES[2].generar(42);
+    const [x, y] = v.datos.parcela;
+    const r = v.verificar(correrGranja(v, `for i in range(3):\n    pasar_turno()\ncosechar(${x}, ${y})`));
+    assert.ok(r.ok, r.detalle || 'no cumple');
+  });
+
+  prueba('granja 104: exige todos los frutos', () => {
+    const v = GRANJA_NIVELES[3].generar(42);
+    const { fila, cantidad } = v.datos;
+    const codigo = `for x in range(${cantidad}):\n    poner(x, ${fila}, "tierra")\n    poner(x, ${fila + 1}, "agua")\n    poner(x, ${fila}, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(${cantidad - 1}):\n    cosechar(x, ${fila})`;
+    const r = v.verificar(correrGranja(v, codigo));
+    assert.strictEqual(r.ok, false);
+  });
+
   prueba('granja 104: re-plantar tras cosechar no cumple (las parcelas deben quedar como tierra)', () => {
-    const codigo = 'for x in range(3):\n    poner(x, 0, "tierra")\n    poner(x, 1, "agua")\n    poner(x, 0, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(3):\n    cosechar(x, 0)\nponer(0, 0, "semilla")';
-    const r = GRANJA_NIVELES[3].verificar(correrGranja(GRANJA_NIVELES[3], codigo));
+    const v = GRANJA_NIVELES[3].generar(42);
+    const { fila, cantidad } = v.datos;
+    const codigo = `for x in range(${cantidad}):\n    poner(x, ${fila}, "tierra")\n    poner(x, ${fila + 1}, "agua")\n    poner(x, ${fila}, "semilla")\nfor i in range(3):\n    pasar_turno()\nfor x in range(${cantidad}):\n    cosechar(x, ${fila})\nponer(0, ${fila}, "semilla")`;
+    const r = v.verificar(correrGranja(v, codigo));
     assert.strictEqual(r.ok, false);
     assert.ok(r.detalle.includes('debe quedar como tierra'), r.detalle);
   });
 
-  prueba('granja 103: tras cosechar, (0, 0) queda como tierra y el agua sigue', () => {
-    const codigo = 'for i in range(3):\n    pasar_turno()\ncosechar(0, 0)';
-    const r = GRANJA_NIVELES[2].verificar(correrGranja(GRANJA_NIVELES[2], codigo));
+  prueba('granja 105: solución del jefe con bucles anidados', () => {
+    const v = GRANJA_NIVELES[4].generar(42);
+    const r = v.verificar(correrGranja(v, v.ejemplo));
     assert.ok(r.ok, r.detalle || 'no cumple');
   });
 
-    prueba('granja: error amable al plantar semilla sin tierra', () => {
-    assert.throws(() => correrGranja(GRANJA_NIVELES[0], 'poner(0, 0, "semilla")'), /tierra/);
+  prueba('granja: error amable al plantar semilla sin tierra', () => {
+    const v = GRANJA_NIVELES[0].generar(42);
+    assert.throws(() => correrGranja(v, 'poner(0, 0, "semilla")'), /tierra/);
   });
 });
 
@@ -628,7 +684,7 @@ grupo('Insignias — definiciones y desbloqueo', () => {
   });
 
   prueba('9 definiciones únicas con textos y comprobación', () => {
-    assert.strictEqual(CultivaInsignias.DEFINICIONES.length, 9);
+    assert.strictEqual(CultivaInsignias.DEFINICIONES.length, 10);
     const ids = CultivaInsignias.DEFINICIONES.map((d) => d.id);
     assert.strictEqual(new Set(ids).size, ids.length);
     for (const d of CultivaInsignias.DEFINICIONES) {
@@ -652,6 +708,7 @@ grupo('Insignias — definiciones y desbloqueo', () => {
     assert.ok(CultivaInsignias.evaluar(base({ completados: [12] })).includes('jefe-operaciones'));
     assert.ok(CultivaInsignias.evaluar(base({ completados: [17] })).includes('jefe-control'));
     assert.ok(CultivaInsignias.evaluar(base({ completados: [21] })).includes('jefe-funciones'));
+    assert.ok(CultivaInsignias.evaluar(base({ completados: [24] })).includes('oraculo-vencido'));
     assert.ok(CultivaInsignias.evaluar(base({ granja: { actualId: 101, completados: [101] } })).includes('granjero'));
     assert.ok(CultivaInsignias.evaluar(base({ granja: { actualId: 105, completados: [101, 102, 103, 104, 105] } })).includes('cosecha-maestra'));
     assert.ok(CultivaInsignias.evaluar(base({ talentosComprados: ['revisor', 'cuaderno', 'mochila'] })).includes('coleccionista'));

@@ -42,7 +42,8 @@
     'def', 'if', 'elif', 'else', 'for', 'in', 'while', 'return',
     'break', 'continue', 'pass', 'and', 'or', 'not', 'True', 'False', 'None',
   ]);
-  const OPERADORES_DOBLES = ['//', '==', '!=', '<=', '>=', '**'];
+  const OPERADORES_DOBLES = ['//', '==', '!=', '<=', '>=', '**', '+=', '-=', '*=', '/=', '%='];
+  const OPERADORES_AUMENTO = ['//=', '+=', '-=', '*=', '/=', '%='];
   const OPERADORES_SIMPLES = '+-*/%=<>(),:[]';
 
   /* ============ 1. Tokenizador ============ */
@@ -126,6 +127,11 @@
         continue;
       }
 
+      if (linea.slice(i, i + 3) === '//=') {
+        tokens.push({ tipo: 'OP', valor: '//=', linea: numero });
+        i += 3;
+        continue;
+      }
       const doble = linea.slice(i, i + 2);
       if (OPERADORES_DOBLES.includes(doble)) {
         tokens.push({ tipo: 'OP', valor: doble, linea: numero });
@@ -293,6 +299,14 @@
         const valor = this.parseExpresion();
         this.esperar('NEWLINE', undefined, 'Después de una asignación esperaba un salto de línea.');
         return { tipo: 'Asignar', nombre, valor, linea: t.linea };
+      }
+
+      if (t.tipo === 'NOMBRE' && this.ver(1).tipo === 'OP' && OPERADORES_AUMENTO.includes(this.ver(1).valor)) {
+        const nombre = this.avanzar().valor;
+        const op = this.avanzar().valor;
+        const valor = this.parseExpresion();
+        this.esperar('NEWLINE', undefined, 'Después de una asignación esperaba un salto de línea.');
+        return { tipo: 'AsignarCompuesto', nombre, op, valor, linea: t.linea };
       }
 
       const expr = this.parseExpresion();
@@ -689,6 +703,16 @@
         case 'Asignar':
           entorno.asignar(s.nombre, this.evaluar(s.valor, entorno));
           return;
+
+        case 'AsignarCompuesto': {
+          if (!entorno.tiene(s.nombre)) {
+            throw new ProgramError(`No existe «${s.nombre}»: crea la variable con «=» antes de usar «${s.op}».`, s.linea, 'ejecucion');
+          }
+          const actual = entorno.obtener(s.nombre);
+          const valor = this.evaluar(s.valor, entorno);
+          entorno.asignar(s.nombre, this.operar(s.op.slice(0, -1), actual, valor, s.linea));
+          return;
+        }
 
         case 'Funcion':
           entorno.definir(s.nombre, new FuncionUsuario(s.nombre, s.parametros, s.cuerpo, entorno));

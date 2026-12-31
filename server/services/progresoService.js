@@ -3,7 +3,7 @@
 const { ErrorHttp } = require('../http/errors');
 
 const VERSION = 5;
-const MAX_NIVELES = 21;
+const MAX_NIVELES = 24;
 const MAX_ID = 200;
 const GRANJA_MIN = 101;
 const GRANJA_MAX = 200;
@@ -70,7 +70,7 @@ function normalizarProgreso(entrada) {
   const variantes = {};
   if (entrada.variantes !== undefined && !esObjetoPlano(entrada.variantes)) invalido('variantes');
   for (const [clave, valor] of Object.entries(entrada.variantes || {})) {
-    if (!/^\d+$/.test(clave) || Number(clave) < 1 || Number(clave) > MAX_NIVELES) continue;
+    if (!/^\d+$/.test(clave) || Number(clave) < 1 || Number(clave) > MAX_ID) continue;
     const semilla = Number(valor);
     if (!Number.isInteger(semilla) || semilla <= 0) invalido(`variante del nivel ${clave}`);
     variantes[clave] = semilla;
