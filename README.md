@@ -85,71 +85,80 @@ La demo de GitHub Pages es estática (modo local). Para tener cuentas en producc
 - Variables: `PORT` (3000) y `CULTIVA_DATOS` (por defecto `/data/db.json` sobre el volumen). Health check: `/api/health`.
 - Si sirves la web desde GitHub Pages y el backend en otro dominio, descomenta en `index.html` la línea `window.CULTIVA_API_BASE = 'https://tu-servidor/api'` (el servidor ya envía CORS para `/api`).
 
-## Tests
+## Calidad: lint, tests y E2E
 
 ```bash
-npm test
-# equivale a: node tests/run.js && node tests/server.test.js
+npm run lint        # node scripts/lint.js (sin dependencias)
+npm test            # node tests/run.js && node tests/server.test.js
+npm run test:e2e    # Chrome headless vía CDP (requiere Node 22+ y Chrome/Chromium)
+npm run check       # lint + tests + E2E
 ```
 
-- `tests/run.js`: **167 pruebas** de núcleo (intérprete con `+=`, progresión, 24 niveles × 8 variantes, trampas con casos ocultos, 5 retos de Granja × 8 variantes, insignias y respaldo de progreso).
+- `tests/run.js`: **172 pruebas** de núcleo (intérprete con `+=`, progresión, 24 niveles × 8 variantes, trampas con casos ocultos, 5 retos de Granja × 8 variantes, Revisor, insignias y respaldo de progreso).
 - `tests/server.test.js`: **19 pruebas** de la API (salud, estáticos, path traversal, registro/login, hash de contraseña, sesión, validación de progreso v5, 413, persistencia).
+- `tests/e2e.js`: **18 comprobaciones** en Chrome headless (escritorio/móvil, FAB, nivel 1 con pista, XP e insignia, tema + canvas de granja, pestañas con flechas, `Esc`, autocompletado con talento, mapa y cero errores JS). Se omite con aviso si faltan Node 22+ o Chrome.
+- `scripts/lint.js`: lint propio sin dependencias (sintaxis, espacios/tabuladores, `var`/`debugger`/`console.log` olvidados, llaves CSS, referencias de `index.html`, IDs usados por la UI, JSON válidos).
 
-Se ejecutan en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main`.
+Todo se ejecuta en GitHub Actions (`.github/workflows/tests.yml`) en cada push a `main` con Node 22: lint + tests + E2E.
 
 ## Estructura
 
 ```
 index.html              Vista única accesible
 css/
-  tokens.css            Variables de diseño
+  tokens.css            Variables de diseño (+ tema claro)
   base.css              Reset, tipografía, utilidades, accesibilidad
   layout.css            Cabecera, pestañas y grid
-  components.css        Botones, editor, consola, misión, estados, cuenta
-  views.css             Pantalla, guía, talentos, pie
-  responsive.css        Media queries
+  components.css        Botones, editor, autocompletado, misión, estados, cuenta, mascota
+  views.css             Pantalla, granja, mapa, guía, talentos, insignias, pie
+  responsive.css        Media queries y botón Ejecutar flotante
 js/
   core/
-    interpreter.js      Lexer + parser + evaluador (Python-lite) y salida normalizada
-    storage.js          Persistencia local v4 (migra v3)
+    interpreter.js      Lexer + parser + evaluador (Python-lite), `+=`, salida normalizada y `invocar`
+    storage.js          Persistencia local v5 (migra v4 y v3)
+    backup.js           Exportar/importar progreso (paquete JSON validado)
+    revisor.js          Revisor de descuidos comunes (puro, talento «Revisor»)
     api.js              Cliente HTTP de cuentas (/api)
   game/
-    levels.js           21 niveles con generadores de ejercicios aleatorios y verificación AST
+    levels.js           24 niveles con generadores de ejercicios aleatorios y verificación AST
     progression.js      Curva de XP, títulos, talentos, recompensas y registro de ejercicios
-    farm.js             5 retos del modo Granja (verificación sobre el mundo)
-    world.js            Mundo 6x6 (simulación + canvas) usado por el modo Granja
+    farm.js             5 retos del modo Granja con variantes aleatorias
+    world.js            Mundo 6x6 (simulación + canvas con paletas oscuro/claro) usado por la Granja
   ui/
     highlight.js        Resaltado de sintaxis (puro)
-    editor.js           Editor: resaltado, altura, Tab/Shift+Tab, auto-sangría, línea de error
+    editor.js           Editor: resaltado, altura, Tab/Shift+Tab, auto-sangría, línea de error, autocompletado
     auth.js             UI de cuenta y sincronización con el servidor
     datos.js            UI de exportar/importar progreso
+    granja.js           Modo Granja: carga de retos, ejecución, nav y render del mundo
     sonido.js           Efectos de sonido sintetizados (Web Audio)
     mapa.js             Mapa de niveles/retos por bloques temáticos
     insignias.js        Definiciones, evaluación y render de insignias
-    app.js              Estado, misión, pantalla, consola, guía, talentos, variantes
+    pwa.js              Registro del service worker
+    app.js              Orquestador: estado, misión, editor, resultados, talentos, guía, tema, mascota
 server/
-  index.js              Arranque HTTP
+  index.js              Arranque HTTP (apagado ordenado SIGTERM/SIGINT)
   app.js                Composición: router API + estáticos + CORS + rate limit
   config.js             Configuración y carpetas públicas
   http/                 router, utilidades HTTP, ErrorHttp
   auth/                 passwords (scrypt) y tokens (SHA-256)
   repositories/         jsonStore, usuarios, sesiones, progresos
   services/             authService, progresoService (validación/saneado)
-tests/                  run.js (núcleo) + server.test.js (API)
+tests/                  run.js (núcleo) · server.test.js (API) · e2e.js (Chrome CDP)
 scripts/
   generate-icons.js     Genera icons/icon-192.png y icon-512.png sin dependencias
+  lint.js               Lint propio sin dependencias
 docs/adr/               Decisiones de arquitectura (intérprete propio)
 icons/                  favicon.svg + iconos PWA
 manifest.webmanifest    Manifiesto PWA
 sw.js                   Service Worker (offline)
 Dockerfile · docker-compose.yml · render.yaml · fly.toml
 LICENSE · CONTRIBUTING.md
-.github/workflows/      CI (npm test)
+.github/workflows/      CI: lint + tests + E2E (Node 22)
 ```
 
-## Nota sobre el modo granja
+## Modo Granja
 
-La granja (`poner`, `estado`, `pasar_turno`, `cosechar` y el canvas de `js/world.js`) era la primera versión de la pre-alfa. Queda **reservada para una implementación futura** como modo dentro del RPG; no se carga en la versión actual.
+El modo Granja está integrado como modo de juego (selector Fundamentos / Granja en la cabecera): canvas 6×6, API `poner/estado/pasar_turno/cosechar`, 5 retos con variantes aleatorias y su propia sección en la Guía.
 
 ## Plan de desarrollo
 

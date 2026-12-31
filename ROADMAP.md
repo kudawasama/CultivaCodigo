@@ -12,7 +12,7 @@
 - [x] 24 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (varios parámetros, composición), `str()`/`int()`, bucles `for`/`while`, `break`/`continue`, listas/índices/`len()`, asignación aumentada (`+=`…), **tres jefes de bloque** y **tres retos mixtos** (22–24, con jefe final). Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (167 pruebas, incluye variantes, casos ocultos, insignias y respaldo de progreso) + CI en GitHub Actions.
+- [x] Tests automatizados en `tests/run.js` (172 pruebas), `tests/server.test.js` (19) y `tests/e2e.js` (18 comprobaciones en Chrome headless) + lint propio (`scripts/lint.js`); CI ejecuta `npm run check` (lint + tests + E2E) con Node 22.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
@@ -105,6 +105,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **6.5 Repo**: `CONTRIBUTING.md`, `og:`/`theme-color`/favicon, estructura documentada; plantilla de issues pendiente.
 - [x] **6.6 ADR de lenguaje**: `docs/adr/0001-interprete-propio.md` (mantener intérprete propio en pre-alfa, revisar en beta).
 - [~] **6.7 Rendimiento**: sin fuentes externas ni dependencias; iconos ligeros (0.9 KB / 3.4 KB) y shell pequeño. Falta medir en conexión lenta.
+- [x] **6.8 Calidad**: refactor de `app.js` (extraídos `js/ui/granja.js` y `js/core/revisor.js`), lint propio (`scripts/lint.js`) y E2E en Chrome headless dentro de CI.
 
 **Hecho cuando:** accesible por teclado, jugable en móvil, instalable/offline y con licencia. ✅ (offline, licencia y teclado verificados; móvil físico y lector de pantalla pendientes de prueba real)
 
@@ -159,7 +160,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 ## Definición de «pre-alfa terminada»
 
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
-- [x] Tests automatizados en CI (167 núcleo + 19 servidor).
+- [x] Tests automatizados en CI (172 núcleo + 19 servidor + 18 E2E) y lint sin dependencias.
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [x] Modo granja jugable (5 retos con canvas).
 - [x] Al menos 3 habilidades RPG usables (Revisor, Cuaderno, Auto-sangría, Chispa extra, bonos de XP).
