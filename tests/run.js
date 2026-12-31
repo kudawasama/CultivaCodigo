@@ -17,6 +17,7 @@ require(path.join(__dirname, '..', 'js', 'game', 'farm.js'));
 require(path.join(__dirname, '..', 'js', 'ui', 'insignias.js'));
 require(path.join(__dirname, '..', 'js', 'core', 'storage.js'));
 require(path.join(__dirname, '..', 'js', 'core', 'backup.js'));
+require(path.join(__dirname, '..', 'js', 'core', 'revisor.js'));
 const Progression = global.Progresion;
 
 let pasadas = 0;
@@ -778,6 +779,33 @@ grupo('Respaldo de progreso (exportar / importar)', () => {
     assert.strictEqual(CultivaBackup.leerPaquete('null').ok, false);
     assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ version: 99 })).ok, false);
     assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ formato: 'cultivacodigo-progreso', progreso: null })).ok, false);
+  });
+});
+
+grupo('Revisor — descuidos comunes antes de ejecutar', () => {
+  prueba('código correcto no genera avisos', () => {
+    assert.deepStrictEqual(CultivaRevisor.revisar('def f(a):\n    if a > 0:\n        print("ok")\n'), []);
+    assert.deepStrictEqual(CultivaRevisor.revisar('x = 5\nif x == 5:\n    print(1)'), []);
+  });
+
+  prueba('detecta «:» olvidado tras if/def/for/while/else', () => {
+    assert.ok(CultivaRevisor.revisar('if x > 0\n    print(1)').some((a) => a.includes('terminar en «:»')));
+    assert.ok(CultivaRevisor.revisar('def f(a)\n    pass').some((a) => a.includes('«:»')));
+  });
+
+  prueba('detecta «=» en vez de «==» en condiciones', () => {
+    const avisos = CultivaRevisor.revisar('if x = 3:\n    pass');
+    assert.ok(avisos.some((a) => a.includes('«==»')), JSON.stringify(avisos));
+  });
+
+  prueba('detecta paréntesis, comillas y tabuladores', () => {
+    assert.ok(CultivaRevisor.revisar('print((1 + 2)').some((a) => a.includes('paréntesis')));
+    assert.ok(CultivaRevisor.revisar('print("hola)').some((a) => a.includes('comillas')));
+    assert.ok(CultivaRevisor.revisar('def f():\n\tpass').some((a) => a.includes('tabulador')));
+  });
+
+  prueba('ignora comentarios y textos con símbolos', () => {
+    assert.deepStrictEqual(CultivaRevisor.revisar('# if x = 3\nprint("if x = 3: (")'), []);
   });
 });
 

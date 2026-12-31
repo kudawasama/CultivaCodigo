@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const { ejecutar, normalizarSalida, crearHechizo } = window.Interpreter;
+  const { ejecutar, normalizarSalida } = window.Interpreter;
   const P = window.Progresion;
 
   const $ = (id) => document.getElementById(id);
@@ -75,8 +75,6 @@
   let temporizadorGuardado = null;
   let temporizadorAltura = null;
   let varianteActual = null;
-  let granjaActual = null;
-  let mundoGranjaVisible = null;
 
   /* Sesión del reto actual (no se persiste) */
   let chispas = 3;
@@ -102,12 +100,18 @@
   /* ============ Editor: carga de código y guardado ============ */
 
   function idEjercicioActual() {
-    if (estado.modo === 'granja' && granjaActual) return granjaActual.id;
+    if (estado.modo === 'granja') {
+      const reto = window.CultivaGranja.actual();
+      if (reto) return reto.id;
+    }
     return nivelActual().id;
   }
 
   function codigoInicialActual() {
-    if (estado.modo === 'granja' && granjaActual) return granjaActual.codigoInicial;
+    if (estado.modo === 'granja') {
+      const reto = window.CultivaGranja.actual();
+      if (reto) return reto.codigoInicial;
+    }
     return varianteActual ? varianteActual.codigoInicial : '';
   }
 
@@ -154,11 +158,10 @@
     if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
     renderJugador();
     renderTalentos();
-    if (estado.modo === 'granja' && granjaLista().length) {
-      let id = estado.granja.actualId;
-      if (!granjaPorId(id) || !granjaDesbloqueada(id)) id = granjaLista()[0].id;
+    if (estado.modo === 'granja' && window.CultivaGranja.lista().length) {
+      const id = window.CultivaGranja.retoInicial();
       estado.granja.actualId = id;
-      cargarGranja(id);
+      window.CultivaGranja.cargar(id);
     } else {
       estado.modo = 'fundamentos';
       cargarNivel(estado.nivelActual);
@@ -222,12 +225,8 @@
   }
 
   function pedirOtroEjercicio() {
-    if (estado.modo === 'granja' && granjaActual) {
-      rotarVariante(granjaActual.id);
-      cargarGranja(granjaActual.id);
-      mostrarEstado('Nuevo reto aleatorio de la granja cargado. ¡A por él!', 'info');
-      mensajeMascota('Otro reto nuevo: ¡a por él!', 'feliz');
-      CultivaEditor.enfocar();
+    if (estado.modo === 'granja') {
+      window.CultivaGranja.otro();
       return;
     }
     const nivel = nivelActual();
@@ -254,8 +253,8 @@
     }
     const metaTema = document.querySelector('meta[name="theme-color"]');
     if (metaTema) metaTema.setAttribute('content', claro ? '#f4eee2' : '#17120f');
-    if (estado.modo === 'granja' && granjaActual && mundoGranjaVisible) {
-      pintarGranja(mundoGranjaVisible, granjaActual);
+    if (estado.modo === 'granja' && window.CultivaGranja) {
+      window.CultivaGranja.repintar();
     }
   }
 
@@ -300,12 +299,12 @@
       niveles: window.NIVELES,
       granja: window.GRANJA_NIVELES || [],
       estaDesbloqueado,
-      granjaDesbloqueada,
+      granjaDesbloqueada: (id) => window.CultivaGranja.desbloqueada(id),
       alElegir: (modo, id) => {
         mostrarVista('jugar');
         if (modo === 'granja') {
           if (estado.modo !== 'granja') cambiarModo('granja');
-          if (granjaDesbloqueada(id)) cargarGranja(id);
+          if (window.CultivaGranja.desbloqueada(id)) window.CultivaGranja.cargar(id);
         } else {
           if (estado.modo !== 'fundamentos') cambiarModo('fundamentos');
           cargarNivel(id);
@@ -442,56 +441,6 @@
     mostrarEstado('Chispas recuperadas. Recuerda: la XP de este reto queda a la mitad por haber reintentado.', 'info');
     CultivaEditor.enfocar();
   });
-
-  /* ============ Revisor (talento): despistes antes de ejecutar ============ */
-
-  function quitarTextosYComentario(linea) {
-    let salida = '';
-    let comilla = null;
-    for (let i = 0; i < linea.length; i++) {
-      const c = linea[i];
-      if (comilla) {
-        if (c === '\\') { i++; continue; }
-        if (c === comilla) comilla = null;
-        continue;
-      }
-      if (c === '"' || c === "'") { comilla = c; salida += ' '; continue; }
-      if (c === '#') break;
-      salida += c;
-    }
-    return { codigo: salida, textoAbierto: comilla !== null };
-  }
-
-  function revisarDescuidos(codigo) {
-    const avisos = [];
-    let parentesis = 0;
-    String(codigo).split('\n').forEach((original, indice) => {
-      const n = indice + 1;
-      if (/^[ \t]*\t/.test(original)) {
-        avisos.push(`línea ${n}: usa espacios en vez de tabulador para la sangría`);
-      }
-      const { codigo: limpia, textoAbierto } = quitarTextosYComentario(original);
-      if (textoAbierto) avisos.push(`línea ${n}: parece que falta cerrar las comillas`);
-      for (const c of limpia) {
-        if (c === '(' || c === '[') parentesis++;
-        if (c === ')' || c === ']') parentesis--;
-      }
-      const recortada = limpia.trim();
-      if (/^(if|elif|while|def|for|else)\b/.test(recortada) && !recortada.endsWith(':')) {
-        avisos.push(`línea ${n}: las líneas que empiezan por if, elif, while, def, for o else deben terminar en «:»`);
-      }
-      if (/^(if|elif|while)\b/.test(recortada)) {
-        const resto = recortada.replace(/^(if|elif|while)\b/, '');
-        if (/(^|[^=!<>])=(?!=)/.test(resto)) {
-          avisos.push(`línea ${n}: en una condición la igualdad se escribe con «==», no con «=»`);
-        }
-      }
-    });
-    if (parentesis !== 0) {
-      avisos.push('los paréntesis o corchetes no están equilibrados (sobra uno o falta cerrarlo)');
-    }
-    return avisos;
-  }
 
   /* ============ Estados y mensajes ============ */
 
@@ -668,7 +617,7 @@
   }
 
   function mostrarResultadoGranja(datos) {
-    const lista = granjaLista();
+    const lista = window.CultivaGranja.lista();
     const indice = lista.findIndex((g) => g.id === datos.nivel.id);
     const siguiente = indice >= 0 ? lista[indice + 1] : null;
     construirResultado(datos, {
@@ -676,64 +625,12 @@
       tituloNuevo: '¡Reto completado!',
       notaMismoCodigo: 'Para volver a ganar XP en este reto cambia tu código (y que siga siendo correcto) o pide «Otro reto de la granja».',
       etiquetaSiguiente: siguiente ? `Siguiente reto de la granja: ${siguiente.titulo} →` : null,
-      alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); cargarGranja(siguiente.id); } : null,
+      alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); window.CultivaGranja.cargar(siguiente.id); } : null,
       textoFinal: siguiente ? null : '¡Has completado el modo Granja! El oráculo te nombra Granjero del Código.',
     });
   }
 
-  /* ============ Modo granja ============ */
-
-  function granjaLista() {
-    return window.GRANJA_NIVELES || [];
-  }
-
-  function granjaPorId(id) {
-    return granjaLista().find((g) => g.id === id) || null;
-  }
-
-  function granjaDesbloqueada(id) {
-    const lista = granjaLista();
-    const indice = lista.findIndex((g) => g.id === id);
-    if (indice <= 0) return indice === 0;
-    return estado.granja.completados.includes(lista[indice - 1].id);
-  }
-
-  function mundoDeGranja(ejercicio) {
-    return new window.Mundo({ cols: ejercicio.cols || 6, rows: ejercicio.rows || 6, bloques: ejercicio.bloques || [] });
-  }
-
-  function crearBuiltinsGranja(mundo) {
-    return {
-      poner: crearHechizo('poner', 3, (args) => { mundo.poner(args[0], args[1], args[2]); return null; }),
-      estado: crearHechizo('estado', 2, (args) => mundo.estado(args[0], args[1])),
-      pasar_turno: crearHechizo('pasar_turno', 0, () => { mundo.pasarTurno(); return null; }),
-      cosechar: crearHechizo('cosechar', 2, (args) => mundo.cosechar(args[0], args[1])),
-    };
-  }
-
-  function renderGranjaNav() {
-    el.nivelesNav.replaceChildren();
-    granjaLista().forEach((ejercicio, indice) => {
-      const boton = document.createElement('button');
-      boton.type = 'button';
-      const completado = estado.granja.completados.includes(ejercicio.id);
-      const actual = estado.granja.actualId === ejercicio.id;
-      boton.className = 'nivel-pildora';
-      if (completado) boton.classList.add('completada');
-      if (actual) boton.classList.add('actual');
-      boton.textContent = completado ? `${indice + 1} ✓` : String(indice + 1);
-      boton.disabled = !granjaDesbloqueada(ejercicio.id);
-      boton.setAttribute('aria-label', `Granja: reto ${indice + 1}, ${ejercicio.titulo}${completado ? ' (completado)' : ''}`);
-      if (actual) boton.setAttribute('aria-current', 'true');
-      boton.addEventListener('click', () => {
-        if (ejercicio.id !== estado.granja.actualId && estado.granja.completados.includes(ejercicio.id)) {
-          rotarVariante(ejercicio.id);
-        }
-        cargarGranja(ejercicio.id);
-      });
-      el.nivelesNav.appendChild(boton);
-    });
-  }
+  /* ============ Modo de juego (Fundamentos / Granja) ============ */
 
   function renderModo() {
     const esGranja = estado.modo === 'granja';
@@ -753,61 +650,6 @@
     }
   }
 
-  function pintarGranja(mundo, ejercicio) {
-    mundoGranjaVisible = mundo;
-    window.dibujarMundo(el.canvasGranja, mundo, ejercicio.resaltar || [], estado.tema === 'claro' ? 'claro' : 'oscuro');
-  }
-
-  function cargarGranja(id) {
-    const base = granjaPorId(id);
-    if (!base || !granjaDesbloqueada(id)) return;
-    estado.granja.actualId = id;
-    const semilla = semillaDeNivel(base);
-    const variante = base.generar(semilla);
-    granjaActual = {
-      ...variante,
-      id: base.id,
-      titulo: base.titulo,
-      concepto: base.concepto,
-      etiqueta: base.etiqueta,
-      explicacion: base.explicacion,
-      xp: base.xp,
-      rama: base.rama,
-      semilla,
-    };
-    varianteActual = null;
-    renderModo();
-    guardar();
-
-    pistasMostradas = 0;
-    el.listaPistas.replaceChildren();
-    el.botonPista.disabled = false;
-    el.botonPista.textContent = 'Ver pista';
-
-    const indice = granjaLista().indexOf(base) + 1;
-    el.misionNumero.textContent = `Granja · reto ${indice} de ${granjaLista().length} · ejercicio ${(semilla % 9000) + 1000}`;
-    el.misionTitulo.textContent = granjaActual.titulo;
-    el.misionEtiqueta.textContent = granjaActual.etiqueta;
-    el.misionConcepto.textContent = granjaActual.concepto;
-    el.misionHistoria.textContent = granjaActual.historia;
-    el.misionObjetivo.textContent = granjaActual.objetivoTexto;
-    el.misionEsperado.hidden = true;
-
-    const codigoGuardado = estado.codigos[granjaActual.id];
-    CultivaEditor.ponerValor(typeof codigoGuardado === 'string' ? codigoGuardado : granjaActual.codigoInicial);
-
-    ocultarResultado();
-    limpiarEstado();
-    mostrarPantallaVacia('La granja está lista. Pulsa «Ejecutar» para ver el resultado de tu programa.', 'vacio');
-    iniciarSesionReto();
-    renderModo();
-    renderGranjaNav();
-    renderSangria();
-    renderGuia();
-    renderJugador();
-    pintarGranja(mundoDeGranja(granjaActual), granjaActual);
-  }
-
   function cambiarModo(modo) {
     if (modo !== 'granja' && modo !== 'fundamentos') return;
     if (estado.modo === modo) return;
@@ -816,133 +658,12 @@
     renderModo();
     mensajeMascota(modo === 'granja' ? '¡A la granja! Aquí también se programa.' : 'De vuelta a los fundamentos.', 'feliz');
     if (modo === 'granja') {
-      let id = estado.granja.actualId;
-      if (!granjaPorId(id) || !granjaDesbloqueada(id)) {
-        id = granjaLista().length ? granjaLista()[0].id : 101;
-        estado.granja.actualId = id;
-        guardar();
-      }
-      cargarGranja(id);
+      const id = window.CultivaGranja.retoInicial();
+      estado.granja.actualId = id;
+      guardar();
+      window.CultivaGranja.cargar(id);
     } else {
       cargarNivel(estado.nivelActual);
-    }
-  }
-
-  function calcularRecompensaEjercicio(ejercicio) {
-    return P.calcularRecompensa({
-      base: ejercicio.xp,
-      rama: ejercicio.rama,
-      chispas,
-      chispasMax: chispasMaxSesion,
-      pistasUsadas,
-      solucionCargada,
-      reintentos,
-      talentos: estado.talentosComprados,
-    });
-  }
-
-  function completarGranja(ejercicio, recompensa, codigo) {
-    const clave = claveEjercicio(ejercicio.id, ejercicio.semilla || 1);
-    const registro = estado.ejercicios[clave] || null;
-    const entrega = P.registrarSolucion(registro, codigo, recompensa.xp);
-    estado.ejercicios[clave] = entrega.nuevoRegistro;
-
-    const nivelAntes = nivelJugador();
-    const nuevoReto = !estado.granja.completados.includes(ejercicio.id);
-    if (nuevoReto) estado.granja.completados.push(ejercicio.id);
-    estado.xp += entrega.xpGanada;
-    guardar();
-
-    const nivelDespues = nivelJugador();
-    const puntosGanados = nivelDespues - nivelAntes;
-
-    const insigniasNuevas = reclamarInsignias();
-
-    renderJugador();
-    renderGranjaNav();
-    renderSangria();
-    renderTalentos();
-    renderGuia();
-    mostrarResultadoGranja({
-      nivel: ejercicio,
-      nuevoNivel: nuevoReto,
-      recompensa,
-      xpGanada: entrega.xpGanada,
-      mismoCodigo: entrega.mismoCodigo,
-      mejorXP: entrega.mejorXP,
-      puntosGanados,
-      nivelDespues,
-      insigniasNuevas,
-    });
-    return { nuevoReto, xpGanada: entrega.xpGanada, mismoCodigo: entrega.mismoCodigo, puntosGanados };
-  }
-
-  function ejecutarGranja() {
-    const ejercicio = granjaActual;
-    if (!ejercicio || chispas <= 0) return;
-
-    ocultarResultado();
-    limpiarEstado();
-
-    estado.codigos[ejercicio.id] = CultivaEditor.valor();
-    guardar();
-    CultivaEditor.limpiarError();
-    const codigo = CultivaEditor.valor();
-
-    if (tieneTalento('revisor')) {
-      const avisos = revisarDescuidos(codigo);
-      if (avisos.length) {
-        const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
-        mostrarEstado(texto, 'info');
-        const coincidencia = avisos[0].match(/^línea (\d+)/);
-        if (coincidencia) CultivaEditor.marcarError(Number(coincidencia[1]));
-        return;
-      }
-    }
-
-    const mundo = mundoDeGranja(ejercicio);
-    let resultado;
-    try {
-      resultado = ejecutar(codigo, { builtins: crearBuiltinsGranja(mundo) });
-    } catch (error) {
-      pintarGranja(mundoDeGranja(ejercicio), ejercicio);
-      renderPantalla([], 'error');
-      perderChispa();
-      sonar('error');
-      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
-      const mensaje = formatearError(error);
-      mostrarEstado(`✖ ${mensaje}${sufijoChispas()}`, 'error');
-      if (error && error.name === 'ProgramError' && error.linea) CultivaEditor.marcarError(error.linea);
-      return;
-    }
-
-    const lineas = normalizarSalida(resultado.salida);
-    renderPantalla(lineas, 'ok');
-    pintarGranja(mundo, ejercicio);
-
-    let chequeo;
-    try {
-      chequeo = ejercicio.verificar({ mundo, lineas, salida: resultado.salida, entorno: resultado.entorno, codigo, ast: resultado.ast });
-    } catch (error) {
-      chequeo = { ok: false, detalle: 'No pude comprobar la granja. Revisa tu código.' };
-    }
-
-    if (chequeo.ok) {
-      const recompensa = calcularRecompensaEjercicio(ejercicio);
-      const info = completarGranja(ejercicio, recompensa, codigo);
-      let aviso;
-      if (info.xpGanada > 0) aviso = info.nuevoReto ? `✔ ¡Reto completado! +${info.xpGanada} XP` : `✔ ¡Objetivo cumplido! +${info.xpGanada} XP`;
-      else aviso = '✔ Correcto, pero sin XP nueva: este reto ya te dio XP con este mismo código.';
-      if (info.puntosGanados > 0) aviso += ` ¡Subes a Nivel ${nivelJugador()}! +${info.puntosGanados} ${info.puntosGanados === 1 ? 'punto' : 'puntos'} de talento.`;
-      sonar(info.puntosGanados > 0 ? 'nivel' : 'exito');
-      mensajeMascota(info.puntosGanados > 0 ? '¡Subiste de nivel! Se nota que practicas.' : '¡Bien hecho! El código ha brotado.', 'feliz');
-      mostrarEstado(aviso, 'exito');
-    } else {
-      perderChispa();
-      sonar('error');
-      mensajeMascota('Casi. Lee el aviso, ajusta el código y vuelve a intentarlo.', 'pensativa');
-      const detalle = `${chequeo.detalle || 'revisa el objetivo.'}${sufijoChispas()}`;
-      mostrarEstado(`Aún no se cumple el objetivo: ${detalle}`, 'info');
     }
   }
 
@@ -955,7 +676,6 @@
     estado.nivelActual = id;
     const semilla = semillaDeNivel(nivel);
     varianteActual = nivel.generar(semilla);
-    granjaActual = null;
     renderModo();
     guardar();
 
@@ -990,21 +710,8 @@
 
   /* ============ Pistas (con talento «Cuaderno») ============ */
 
-  function pistasDeGranja(ejercicio) {
-    const lista = ejercicio.pistas.map((pista) => ({ ...pista }));
-    if (tieneTalento('cuaderno')) {
-      lista.push({
-        texto: `Consejo del Cuaderno: ${(ejercicio.explicacion || [])[0] || 'Repasa la explicación en la Guía.'}`,
-        codigo: ejercicio.ejemplo,
-      });
-    }
-    return lista;
-  }
-
   function pistasActuales() {
-    if (estado.modo === 'granja' && granjaActual) {
-      return { pistas: pistasDeGranja(granjaActual), originales: granjaActual.pistas.length };
-    }
+    if (estado.modo === 'granja') return window.CultivaGranja.pistasActuales();
     return { pistas: pistasDelNivel(nivelActual()), originales: varianteActual ? varianteActual.pistas.length : 0 };
   }
 
@@ -1116,7 +823,7 @@
 
   function ejecutarCodigo() {
     if (estado.modo === 'granja') {
-      ejecutarGranja();
+      window.CultivaGranja.ejecutar();
       return;
     }
     const nivel = nivelActual();
@@ -1133,7 +840,7 @@
     const codigo = CultivaEditor.valor();
 
     if (tieneTalento('revisor')) {
-      const avisos = revisarDescuidos(codigo);
+      const avisos = window.CultivaRevisor.revisar(codigo);
       if (avisos.length) {
         const texto = `El Revisor detectó: ${avisos.join('; ')}.`;
         mostrarEstado(texto, 'info');
@@ -1353,9 +1060,10 @@
   }
 
   function renderGuia() {
-    const esGranja = estado.modo === 'granja' && granjaActual;
-    const nivel = esGranja ? granjaActual : nivelActual();
-    const listaGranja = granjaLista();
+    const retoGranja = estado.modo === 'granja' && window.CultivaGranja ? window.CultivaGranja.actual() : null;
+    const esGranja = !!retoGranja;
+    const nivel = esGranja ? retoGranja : nivelActual();
+    const listaGranja = esGranja ? window.CultivaGranja.lista() : [];
     el.guiaActualNumero.textContent = esGranja
       ? `Granja · reto ${listaGranja.indexOf(nivel) + 1} de ${listaGranja.length}`
       : `Nivel ${nivel.id} de ${window.NIVELES.length}`;
@@ -1439,11 +1147,10 @@
 
     renderJugador();
     renderTalentos();
-    if (estado.modo === 'granja' && granjaLista().length) {
-      let id = estado.granja.actualId;
-      if (!granjaPorId(id) || !granjaDesbloqueada(id)) id = granjaLista()[0].id;
+    if (estado.modo === 'granja' && window.CultivaGranja.lista().length) {
+      const id = window.CultivaGranja.retoInicial();
       estado.granja.actualId = id;
-      cargarGranja(id);
+      window.CultivaGranja.cargar(id);
     } else {
       estado.modo = 'fundamentos';
       cargarNivel(estado.nivelActual);
@@ -1484,6 +1191,42 @@
     });
 
     el.botonVariante.addEventListener('click', pedirOtroEjercicio);
+
+    if (window.CultivaGranja) {
+      window.CultivaGranja.init({
+        el,
+        obtenerEstado: () => estado,
+        guardar,
+        editor: CultivaEditor,
+        P,
+        semillaDeNivel,
+        claveEjercicio,
+        rotarVariante,
+        nivelJugador,
+        tieneTalento,
+        revisarCodigo: (codigo) => window.CultivaRevisor.revisar(codigo),
+        sonar,
+        mensajeMascota,
+        mostrarEstado,
+        limpiarEstado,
+        ocultarResultado,
+        mostrarPantallaVacia,
+        renderPantalla,
+        formatearError,
+        perderChispa,
+        sufijoChispas,
+        iniciarSesionReto,
+        sesion: () => ({ chispas, chispasMaxSesion, pistasUsadas, solucionCargada, reintentos }),
+        renderModo,
+        renderSangria,
+        renderGuia,
+        renderJugador,
+        renderTalentos,
+        reclamarInsignias,
+        mostrarResultadoGranja,
+        alCargarReto: () => { varianteActual = null; },
+      });
+    }
 
     if (window.CultivaDatos) {
       window.CultivaDatos.init({

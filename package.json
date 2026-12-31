@@ -5,6 +5,9 @@
   "description": "CultivaCódigo: RPG gratuito para aprender los fundamentos de la programación desde cero.",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node tests/run.js && node tests/server.test.js"
+    "lint": "node scripts/lint.js",
+    "test": "node tests/run.js && node tests/server.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "check": "npm run lint && npm test && npm run test:e2e"
   }
 }
