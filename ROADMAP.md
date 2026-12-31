@@ -37,8 +37,8 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 - [x] **1.4 Listas**: crear listas, índices (incluidos negativos), `len()`, recorrer listas con `for`. Niveles 15 y 16 + talentos «Listas» y «Recorridos».
 - [x] **1.5 Funciones avanzadas**: varios parámetros, `str()`/`int()`, funciones que se llaman entre sí. Niveles 18–20 + jefe 21.
 - [~] **1.6 Refuerzo**: tres «jefes» de bloque sin tiempo (nivel 12, El Autómata de las Operaciones; nivel 17, El Guardián de las Listas; nivel 21, El Hechicero de las Funciones). Faltan retos extra opcionales.
-- [ ] **1.7 Mapa de conceptos**: asignar cada nivel a un bloque temático (Datos / Control / Funciones / Estructuras) y ordenar los IDs nuevos desde el 9 (sin renumerar los existentes).
-- [ ] **1.8 Coherencia didáctica**: cada nivel nuevo con historia, objetivo, salida esperada, explicación detallada (Guía), ejemplo, pista completa + explicación, talento.
+- [x] **1.7 Mapa de conceptos**: 6 bloques temáticos en la pestaña Mapa (`js/ui/mapa.js`) para los 24 niveles y mapa propio de Granja; IDs nuevos desde el 22 sin renumerar.
+- [x] **1.8 Coherencia didáctica**: los 24 niveles (y los 5 retos de Granja) tienen historia, objetivo, explicación detallada en la Guía, ejemplo, pista con código + explicación; verificado por los tests de estructura y de variantes.
 
 **Hecho cuando:** ~16–18 niveles, todos con lo mismo que los 8 actuales, y la Guía explica cada uno para principiantes.
 
