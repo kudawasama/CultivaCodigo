@@ -1,6 +1,6 @@
 # Plan de desarrollo — Pre-alfa de CultivaCódigo
 
-> Estado: **pre-alfa jugable** · 24 niveles (+ 5 retos de granja con variantes) · demo en https://kudawasama.github.io/CultivaCodigo/
+> Estado: **pre-alfa jugable** · 7 mundos RPG · 47 misiones (+ 5 retos de granja) · demo en https://kudawasama.github.io/CultivaCodigo/
 > Este documento ordena todo lo que falta para considerar la pre-alfa «cerrada» y lista para una beta.
 > Al final está el sprint sugerido para empezar.
 
@@ -9,16 +9,17 @@
 ## Estado actual (lo que ya está)
 
 - [x] Intérprete propio de un subconjunto de Python (`js/interpreter.js`), keywords nativos en inglés, errores en español con línea y límite de instrucciones.
-- [x] 24 niveles: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (varios parámetros, composición), `str()`/`int()`, bucles `for`/`while`, `break`/`continue`, listas/índices/`len()`, asignación aumentada (`+=`…), **tres jefes de bloque** y **tres retos mixtos** (22–24, con jefe final). Cada nivel genera **ejercicios aleatorios (variantes infinitas)** con «Otro ejercicio».
+- [x] **Mundos RPG y misiones (rediseño de currículo)**: 7 mundos con narrativa, **nivel mínimo de jugador como compuerta**, misiones con dificultad (Fácil/Media/Difícil/Prueba final), **Mundo 1 con 14 misiones + prueba final** (print/textos paso a paso), misiones **únicas que no se repiten**, práctica opcional independiente y pruebas finales por mundo. Persistencia **v6** (reinicio limpio).
+- [x] Currículo: operaciones (incluye `//`, `%`, `**` y paréntesis), textos, variables, expresiones, condicionales y lógica (`and`/`or`/`not`), funciones (varios parámetros, composición), `str()`/`int()`, bucles `for`/`while`, `break`/`continue`, listas/índices/`len()`, asignación aumentada (`+=`…), retos mixtos y jefe final.
 - [x] Regla de XP por ejercicio: mismo ejercicio + mismo código = 0 XP; código distinto correcto u otro ejercicio = XP de nuevo.
 - [x] Evaluación por salida esperada + verificador con AST: exige operaciones, variables, `if`/`for`/`while`/`break`/`continue`, listas/índices, `and`/`not` y `return` reales sin regex.
-- [x] Tests automatizados en `tests/run.js` (172 pruebas), `tests/server.test.js` (19) y `tests/e2e.js` (18 comprobaciones en Chrome headless) + lint propio (`scripts/lint.js`); CI ejecuta `npm run check` (lint + tests + E2E) con Node 22.
+- [x] Tests automatizados en `tests/run.js` (209 pruebas), `tests/server.test.js` (19) y `tests/e2e.js` (18 comprobaciones en Chrome headless) + lint propio (`scripts/lint.js`); CI ejecuta `npm run check` (lint + tests + E2E) con Node 22.
 - [x] Pantalla de salida, editor con resaltado de sintaxis, auto-altura y auto-sangría desbloqueable (nivel 6).
 - [x] Pistas con programa completo cargable («Usar este código»).
 - [x] Pestaña Guía: lección actual detallada, lecciones superadas, chuleta, símbolos y glosario.
 - [x] RPG: nivel de jugador por XP con curva propia (100, 300, 600, 1000…), 8 títulos por nivel, 9 talentos únicos en 4 ramas comprables con puntos de talento, chispas por reto con XP en riesgo y «Reintentar».
 - [x] Persistencia local (`localStorage`, versión 5, con migración desde v4 y v3) aislada en `js/core/storage.js`.
-- [x] **Modo Granja (Fase 5)**: mundo 6x6 en canvas (`js/game/world.js`), 5 retos con API `poner/estado/pasar_turno/cosechar` y **variantes aleatorias** (`js/game/farm.js`), selector de modo en cabecera, XP/chispas/pistas compartidas y persistencia v5 (`modo` + `granja`).
+- [x] **Modo Granja (Fase 5)**: mundo 6x6 en canvas (`js/game/world.js`), 5 retos con API `poner/estado/pasar_turno/cosechar` (`js/game/farm.js`), retos únicos y deterministas, selector de modo en cabecera, XP/chispas/pistas compartidas y persistencia v6 (`modo` + `granja`).
 - [x] **RPG (Fase 4)**: sonido sintetizado (`js/ui/sonido.js`, botón en cabecera), mapa de aventura por bloques temáticos (`js/ui/mapa.js`, pestaña Mapa) e insignias (`js/ui/insignias.js`, 9 logros).
 - [x] **Backend de cuentas (Fase 3)**: servidor Node sin dependencias con capas (`http/`, `auth/`, `repositories/`, `services/`), registro/login/logout, sesiones con token (hash en servidor), contraseñas `scrypt`, validación/saneado del progreso, rate limit, estáticos seguros y cliente de sincronización en el frontend (`js/core/api.js`, `js/ui/auth.js`).
 - [x] Arquitectura frontend modular por carpetas: `css/`, `js/core/`, `js/game/`, `js/ui/`, `server/`, `tests/`.
@@ -75,7 +76,7 @@ Objetivo: cubrir el resto de bases de programación sin salir de la pre-alfa.
 ## Fase 4 — RPG y motivación
 
 - [~] **4.1 Talentos con habilidades jugables**: hechos Revisor, Cuaderno, Auto-sangría, Chispa extra, bonus de XP por rama/Mochila y **Autocompletado** (último del árbol). También tema claro/oscuro y mascota «Brote». Falta solo deshacer.
-- [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con 6 bloques temáticos (24 niveles) y mapa propio del modo Granja (5 retos).
+- [x] **4.2 Mapa de niveles/mundos**: pestaña Mapa con los 7 mundos y sus 47 misiones (bloqueo por nivel mínimo y por prueba final) y mapa propio del modo Granja (5 retos).
 - [x] **4.3 Sonido y animaciones**: efectos sintetizados con Web Audio (exito, error, nivel, talento, insignia), botón Sonido sí/no persistido; transiciones suaves respetando `prefers-reduced-motion`.
 - [x] **4.4 Insignias/logros**: 10 insignias (primer hechizo, practicante, coleccionista, 3 jefes de bloque, oráculo vencido, granjero, cosecha maestra, leyenda) con reclamo automático y panel en Talentos.
 - [x] **4.6 Tema claro/oscuro y mascota**: botón Tema persistido (`data-theme="light"`), mascota «Brote» con mensajes según el evento y consola redundante eliminada.
@@ -160,7 +161,7 @@ Después: Fase 3 (backend) para abrir a usuarios reales.
 ## Definición de «pre-alfa terminada»
 
 - [x] 16–18 niveles de fundamentos con explicación, ejemplo, pista y verificación estricta (hay 21).
-- [x] Tests automatizados en CI (172 núcleo + 19 servidor + 18 E2E) y lint sin dependencias.
+- [x] Tests automatizados en CI (209 núcleo + 19 servidor + 18 E2E) y lint sin dependencias.
 - [x] Cuentas con progreso sincronizado (implementado y probado en local; falta desplegar el backend).
 - [x] Modo granja jugable (5 retos con canvas).
 - [x] Al menos 3 habilidades RPG usables (Revisor, Cuaderno, Auto-sangría, Chispa extra, bonos de XP).

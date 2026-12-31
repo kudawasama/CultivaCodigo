@@ -70,10 +70,6 @@
       boton.setAttribute('aria-label', `Granja: reto ${indice + 1}, ${reto.titulo}${completado ? ' (completado)' : ''}`);
       if (esActual) boton.setAttribute('aria-current', 'true');
       boton.addEventListener('click', () => {
-        const est = ctx.obtenerEstado();
-        if (reto.id !== est.granja.actualId && est.granja.completados.includes(reto.id)) {
-          ctx.rotarVariante(reto.id);
-        }
         cargar(reto.id);
       });
       nav.appendChild(boton);
@@ -93,7 +89,7 @@
     if (!base || !desbloqueada(id)) return;
     const estado = ctx.obtenerEstado();
     estado.granja.actualId = id;
-    const semilla = ctx.semillaDeNivel(base);
+    const semilla = base.id; // reto único y determinista (sin repeticiones aleatorias)
     const variante = base.generar(semilla);
     actual = {
       ...variante,

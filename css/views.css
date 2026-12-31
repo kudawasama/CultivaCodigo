@@ -575,3 +575,17 @@
 .pie-aviso[data-tipo="error"] {
   color: var(--error);
 }
+
+.nivel-pildora.opcional {
+  border-style: dashed;
+}
+
+.bloque-bloqueado {
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radio-pequeno);
+  background: rgba(240, 180, 41, 0.08);
+  border-left: 3px solid var(--dorado);
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+}

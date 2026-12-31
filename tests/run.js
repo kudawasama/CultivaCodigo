@@ -12,6 +12,7 @@ global.window = global;
 require(path.join(__dirname, '..', 'js', 'core', 'interpreter.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'levels.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'progression.js'));
+require(path.join(__dirname, '..', 'js', 'game', 'worlds.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'world.js'));
 require(path.join(__dirname, '..', 'js', 'game', 'farm.js'));
 require(path.join(__dirname, '..', 'js', 'ui', 'insignias.js'));
@@ -272,15 +273,30 @@ grupo('Intérprete — errores con pista', () => {
  * ===================================================================== */
 
 grupo('Niveles — estructura', () => {
-  prueba('24 niveles con ids consecutivos', () => {
-    assert.strictEqual(NIVELES.length, 24);
-    NIVELES.forEach((n, i) => assert.strictEqual(n.id, i + 1));
+  prueba('47 misiones con ids únicos y todas asignadas a un mundo', () => {
+    assert.strictEqual(NIVELES.length, 47);
+    const ids = NIVELES.map((n) => n.id);
+    assert.strictEqual(new Set(ids).size, ids.length);
+    const enMundos = MUNDOS.flatMap((m) => m.misiones.map((x) => x.id));
+    assert.strictEqual(new Set(enMundos).size, enMundos.length);
+    for (const id of ids) assert.ok(enMundos.includes(id), 'misión sin mundo: ' + id);
+  });
+
+  prueba('las misiones fijas devuelven siempre el mismo ejercicio', () => {
+    const fijas = NIVELES.filter((n) => n.fija);
+    assert.ok(fijas.length >= 20, 'debería haber misiones fijas nuevas');
+    for (const n of fijas) {
+      const a = n.generar(1);
+      const b = n.generar(99999);
+      assert.deepStrictEqual(a.esperado, b.esperado);
+      assert.strictEqual(a.historia, b.historia);
+    }
   });
 
   prueba('campos base y generador en cada nivel', () => {
     for (const n of NIVELES) {
       assert.ok(n.titulo && n.concepto && n.etiqueta, 'textos base del nivel ' + n.id);
-      assert.ok(Array.isArray(n.explicacion) && n.explicacion.length >= 4, 'explicación detallada del nivel ' + n.id);
+      assert.ok(Array.isArray(n.explicacion) && n.explicacion.length >= 3, 'explicación del nivel ' + n.id);
       assert.ok(Progression.RAMAS[n.rama], 'rama válida del nivel ' + n.id);
       assert.ok(Number.isInteger(n.xp) && n.xp > 0, 'xp del nivel ' + n.id);
       assert.strictEqual(typeof n.generar, 'function', 'generador del nivel ' + n.id);
@@ -298,9 +314,63 @@ grupo('Niveles — estructura', () => {
     }
   });
 
-  prueba('XP base total de los 24 retos', () => {
+  prueba('XP base total de las 47 misiones', () => {
     const total = NIVELES.reduce((s, n) => s + n.xp, 0);
-    assert.strictEqual(total, 7225);
+    assert.strictEqual(total, 9355);
+  });
+});
+
+grupo('Mundos — compuertas, orden y práctica', () => {
+  prueba('7 mundos con nivel mínimo y prueba final', () => {
+    assert.strictEqual(MUNDOS.length, 7);
+    MUNDOS.forEach((mundo, i) => {
+      assert.ok(mundo.id && mundo.nombre && mundo.descripcion, 'textos del mundo ' + i);
+      assert.ok(Number.isInteger(mundo.nivelRequerido) && mundo.nivelRequerido >= 1);
+      assert.ok(mundo.misiones.some((m) => m.dificultad === 'prueba'), 'prueba final en ' + mundo.id);
+    });
+    assert.strictEqual(MUNDOS[0].nivelRequerido, 1);
+    assert.ok(MUNDOS[0].misiones.some((m) => m.opcional), 'práctica opcional en Mundo 1');
+  });
+
+  prueba('Mundo 1 tiene 14 misiones + la 15.ª prueba final', () => {
+    const obligatorias = MUNDOS[0].misiones.filter((m) => !m.opcional);
+    assert.strictEqual(obligatorias.length, 15);
+    assert.strictEqual(obligatorias[obligatorias.length - 1].dificultad, 'prueba');
+    assert.ok(obligatorias.slice(0, 14).every((m) => m.dificultad !== 'prueba'));
+  });
+
+  prueba('una misión se desbloquea en orden dentro del mundo', () => {
+    const estado = { xp: 0, completados: [] };
+    const [m1, m2] = MUNDOS[0].misiones;
+    assert.ok(CultivaMundos.misionDesbloqueada(m1.id, estado).ok);
+    assert.strictEqual(CultivaMundos.misionDesbloqueada(m2.id, estado).ok, false);
+    estado.completados.push(m1.id);
+    assert.ok(CultivaMundos.misionDesbloqueada(m2.id, estado).ok);
+  });
+
+  prueba('las opcionales se abren con el mundo y no bloquean el orden', () => {
+    const estado = { xp: 0, completados: [] };
+    const opcional = MUNDOS[0].misiones.find((m) => m.opcional);
+    assert.ok(CultivaMundos.misionDesbloqueada(opcional.id, estado).ok);
+    assert.strictEqual(CultivaMundos.siguienteMision(MUNDOS[0].misiones[0].id), MUNDOS[0].misiones[1].id);
+  });
+
+  prueba('mundo bloqueado si el jugador no llega al nivel mínimo', () => {
+    const mundo2 = MUNDOS[1];
+    const sinXP = { xp: 0, completados: [] };
+    assert.ok(mundo2.nivelRequerido >= 2);
+    assert.strictEqual(CultivaMundos.mundoDesbloqueado(mundo2, sinXP).ok, false);
+    const mundo1 = MUNDOS[0];
+    const conNivel = { xp: Progression.xpParaNivel(mundo2.nivelRequerido), completados: mundo1.misiones.map((m) => m.id) };
+    const r = CultivaMundos.mundoDesbloqueado(mundo2, conNivel);
+    assert.ok(r.ok, r.motivo || 'debería abrirse');
+  });
+
+  prueba('mundo siguiente bloqueado si falta la prueba final del anterior', () => {
+    const mundo2 = MUNDOS[1];
+    const r = CultivaMundos.mundoDesbloqueado(mundo2, { xp: Progression.xpParaNivel(10), completados: [] });
+    assert.strictEqual(r.ok, false);
+    assert.ok(r.motivo.includes('prueba final'), r.motivo);
   });
 });
 
@@ -312,7 +382,7 @@ grupo('Niveles — ejercicios aleatorios (pista y ejemplo resuelven)', () => {
     prueba(`nivel ${n.id} · ${n.titulo}: 8 variantes con pista y ejemplo`, () => {
       for (const semilla of SEMILLAS) {
         const v = n.generar(semilla);
-        assert.strictEqual(v.semilla, semilla, 'semilla');
+        if (!n.fija) assert.strictEqual(v.semilla, semilla, 'semilla');
         assert.ok(v.historia && v.objetivoTexto && v.codigoInicial, 'textos de la variante');
         assert.ok(Array.isArray(v.esperado) && v.esperado.length > 0, 'esperado');
         assert.ok(Array.isArray(v.pistas) && v.pistas.length >= 2 && v.pistas[0].codigo, 'pistas con código');
@@ -331,6 +401,7 @@ grupo('Niveles — ejercicios aleatorios (pista y ejemplo resuelven)', () => {
 
 grupo('Niveles — las variantes cambian de ejercicio', () => {
   for (const n of NIVELES) {
+    if (n.fija) continue;
     prueba(`nivel ${n.id} · ${n.titulo}: al menos 2 ejercicios distintos`, () => {
       const salidas = new Set();
       for (const semilla of SEMILLAS) salidas.add(JSON.stringify(n.generar(semilla).esperado));
@@ -377,6 +448,13 @@ grupo('Niveles — trampas y alternativas (sobre variantes)', () => {
     [23, (v) => ({ codigo: `dias = [${v.datos.dias.map((d) => '"' + d + '"').join(', ')}]\nfindes = 0\nfor dia in dias:\n    if dia == "sábado" or dia == "domingo":\n        findes = findes + 1\nprint(findes)`, fragmento: '+=' })],
     [24, (v) => ({ codigo: `def suma_hasta(n):\n    total = 0\n    i = 1\n    while i <= n:\n        total = total + i\n        i = i + 1\n    return total\nprint("Suma: " + str(suma_hasta(${v.datos.n})))`, fragmento: '+=' })],
     [24, (v) => ({ codigo: `def suma_hasta(n):\n    total = 0\n    for j in range(0, n):\n        total += 1\n    return total\nprint("Suma: " + str(suma_hasta(${v.datos.n})))`, fragmento: 'while' })],
+    [25, () => ({ codigo: 'print(1)', fragmento: 'Tu programa mostró' })],
+    [29, () => ({ codigo: 'print("Hola, mundo")', fragmento: 'operador +' })],
+    [39, () => ({ codigo: 'print("Nace un guerrero")\nprint("Hola, mundo")\nprint("Soy Ada")\nprint("Listo para el campo de batalla")', fragmento: 'operador +' })],
+    [40, () => ({ codigo: 'print("Edad: 12")\nprint("Monedas: 5")\nprint(12)', fragmento: 'Declara edad' })],
+    [41, () => ({ codigo: 'numero = 7\nprint("impar")\nprint("entre 1 y 9")\nprint("listo")', fragmento: 'if' })],
+    [46, () => ({ codigo: 'def eco(texto, veces):\n    print(texto)\neco("Hola", 3)', fragmento: 'for' })],
+    [47, () => ({ codigo: 'numeros = [3, 5, 7, 10]\ndef suma_lista(lista):\n    total = 10\n    for x in lista:\n        total = total\n    return total\nprint(suma_lista(numeros))', fragmento: 'Debe funcionar para cualquier valor' })],
   ];
 
   for (const [id, construir] of trampas) {
@@ -699,7 +777,7 @@ grupo('Insignias — definiciones y desbloqueo', () => {
   });
 
   prueba('primer nivel y práctica (5 ejercicios distintos)', () => {
-    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [1] })), ['primer-hechizo']);
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [25] })), ['primer-hechizo']);
     const ejercicios = {};
     for (let i = 1; i <= 5; i++) ejercicios[i + ':1'] = { mejorXP: 10, codigo: 'x' };
     assert.deepStrictEqual(CultivaInsignias.evaluar(base({ ejercicios })), ['practicante']);
@@ -717,7 +795,7 @@ grupo('Insignias — definiciones y desbloqueo', () => {
   });
 
   prueba('evaluar no repite insignias ya ganadas', () => {
-    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [1], insignias: ['primer-hechizo'] })), []);
+    assert.deepStrictEqual(CultivaInsignias.evaluar(base({ completados: [25], insignias: ['primer-hechizo'] })), []);
     assert.strictEqual(CultivaInsignias.definicion('primer-hechizo').nombre, 'Primer hechizo');
     assert.strictEqual(CultivaInsignias.definicion('no-existe'), null);
   });
@@ -725,7 +803,7 @@ grupo('Insignias — definiciones y desbloqueo', () => {
 
 grupo('Respaldo de progreso (exportar / importar)', () => {
   const estadoEjemplo = () => ({
-    version: 5,
+    version: 6,
     xp: 250,
     nivelActual: 2,
     completados: [1, 2],
@@ -744,7 +822,7 @@ grupo('Respaldo de progreso (exportar / importar)', () => {
   prueba('crearPaquete + leerPaquete: ida y vuelta sin pérdidas', () => {
     const paquete = CultivaBackup.crearPaquete(estadoEjemplo(), '2026-01-01T00:00:00.000Z');
     assert.strictEqual(paquete.formato, 'cultivacodigo-progreso');
-    assert.strictEqual(paquete.version, 5);
+    assert.strictEqual(paquete.version, 6);
     assert.strictEqual(paquete.exportado, '2026-01-01T00:00:00.000Z');
     const r = CultivaBackup.leerPaquete(JSON.stringify(paquete));
     assert.ok(r.ok, r.error);
@@ -756,21 +834,14 @@ grupo('Respaldo de progreso (exportar / importar)', () => {
     assert.strictEqual(r.progreso.ejercicios['1:77'].mejorXP, 60);
   });
 
-  prueba('acepta progreso suelto v5 y migra desde v4 y v3', () => {
-    const r5 = CultivaBackup.leerPaquete(JSON.stringify(estadoEjemplo()));
-    assert.ok(r5.ok);
-    assert.strictEqual(r5.versionOriginal, 5);
-    const v4 = { version: 4, xp: 100, nivelActual: 2, completados: [1], talentosComprados: [], codigos: {}, autoSangria: true, variantes: {}, ejercicios: {} };
-    const r4 = CultivaBackup.leerPaquete(JSON.stringify(v4));
-    assert.ok(r4.ok, r4.error);
-    assert.strictEqual(r4.versionOriginal, 4);
-    assert.strictEqual(r4.progreso.version, 5);
-    assert.strictEqual(r4.progreso.xp, 100);
-    const v3 = { version: 3, xp: 50, nivelActual: 1, completados: [1], talentosComprados: ['sangria'], codigos: {}, autoSangria: true };
-    const r3 = CultivaBackup.leerPaquete(JSON.stringify(v3));
-    assert.ok(r3.ok, r3.error);
-    assert.strictEqual(r3.progreso.version, 5);
-    assert.strictEqual(r3.progreso.xp, 50);
+  prueba('acepta progreso suelto v6 y rechaza versiones antiguas (v5, v4, v3)', () => {
+    const r6 = CultivaBackup.leerPaquete(JSON.stringify(estadoEjemplo()));
+    assert.ok(r6.ok);
+    assert.strictEqual(r6.versionOriginal, 6);
+    assert.strictEqual(r6.progreso.version, 6);
+    assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ version: 5, xp: 1 })).ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ version: 4, xp: 1 })).ok, false);
+    assert.strictEqual(CultivaBackup.leerPaquete(JSON.stringify({ version: 3, xp: 1 })).ok, false);
   });
 
   prueba('rechaza JSON inválido, basura y versiones desconocidas', () => {

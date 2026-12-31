@@ -3,21 +3,19 @@
  * En la pre-alfa se guarda en localStorage; la capa está aislada para conectar un backend
  * (cuentas de usuario) más adelante sin tocar el resto del juego.
  *
- * v5: añade modo activo ('fundamentos' | 'granja') y progreso del modo granja.
- * Migra desde v4 (y v3) conservando XP, completados, talentos, códigos y ejercicios.
+ * v6: mundos y misiones (reinicio limpio; se ignoran los datos de versiones anteriores).
  */
 (function (global) {
   'use strict';
 
-  const CLAVE = 'cultivacodigo.progreso.v5';
-  const CLAVES_ANTERIORES = ['cultivacodigo.progreso.v4', 'cultivacodigo.progreso.v3'];
-  const VERSION = 5;
+  const CLAVE = 'cultivacodigo.progreso.v6';
+  const VERSION = 6;
 
   function estadoInicial() {
     return {
       version: VERSION,
       xp: 0,
-      nivelActual: 1,
+      nivelActual: 25,
       completados: [],
       talentosComprados: [],
       codigos: {},
@@ -98,44 +96,26 @@
 
   function normalizar(datos) {
     const base = estadoInicial();
-    if (!datos || typeof datos !== 'object') return base;
+    if (!datos || typeof datos !== 'object' || datos.version !== VERSION) return base;
 
-    // v3: solo se conserva la parte de RPG (Fundamentos).
-    if (datos.version === 3) {
-      return {
-        ...base,
-        xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
-        nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
-        completados: limpiarCompletados(datos),
-        talentosComprados: limpiarTalentos(datos),
-        codigos: limpiarCodigos(datos),
-        autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
-      };
-    }
-
-    // v4: se conserva todo y se añade modo/granja.
-    if (datos.version === 4 || datos.version === VERSION) {
-      return {
-        version: VERSION,
-        xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
-        nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 1,
-        completados: limpiarCompletados(datos),
-        talentosComprados: limpiarTalentos(datos),
-        codigos: limpiarCodigos(datos),
-        autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
-        variantes: limpiarVariantes(datos),
-        ejercicios: limpiarEjercicios(datos),
-        modo: datos.modo === 'granja' ? 'granja' : 'fundamentos',
-        granja: limpiarGranja(datos),
-        sonido: typeof datos.sonido === 'boolean' ? datos.sonido : true,
-        tema: datos.tema === 'claro' ? 'claro' : 'oscuro',
-        insignias: Array.isArray(datos.insignias)
-          ? Array.from(new Set(datos.insignias.filter((i) => typeof i === 'string' && i.length <= 40)))
-          : [],
-      };
-    }
-
-    return base;
+    return {
+      version: VERSION,
+      xp: Number.isFinite(datos.xp) && datos.xp >= 0 ? Math.floor(datos.xp) : 0,
+      nivelActual: Number.isInteger(datos.nivelActual) && datos.nivelActual >= 1 ? datos.nivelActual : 25,
+      completados: limpiarCompletados(datos),
+      talentosComprados: limpiarTalentos(datos),
+      codigos: limpiarCodigos(datos),
+      autoSangria: typeof datos.autoSangria === 'boolean' ? datos.autoSangria : true,
+      variantes: limpiarVariantes(datos),
+      ejercicios: limpiarEjercicios(datos),
+      modo: datos.modo === 'granja' ? 'granja' : 'fundamentos',
+      granja: limpiarGranja(datos),
+      sonido: typeof datos.sonido === 'boolean' ? datos.sonido : true,
+      tema: datos.tema === 'claro' ? 'claro' : 'oscuro',
+      insignias: Array.isArray(datos.insignias)
+        ? Array.from(new Set(datos.insignias.filter((i) => typeof i === 'string' && i.length <= 40)))
+        : [],
+    };
   }
 
   const Progreso = {
@@ -146,10 +126,8 @@
 
     cargar() {
       try {
-        for (const clave of [CLAVE, ...CLAVES_ANTERIORES]) {
-          const texto = global.localStorage.getItem(clave);
-          if (texto) return normalizar(JSON.parse(texto));
-        }
+        const texto = global.localStorage.getItem(CLAVE);
+        if (texto) return normalizar(JSON.parse(texto));
         return estadoInicial();
       } catch (error) {
         return estadoInicial();

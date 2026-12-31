@@ -1,50 +1,12 @@
 /*
- * CultivaCódigo — Mapa de niveles y retos por bloques temáticos.
- * API: window.CultivaMapa = { BLOQUES, render(contenedor, opciones) }
+ * CultivaCódigo — Mapa de aventura: mundos con sus misiones (y modo Granja).
+ * API: window.CultivaMapa = { render(contenedor, opciones) }
  *
- * opciones: { modo, estado, niveles, granja, estaDesbloqueado(id), granjaDesbloqueada(id), alElegir(modo, id) }
+ * opciones: { modo, estado, niveles, granja, estaDesbloqueado(id), granjaDesbloqueada(id),
+ *             mundos, motivoMundo(mundo), alElegir(modo, id) }
  */
 (function (global) {
   'use strict';
-
-  const BLOQUES = [
-    {
-      id: 'inicio',
-      nombre: 'Bloque 1 · Primeros pasos',
-      descripcion: 'Operaciones, textos y variables',
-      niveles: [1, 2, 3, 4, 5],
-    },
-    {
-      id: 'decisiones',
-      nombre: 'Bloque 2 · Decisiones y funciones',
-      descripcion: 'Condicionales, funciones y primeros bucles',
-      niveles: [6, 7, 8],
-    },
-    {
-      id: 'operadores',
-      nombre: 'Bloque 3 · Operadores y lógica',
-      descripcion: 'División entera, resto, potencias, lógica y jefe de bloque',
-      niveles: [9, 10, 11, 12],
-    },
-    {
-      id: 'bucles',
-      nombre: 'Bloque 4 · Bucles y listas',
-      descripcion: 'while, break/continue, listas, for sobre listas y jefe de bloque',
-      niveles: [13, 14, 15, 16, 17],
-    },
-    {
-      id: 'funciones',
-      nombre: 'Bloque 5 · Funciones avanzadas',
-      descripcion: 'Varios parámetros, composición, str()/int() y jefe de bloque',
-      niveles: [18, 19, 20, 21],
-    },
-    {
-      id: 'mixtos',
-      nombre: 'Bloque 6 · Retos mixtos y jefe final',
-      descripcion: 'Funciones + listas + if, lógica or + acumulador +=, while y jefe final',
-      niveles: [22, 23, 24],
-    },
-  ];
 
   function crearNodo(opciones) {
     const { etiqueta, titulo, subtitulo, estadoNodo, runa, alHacerClic } = opciones;
@@ -63,7 +25,7 @@
 
     const estadoTexto = document.createElement('span');
     estadoTexto.className = 'mapa-nodo-estado';
-    estadoTexto.textContent = estadoNodo === 'completado' ? 'Completado ✓' : (estadoNodo === 'actual' ? 'En curso' : 'Bloqueado');
+    estadoTexto.textContent = estadoNodo === 'completado' ? 'Completado ✓' : (estadoNodo === 'actual' ? 'En curso' : (estadoNodo === 'bloqueado' ? 'Bloqueado' : 'Disponible'));
     cabeza.append(numero, estadoTexto);
 
     const nombre = document.createElement('span');
@@ -81,75 +43,97 @@
     return boton;
   }
 
+  function renderGranja(contenedor, opciones) {
+    const { estado, granja, granjaDesbloqueada, alElegir } = opciones;
+    const bloque = document.createElement('section');
+    bloque.className = 'bloque';
+    const cabecera = document.createElement('div');
+    cabecera.className = 'bloque-cabecera';
+    const h3 = document.createElement('h3');
+    h3.textContent = 'Modo Granja · 5 retos';
+    const p = document.createElement('p');
+    p.textContent = 'Mundo 2D en canvas con poner / estado / pasar_turno / cosechar';
+    cabecera.append(h3, p);
+    const rejilla = document.createElement('div');
+    rejilla.className = 'mapa-nodos';
+    (granja || []).forEach((ejercicio, indice) => {
+      const completado = estado.granja.completados.includes(ejercicio.id);
+      const actual = estado.granja.actualId === ejercicio.id && !completado;
+      const desbloqueado = granjaDesbloqueada(ejercicio.id);
+      const estadoNodo = completado ? 'completado' : (desbloqueado ? (actual ? 'actual' : 'disponible') : 'bloqueado');
+      rejilla.appendChild(crearNodo({
+        etiqueta: `Granja reto ${indice + 1}`,
+        titulo: ejercicio.titulo,
+        subtitulo: `${ejercicio.concepto} · ${ejercicio.xp} XP`,
+        estadoNodo,
+        runa: completado ? '✓' : String(indice + 1),
+        alHacerClic: () => alElegir('granja', ejercicio.id),
+      }));
+    });
+    bloque.append(cabecera, rejilla);
+    contenedor.appendChild(bloque);
+  }
+
   function render(contenedor, opciones) {
     if (!contenedor) return;
-    const { modo, estado, niveles, granja, estaDesbloqueado, granjaDesbloqueada, alElegir } = opciones;
+    const { modo, estado, niveles, mundos, estaDesbloqueado, motivoMundo, alElegir } = opciones;
     contenedor.replaceChildren();
 
     if (modo === 'granja') {
-      const bloque = document.createElement('section');
-      bloque.className = 'bloque';
-      const cabecera = document.createElement('div');
-      cabecera.className = 'bloque-cabecera';
-      const h3 = document.createElement('h3');
-      h3.textContent = 'Modo Granja · 5 retos';
-      const p = document.createElement('p');
-      p.textContent = 'Mundo 2D en canvas con poner / estado / pasar_turno / cosechar';
-      cabecera.append(h3, p);
-      const rejilla = document.createElement('div');
-      rejilla.className = 'mapa-nodos';
-      (granja || []).forEach((ejercicio, indice) => {
-        const completado = estado.granja.completados.includes(ejercicio.id);
-        const actual = estado.granja.actualId === ejercicio.id && !completado;
-        const desbloqueado = granjaDesbloqueada(ejercicio.id);
-        const estadoNodo = completado ? 'completado' : (desbloqueado ? (actual ? 'actual' : 'disponible') : 'bloqueado');
-        rejilla.appendChild(crearNodo({
-          etiqueta: `Granja reto ${indice + 1}`,
-          titulo: ejercicio.titulo,
-          subtitulo: `${ejercicio.concepto} · ${ejercicio.xp} XP`,
-          estadoNodo,
-          runa: completado ? '✓' : String(indice + 1),
-          alHacerClic: () => alElegir('granja', ejercicio.id),
-        }));
-      });
-      bloque.append(cabecera, rejilla);
-      contenedor.appendChild(bloque);
+      renderGranja(contenedor, opciones);
       return;
     }
 
-    for (const bloque of BLOQUES) {
+    const listaMundos = mundos || global.MUNDOS || [];
+    const etiquetas = (global.CultivaMundos && global.CultivaMundos.ETIQUETAS) || {};
+
+    listaMundos.forEach((mundo, indiceMundo) => {
       const seccion = document.createElement('section');
       seccion.className = 'bloque';
+
       const cabecera = document.createElement('div');
       cabecera.className = 'bloque-cabecera';
       const h3 = document.createElement('h3');
-      h3.textContent = bloque.nombre;
+      h3.textContent = `Mundo ${indiceMundo + 1} · ${mundo.nombre}`;
       const p = document.createElement('p');
-      p.textContent = bloque.descripcion;
+      p.textContent = `${mundo.descripcion} · Nivel mínimo: ${mundo.nivelRequerido}`;
       cabecera.append(h3, p);
+
+      const motivo = motivoMundo ? motivoMundo(mundo) : null;
+      if (motivo) {
+        const aviso = document.createElement('p');
+        aviso.className = 'bloque-bloqueado';
+        aviso.textContent = `🔒 ${motivo}`;
+        cabecera.appendChild(aviso);
+      }
+      seccion.appendChild(cabecera);
 
       const rejilla = document.createElement('div');
       rejilla.className = 'mapa-nodos';
-      for (const id of bloque.niveles) {
-        const nivel = niveles.find((n) => n.id === id);
-        if (!nivel) continue;
-        const completado = estado.completados.includes(id);
-        const actual = estado.nivelActual === id && !completado;
-        const desbloqueado = estaDesbloqueado(id);
+
+      for (const entrada of mundo.misiones) {
+        const mision = (niveles || []).find((n) => n.id === entrada.id);
+        if (!mision) continue;
+        const completado = estado.completados.includes(entrada.id);
+        const actual = estado.nivelActual === entrada.id && !completado;
+        const desbloqueado = estaDesbloqueado(entrada.id);
         const estadoNodo = completado ? 'completado' : (desbloqueado ? (actual ? 'actual' : 'disponible') : 'bloqueado');
+        const dificultad = etiquetas[entrada.dificultad] || entrada.dificultad || '';
+        const sub = `${dificultad} · ${mision.xp} XP${entrada.opcional ? ' · opcional' : ''}`;
         rejilla.appendChild(crearNodo({
-          etiqueta: `Nivel ${id}`,
-          titulo: nivel.titulo,
-          subtitulo: `${nivel.concepto} · ${nivel.xp} XP`,
+          etiqueta: `Misión ${entrada.id}`,
+          titulo: mision.titulo,
+          subtitulo: sub,
           estadoNodo,
-          runa: completado ? '✓' : String(id),
-          alHacerClic: () => alElegir('fundamentos', id),
+          runa: completado ? '✓' : (entrada.opcional ? '★' : String(entrada.id)),
+          alHacerClic: () => alElegir('fundamentos', entrada.id),
         }));
       }
-      seccion.append(cabecera, rejilla);
+
+      seccion.appendChild(rejilla);
       contenedor.appendChild(seccion);
-    }
+    });
   }
 
-  global.CultivaMapa = { BLOQUES, render };
+  global.CultivaMapa = { render };
 })(typeof window !== 'undefined' ? window : globalThis);

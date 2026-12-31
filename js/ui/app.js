@@ -144,7 +144,16 @@
   }
 
   function estaDesbloqueado(id) {
+    if (window.CultivaMundos) return window.CultivaMundos.misionDesbloqueada(id, estado).ok;
     return id === 1 || estado.completados.includes(id - 1);
+  }
+
+  function misionInicialId() {
+    if (window.CultivaMundos && window.CultivaMundos.MUNDOS.length) {
+      const primera = window.CultivaMundos.MUNDOS[0].misiones.find((m) => !m.opcional);
+      if (primera) return primera.id;
+    }
+    return 1;
   }
 
   function guardar() {
@@ -155,7 +164,7 @@
   /* ============ Cuenta / sincronización ============ */
 
   function recargarTrasSesion() {
-    if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
+    if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = misionInicialId();
     renderJugador();
     renderTalentos();
     if (estado.modo === 'granja' && window.CultivaGranja.lista().length) {
@@ -300,6 +309,8 @@
       granja: window.GRANJA_NIVELES || [],
       estaDesbloqueado,
       granjaDesbloqueada: (id) => window.CultivaGranja.desbloqueada(id),
+      mundos: window.CultivaMundos ? window.CultivaMundos.MUNDOS : [],
+      motivoMundo: (mundo) => (window.CultivaMundos ? (window.CultivaMundos.mundoDesbloqueado(mundo, estado).motivo || null) : null),
       alElegir: (modo, id) => {
         mostrarVista('jugar');
         if (modo === 'granja') {
@@ -363,27 +374,33 @@
 
   function renderNivelesNav() {
     el.nivelesNav.replaceChildren();
-    for (const nivel of window.NIVELES) {
+    const actual = nivelActual();
+    const info = window.CultivaMundos ? window.CultivaMundos.entradaDeMision(actual.id) : null;
+    const misiones = info
+      ? window.CultivaMundos.misionesDeMundo(info.mundo)
+      : window.NIVELES.map((m) => ({ id: m.id, mision: m }));
+
+    misiones.forEach((entrada, indice) => {
+      const mision = entrada.mision;
       const boton = document.createElement('button');
       boton.type = 'button';
-      const completado = estado.completados.includes(nivel.id);
-      const actual = estado.nivelActual === nivel.id;
-
+      const completado = estado.completados.includes(entrada.id);
+      const esActual = estado.nivelActual === entrada.id;
+      const chequeo = window.CultivaMundos ? window.CultivaMundos.misionDesbloqueada(entrada.id, estado) : { ok: true };
       boton.className = 'nivel-pildora';
       if (completado) boton.classList.add('completada');
-      if (actual) boton.classList.add('actual');
-      boton.textContent = completado ? `${nivel.id} ✓` : String(nivel.id);
-      boton.disabled = !estaDesbloqueado(nivel.id);
-      boton.setAttribute('aria-label', `Nivel ${nivel.id}: ${nivel.titulo}${completado ? ' (completado)' : ''}`);
-      if (actual) boton.setAttribute('aria-current', 'true');
-      boton.addEventListener('click', () => {
-        if (nivel.id !== estado.nivelActual && estado.completados.includes(nivel.id)) {
-          rotarVariante(nivel.id);
-        }
-        cargarNivel(nivel.id);
-      });
+      if (esActual) boton.classList.add('actual');
+      if (entrada.opcional) boton.classList.add('opcional');
+      boton.textContent = entrada.opcional
+        ? `★${indice + 1}`
+        : (completado ? `${indice + 1} ✓` : String(indice + 1));
+      boton.disabled = !chequeo.ok;
+      boton.title = `${mision.titulo}${entrada.opcional ? ' (opcional)' : ''}`;
+      boton.setAttribute('aria-label', `Misión ${indice + 1}: ${mision.titulo}${entrada.opcional ? ' (opcional)' : ''}${completado ? ' (completada)' : ''}`);
+      if (esActual) boton.setAttribute('aria-current', 'true');
+      boton.addEventListener('click', () => cargarNivel(entrada.id));
       el.nivelesNav.appendChild(boton);
-    }
+    });
   }
 
   /* ============ Chispas (intentos con XP en riesgo) ============ */
@@ -607,12 +624,23 @@
   }
 
   function mostrarResultado(datos) {
-    const siguiente = nivelPorId(datos.nivel.id + 1);
+    let siguiente = null;
+    let bloqueo = null;
+    if (window.CultivaMundos) {
+      const siguienteId = window.CultivaMundos.siguienteMision(datos.nivel.id);
+      if (siguienteId) {
+        siguiente = nivelPorId(siguienteId);
+        const chequeo = window.CultivaMundos.misionDesbloqueada(siguienteId, estado);
+        if (!chequeo.ok) bloqueo = chequeo.motivo;
+      }
+    } else {
+      siguiente = nivelPorId(datos.nivel.id + 1);
+    }
     construirResultado(datos, {
-      incluirOtroEjercicio: true,
-      etiquetaSiguiente: siguiente ? `Siguiente nivel: ${siguiente.titulo} →` : null,
-      alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); cargarNivel(siguiente.id); } : null,
-      textoFinal: siguiente ? null : '¡Has completado los retos de Fundamentos! Prueba el modo Granja o repite ejercicios con «Otro ejercicio».',
+      incluirOtroEjercicio: false,
+      etiquetaSiguiente: siguiente && !bloqueo ? `Siguiente misión: ${siguiente.titulo} →` : null,
+      alHacerClicSiguiente: siguiente && !bloqueo ? () => { mostrarVista('jugar'); cargarNivel(siguiente.id); } : null,
+      textoFinal: siguiente ? (bloqueo || null) : '¡Has completado las misiones de Fundamentos! Prueba el modo Granja.',
     });
   }
 
@@ -621,9 +649,9 @@
     const indice = lista.findIndex((g) => g.id === datos.nivel.id);
     const siguiente = indice >= 0 ? lista[indice + 1] : null;
     construirResultado(datos, {
-      incluirOtroEjercicio: true,
+      incluirOtroEjercicio: false,
       tituloNuevo: '¡Reto completado!',
-      notaMismoCodigo: 'Para volver a ganar XP en este reto cambia tu código (y que siga siendo correcto) o pide «Otro reto de la granja».',
+      notaMismoCodigo: 'Para volver a ganar XP en este reto cambia tu código (y que siga siendo correcto).',
       etiquetaSiguiente: siguiente ? `Siguiente reto de la granja: ${siguiente.titulo} →` : null,
       alHacerClicSiguiente: siguiente ? () => { mostrarVista('jugar'); window.CultivaGranja.cargar(siguiente.id); } : null,
       textoFinal: siguiente ? null : '¡Has completado el modo Granja! El oráculo te nombra Granjero del Código.',
@@ -644,10 +672,7 @@
     }
     if (el.canvasGranja) el.canvasGranja.hidden = !esGranja;
     if (el.pantallaTitulo) el.pantallaTitulo.textContent = esGranja ? 'Tu granja' : 'Tu pantalla';
-    if (el.botonVariante) {
-      el.botonVariante.hidden = false;
-      el.botonVariante.textContent = esGranja ? 'Otro reto de la granja' : 'Otro ejercicio de este nivel';
-    }
+    if (el.botonVariante) el.botonVariante.hidden = true; // las misiones no se repiten
   }
 
   function cambiarModo(modo) {
@@ -674,7 +699,7 @@
     if (!nivel || !estaDesbloqueado(id)) return;
 
     estado.nivelActual = id;
-    const semilla = semillaDeNivel(nivel);
+    const semilla = nivel.id; // cada misión es un ejercicio único (sin repeticiones aleatorias)
     varianteActual = nivel.generar(semilla);
     renderModo();
     guardar();
@@ -684,7 +709,15 @@
     el.botonPista.disabled = false;
     el.botonPista.textContent = 'Ver pista';
 
-    el.misionNumero.textContent = `Nivel ${nivel.id} de ${window.NIVELES.length} · ejercicio ${(semilla % 9000) + 1000}`;
+    const infoMundo = window.CultivaMundos ? window.CultivaMundos.entradaDeMision(nivel.id) : null;
+    if (infoMundo) {
+      const mundo = infoMundo.mundo;
+      const numeroMundo = window.CultivaMundos.MUNDOS.indexOf(mundo) + 1;
+      const dificultad = window.CultivaMundos.ETIQUETAS[infoMundo.entrada.dificultad] || '';
+      el.misionNumero.textContent = `Mundo ${numeroMundo} · ${mundo.nombre} · misión ${infoMundo.indice + 1}/${mundo.misiones.length} · ${dificultad}${infoMundo.entrada.opcional ? ' · opcional' : ''}`;
+    } else {
+      el.misionNumero.textContent = `Misión ${nivel.id}`;
+    }
     el.misionTitulo.textContent = nivel.titulo;
     el.misionEtiqueta.textContent = nivel.etiqueta;
     el.misionConcepto.textContent = nivel.concepto;
@@ -1064,9 +1097,18 @@
     const esGranja = !!retoGranja;
     const nivel = esGranja ? retoGranja : nivelActual();
     const listaGranja = esGranja ? window.CultivaGranja.lista() : [];
-    el.guiaActualNumero.textContent = esGranja
-      ? `Granja · reto ${listaGranja.indexOf(nivel) + 1} de ${listaGranja.length}`
-      : `Nivel ${nivel.id} de ${window.NIVELES.length}`;
+    let cabeceraGuia;
+    if (esGranja) {
+      cabeceraGuia = `Granja · reto ${listaGranja.indexOf(nivel) + 1} de ${listaGranja.length}`;
+    } else if (window.CultivaMundos) {
+      const infoGuia = window.CultivaMundos.entradaDeMision(nivel.id);
+      cabeceraGuia = infoGuia
+        ? `Mundo ${window.CultivaMundos.MUNDOS.indexOf(infoGuia.mundo) + 1} · ${infoGuia.mundo.nombre} · misión ${infoGuia.indice + 1}/${infoGuia.mundo.misiones.length}`
+        : `Misión ${nivel.id}`;
+    } else {
+      cabeceraGuia = `Misión ${nivel.id}`;
+    }
+    el.guiaActualNumero.textContent = cabeceraGuia;
     el.guiaActualTitulo.textContent = nivel.titulo;
     el.guiaActualEtiqueta.textContent = nivel.etiqueta;
     el.guiaActualConcepto.textContent = nivel.concepto;
@@ -1123,7 +1165,7 @@
   /* ============ Inicio ============ */
 
   function iniciar() {
-    if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = 1;
+    if (!estaDesbloqueado(estado.nivelActual)) estado.nivelActual = misionInicialId();
 
     CultivaEditor.init({ editor: el.editor, capa: el.editorResaltado, sugerencias: el.autocompletar }, {
       alEjecutar: ejecutarCodigo,

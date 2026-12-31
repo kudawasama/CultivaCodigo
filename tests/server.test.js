@@ -26,7 +26,7 @@ async function prueba(nombre, fn) {
 
 function progresoDemo(extra) {
   return {
-    version: 5,
+    version: 6,
     xp: 150,
     nivelActual: 2,
     completados: [1, 2],

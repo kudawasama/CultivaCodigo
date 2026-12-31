@@ -38,8 +38,8 @@
       return { ok: false, error: 'El archivo no contiene un progreso válido.' };
     }
     const version = Number(bruto.version);
-    if (![3, 4, 5].includes(version)) {
-      return { ok: false, error: `Versión de progreso no reconocida (${bruto.version}). Se esperaban 3, 4 o 5.` };
+    if (version !== 6) {
+      return { ok: false, error: `Versión de progreso no reconocida (${bruto.version}). Se esperaba la versión 6.` };
     }
     if (!global.Progreso || typeof global.Progreso.normalizar !== 'function') {
       return { ok: false, error: 'No se pudo cargar el validador de progreso.' };

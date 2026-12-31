@@ -16,7 +16,7 @@ module.exports = {
   SESION_MS: 1000 * 60 * 60 * 24 * 30, // 30 días
   LIMITE_CUERPO: 1024 * 1024, // 1 MB
   MAX_CODIGO: 20000,
-  MAX_NIVELES: 24,
+  MAX_NIVELES: 200,
   RATE_LIMITE: 30,
   RATE_VENTANA_MS: 1000 * 60 * 5,
 };

@@ -2,8 +2,8 @@
 
 const { ErrorHttp } = require('../http/errors');
 
-const VERSION = 5;
-const MAX_NIVELES = 24;
+const VERSION = 6;
+const MAX_NIVELES = 200;
 const MAX_ID = 200;
 const GRANJA_MIN = 101;
 const GRANJA_MAX = 200;

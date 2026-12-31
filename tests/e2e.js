@@ -134,7 +134,7 @@ async function main() {
     const esperarListo = async () => {
       for (let i = 0; i < 80; i++) {
         await dormir(150);
-        const listo = await evaluar("(function(){return document.readyState === 'complete' && !!window.CultivaGranja && document.getElementById('niveles-nav').children.length > 0 && document.getElementById('mision-numero').textContent.indexOf('Nivel ') === 0;})()");
+        const listo = await evaluar("(function(){return document.readyState === 'complete' && !!window.CultivaGranja && document.getElementById('niveles-nav').children.length > 0 && document.getElementById('mision-numero').textContent.length > 0;})()");
         if (listo === true) return;
       }
       throw new Error('La app no terminó de inicializar');
@@ -163,9 +163,9 @@ async function main() {
     })()`);
     comprobar('escritorio: sin consola redundante', escritorio.consola === false);
     comprobar('escritorio: FAB de Ejecutar oculto', escritorio.fab === 'none', escritorio.fab);
-    comprobar('escritorio: nivel 1 cargado', escritorio.titulo === 'Operaciones básicas', escritorio.titulo);
+    comprobar('escritorio: primera misión del Mundo 1 cargada', escritorio.titulo === 'Aprende a hablar con los demás', escritorio.titulo);
     comprobar('escritorio: mascota presente', escritorio.mascota === true);
-    comprobar('escritorio: 24 píldoras de nivel', escritorio.mapa === 24, String(escritorio.mapa));
+    comprobar('escritorio: 16 píldoras del Mundo 1 (15 + 1 práctica)', escritorio.mapa === 16, String(escritorio.mapa));
 
     /* ==== Móvil: FAB y ejecución con pista ==== */
     await enviar('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -188,13 +188,13 @@ async function main() {
         resultado: !!q('resultado') && !q('resultado').hidden,
         resultadoTexto: q('resultado').textContent.slice(0, 22),
         xp: q('jugador-xp').textContent,
-        insignias: JSON.parse(localStorage.getItem('cultivacodigo.progreso.v5') || '{}').insignias || []
+        insignias: JSON.parse(localStorage.getItem('cultivacodigo.progreso.v6') || '{}').insignias || []
       };
     })()`);
     comprobar('móvil: FAB visible', movil.fab === 'inline-flex' || movil.fab === 'flex', movil.fab);
     comprobar('móvil: FAB oculto en Guía', movil.fabEnGuia === true);
     comprobar('móvil: FAB ejecuta y completa nivel 1', movil.resultado === true && movil.resultadoTexto.includes('Nivel completado'), movil.resultadoTexto);
-    comprobar('móvil: XP acreditada (50)', movil.xp.startsWith('50 XP'), movil.xp);
+    comprobar('móvil: XP acreditada (40)', movil.xp.startsWith('40 XP'), movil.xp);
     comprobar('móvil: insignia primer-hechizo', Array.isArray(movil.insignias) && movil.insignias.includes('primer-hechizo'));
 
     /* ==== Tema + granja (píxel del canvas) ==== */
@@ -231,10 +231,10 @@ async function main() {
 
     /* ==== Autocompletado como talento (con estado precargado) ==== */
     await evaluar(`(function(){
-      var estado = { version: 5, xp: 500, nivelActual: 4, completados: [1, 2, 3], talentosComprados: ['autocompletar'],
+      var estado = { version: 6, xp: 500, nivelActual: 25, completados: [25, 26, 27, 28], talentosComprados: ['autocompletar'],
         codigos: {}, autoSangria: true, variantes: {}, ejercicios: {}, modo: 'fundamentos',
         granja: { actualId: 101, completados: [] }, sonido: false, tema: 'oscuro', insignias: [] };
-      localStorage.setItem('cultivacodigo.progreso.v5', JSON.stringify(estado));
+      localStorage.setItem('cultivacodigo.progreso.v6', JSON.stringify(estado));
     })()`);
     await navegar(base + '/index.html');
     const autocompletar = await evaluar(`(function(){
@@ -257,7 +257,7 @@ async function main() {
       q('pestana-mapa').click();
       return { bloques: document.querySelectorAll('#vista-mapa .bloque').length, nodos: document.querySelectorAll('#vista-mapa .mapa-nodo').length };
     })()`);
-    comprobar('mapa: 6 bloques y 24 nodos', mapa.bloques === 6 && mapa.nodos === 24, JSON.stringify(mapa));
+    comprobar('mapa: 7 mundos y 47 misiones', mapa.bloques === 7 && mapa.nodos === 47, JSON.stringify(mapa));
 
     comprobar('sin errores JS en la página', erroresPagina.length === 0, erroresPagina.join(' | '));
   } catch (error) {

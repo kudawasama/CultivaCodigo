@@ -1513,5 +1513,439 @@
     },
   ];
 
+  /* ===== Misiones fijas (Mundo 1, pruebas finales y práctica opcional) ===== */
+
+  function misionFija(def) {
+    return {
+      ...def,
+      fija: true,
+      generar() {
+        return {
+          semilla: def.id,
+          historia: def.historia,
+          objetivoTexto: def.objetivoTexto,
+          esperado: def.esperado,
+          pistas: def.pistas,
+          codigoInicial: def.codigoInicial,
+          ejemplo: def.ejemplo,
+          verificar: def.verificar,
+        };
+      },
+    };
+  }
+
+  function misionSalida(def) {
+    return misionFija({
+      ...def,
+      verificar(ctx) {
+        const salida = compararSalida(ctx.lineas, def.esperado);
+        if (!salida.ok) return salida;
+        if (def.extra) return def.extra(ctx);
+        return { ok: true };
+      },
+    });
+  }
+
+  const usaPrint = (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'Llamada' && n.funcion && n.funcion.tipo === 'Nombre' && n.funcion.nombre === 'print')
+    ? { ok: true }
+    : { ok: false, detalle: 'Usa print(...) para mostrar el resultado.' };
+  const usaMas = (ctx) => astTieneBinaria(ctx.ast, '+')
+    ? { ok: true }
+    : { ok: false, detalle: 'Este reto pide unir textos con el operador +.' };
+  const usaTexto = (ctx) => astTiene(ctx.ast, (n) => n.tipo === 'Literal' && typeof n.valor === 'string')
+    ? { ok: true }
+    : { ok: false, detalle: 'Los textos deben ir entre comillas.' };
+
+  function misionMicro(id, titulo, etiqueta, xp, historia, objetivo, esperado, explicacion, codigo, segundaPista, extra, codigoInicial) {
+    return misionSalida({
+      id,
+      titulo,
+      concepto: 'Mundo 1 · Nace un guerrero',
+      etiqueta,
+      xp,
+      rama: 'voz',
+      historia,
+      objetivoTexto: objetivo,
+      esperado,
+      explicacion,
+      pistas: [{ texto: 'Solución: copia esta línea (o insértala con el botón) y ejecuta.', codigo }, { texto: segundaPista }],
+      codigoInicial: codigoInicial || `# ${objetivo}\n`,
+      ejemplo: codigo,
+      extra,
+    });
+  }
+
+  const NUEVAS_MISIONES = [
+    /* ---- Mundo 1: 14 misiones + prueba final (ids 25-39) + práctica 42 ---- */
+    misionMicro(25, 'Aprende a hablar con los demás', 'print("...")', 40,
+      'Despiertas sin voz en el Valle del Alba. El oráculo te enseña el hechizo de la palabra: muestra en pantalla: Hola, mundo',
+      'La pantalla debe mostrar «Hola, mundo».', ['Hola, mundo'],
+      ['print(...) significa «imprime»: muestra en pantalla lo que pongas dentro de los paréntesis.',
+       'Los textos van entre comillas: "Hola, mundo". Las comillas no se ven en la pantalla; solo marcan dónde empieza y acaba el texto.',
+       'Escribe print con su texto entre comillas y ejecuta.'],
+      'print("Hola, mundo")',
+      'Sin print(...) el texto no se muestra; sin comillas, la computadora cree que es un nombre. Usa siempre las dos cosas.',
+      usaPrint, '# Muestra en pantalla: Hola, mundo\n'),
+
+    misionMicro(26, 'Anuncia tu nombre', 'print("Soy Ada")', 40,
+      'El oráculo quiere saber quién eres. Muestra en pantalla: Soy Ada',
+      'La pantalla debe mostrar «Soy Ada».', ['Soy Ada'],
+      ['print(...) muestra exactamente el texto que le des, respetando mayúsculas y espacios.',
+       'El texto va entre comillas: "Soy Ada".',
+       'Cambia el contenido de las comillas para cambiar el mensaje.'],
+      'print("Soy Ada")',
+      'Fíjate en la mayúscula de Ada y en el espacio entre Soy y Ada: la pantalla debe verse idéntica.',
+      usaTexto, '# Muestra en pantalla: Soy Ada\n'),
+
+    misionMicro(27, 'Saluda al oráculo', 'print("Saludos, oráculo")', 40,
+      'El oráculo está escuchando. Preséntate con el saludo exacto: Saludos, oráculo',
+      'La pantalla debe mostrar «Saludos, oráculo».', ['Saludos, oráculo'],
+      ['El texto puede llevar tildes y comas: van dentro de las comillas.',
+       'Aquí hay una coma y una tilde: escríbelas tal cual.',
+       'print("Saludos, oráculo") muestra el saludo en una línea.'],
+      'print("Saludos, oráculo")',
+      'Copia con cuidado la coma y la tilde. Puedes usar el botón «Usar este código» de esta pista.',
+      usaTexto, '# Muestra en pantalla: Saludos, oráculo\n'),
+
+    misionMicro(28, 'Dos líneas, dos hechizos', 'dos print', 40,
+      'El heraldo debe dar dos mensajes distintos: Hola, mundo y Estoy listo. Cada uno en una línea.',
+      'La pantalla debe mostrar «Hola, mundo» y «Estoy listo», una en cada línea.', ['Hola, mundo', 'Estoy listo'],
+      ['Cada print(...) muestra su texto en una línea nueva: si escribes dos print, salen dos líneas.',
+       'El orden importa: primero el saludo y después el mensaje.',
+       'Puedes escribir tantas líneas de print como quieras.'],
+      'print("Hola, mundo")\nprint("Estoy listo")',
+      'Escribe un print por cada línea que quieras mostrar. No hace falta unirlos con nada.',
+      usaPrint, '# Muestra dos líneas: Hola, mundo / Estoy listo\n'),
+
+    misionMicro(29, 'Une dos textos con +', 'texto + texto', 70,
+      'El oráculo solo acepta el saludo si lo construyes uniendo dos piezas: "Hola, " y "mundo".',
+      'La pantalla debe mostrar «Hola, mundo» usando el operador +.', ['Hola, mundo'],
+      ['El signo + también une textos: "Hola, " + "mundo" produce "Hola, mundo".',
+       'Fíjate en el espacio después de la coma dentro de la primera pieza: sin él quedaría Hola,mundo.',
+       'Tab es un operador, no una coma: escribe print("Hola, " + "mundo").'],
+      'print("Hola, " + "mundo")',
+      'Los textos pegados deben llevar un + entre ellos. Respeta el espacio dentro de las comillas.',
+      usaMas, '# Muestra Hola, mundo uniendo "Hola, " y "mundo" con +\n'),
+
+    misionMicro(30, 'Une tu nombre', 'texto + texto', 70,
+      'Construye el mensaje uniendo dos textos: "Soy " y "Ada". Muestra en pantalla: Soy Ada',
+      'La pantalla debe mostrar «Soy Ada» usando +.', ['Soy Ada'],
+      ['"Soy " ya incluye el espacio al final; "Ada" es la segunda pieza.',
+       'Con + se pegan las dos piezas en orden: "Soy " + "Ada".',
+       'Puedes cambiar una de las piezas y el mensaje cambia.'],
+      'print("Soy " + "Ada")',
+      'Si olvidas el espacio en "Soy ", la pantalla mostrará SoyAda. Prueba a corregirlo.',
+      usaMas, '# Muestra Soy Ada uniendo "Soy " y "Ada" con +\n'),
+
+    misionMicro(31, 'El heraldo', 'texto + texto + texto', 70,
+      'Une tres piezas en el mismo orden: "Hola, ", "soy " y "Ada". El resultado debe ser: Hola, soy Ada',
+      'La pantalla debe mostrar «Hola, soy Ada» usando +.', ['Hola, soy Ada'],
+      ['Los operadores + se aplican de izquierda a derecha: ("Hola, " + "soy ") + "Ada".',
+       'Cada pieza entre comillas conserva sus espacios.',
+       'Junta las tres piezas con + dentro de print(...).'],
+      'print("Hola, " + "soy " + "Ada")',
+      'Comprueba que no falta ni sobra ningún espacio dentro de las comillas.',
+      usaMas, '# Muestra Hola, soy Ada uniendo tres textos con +\n'),
+
+    misionMicro(32, 'Comillas simples', "print('...')", 70,
+      'A veces los pergaminos usan comillas simples. Muestra en pantalla: Hola, mundo usando comillas simples.',
+      'La pantalla debe mostrar «Hola, mundo».', ['Hola, mundo'],
+      ['Un texto puede ir entre comillas dobles (" ") o entre comillas simples (\' \').',
+       'Las comillas simples se escriben con la tecla junto a Enter.',
+       'Usa print con tu texto entre comillas simples: print(\'Hola, mundo\').'],
+      "print('Hola, mundo')",
+      'No mezcles comillas: si abres con simple, cierra con simple.',
+      usaTexto, '# Muestra Hola, mundo usando comillas simples\n'),
+
+    misionMicro(33, 'El grito del héroe', 'texto + texto', 70,
+      'Añade una exclamación al saludo uniendo "Hola, mundo" con "!". Muestra en pantalla: Hola, mundo!',
+      'La pantalla debe mostrar «Hola, mundo!» usando +.', ['Hola, mundo!'],
+      ['La segunda pieza es solo el signo: "!".',
+       'Une las dos piezas con + dentro de print(...).',
+       'El resultado pega la exclamación al final del saludo.'],
+      'print("Hola, mundo" + "!")',
+      'Fíjate en que "!" lleva las comillas y el signo dentro.',
+      usaMas, '# Muestra Hola, mundo! uniendo el saludo con "!"\n'),
+
+    misionMicro(34, 'Tres líneas del valle', 'tres print', 110,
+      'El oráculo exige tres mensajes en orden, uno por línea: Nace un guerrero / Valle del Alba / Hola, mundo',
+      'La pantalla debe mostrar esas tres líneas en orden.', ['Nace un guerrero', 'Valle del Alba', 'Hola, mundo'],
+      ['Tres print seguidos producen tres líneas en el mismo orden.',
+       'Cada texto va entre comillas dentro de su propio print.',
+       'Puedes usar un print con ... + ... si quieres unir piezas, pero aquí basta con tres print.'],
+      'print("Nace un guerrero")\nprint("Valle del Alba")\nprint("Hola, mundo")',
+      'El texto de cada línea debe coincidir letra por letra, incluidas las mayúsculas.',
+      usaPrint, '# Muestra tres líneas: Nace un guerrero / Valle del Alba / Hola, mundo\n'),
+
+    misionMicro(35, 'Mensaje del oráculo', 'print("...")', 110,
+      'El oráculo dicta su mensaje y no admite errores: Oráculo: bienvenido, aprendiz.',
+      'La pantalla debe mostrar exactamente «Oráculo: bienvenido, aprendiz.».', ['Oráculo: bienvenido, aprendiz.'],
+      ['El texto tiene dos puntos, una coma y un punto final: todo va dentro de las comillas.',
+       'Las tildes (á) también van dentro de las comillas.',
+       'Un solo print muestra toda la frase en una línea.'],
+      'print("Oráculo: bienvenido, aprendiz.")',
+      'Revisa los signos: «:» después de Oráculo, coma después de bienvenido y punto al final.',
+      usaTexto, '# Muestra: Oráculo: bienvenido, aprendiz.\n'),
+
+    misionMicro(36, 'Une cuatro piezas', 'texto + texto + texto + texto', 110,
+      'Construye «Hola, mundo!» uniendo cuatro piezas: "Hola", ", ", "mundo" y "!".',
+      'La pantalla debe mostrar «Hola, mundo!» usando +.', ['Hola, mundo!'],
+      ['El orden de las piezas es el orden del resultado: "Hola" + ", " + "mundo" + "!".',
+       'Los espacios y signos van dentro de las piezas correspondientes.',
+       'Puedes encadenar tantos + como piezas necesites.'],
+      'print("Hola" + ", " + "mundo" + "!")',
+      'Comprueba cada pieza: "Hola" sin coma, ", " con coma y espacio, "mundo" y "!".',
+      usaMas, '# Muestra Hola, mundo! uniendo cuatro piezas con +\n'),
+
+    misionMicro(37, 'El discurso', 'dos líneas con +', 110,
+      'El heraldo da dos mensajes, y cada uno debe construirse uniendo dos textos: Hola, mundo y Soy Ada.',
+      'La pantalla debe mostrar «Hola, mundo» y «Soy Ada», usando + en ambos.', ['Hola, mundo', 'Soy Ada'],
+      ['Cada línea es un print con dos textos unidos por +.',
+       'Primera línea: "Hola, " + "mundo"; segunda: "Soy " + "Ada".',
+       'No olvides que cada print va en su propia línea del código.'],
+      'print("Hola, " + "mundo")\nprint("Soy " + "Ada")',
+      'El verificador exige el operador + en tu código, no solo el texto correcto.',
+      usaMas, '# Muestra dos líneas: Hola, mundo / Soy Ada, cada una con +\n'),
+
+    misionMicro(38, 'Prepara tu presentación', 'texto + texto + texto', 110,
+      'Prepara tu discurso completo uniendo tres textos: "Hola, soy ", "Ada" y " y estoy listo".',
+      'La pantalla debe mostrar «Hola, soy Ada y estoy listo» usando +.', ['Hola, soy Ada y estoy listo'],
+      ['Ordena las piezas: "Hola, soy " + "Ada" + " y estoy listo".',
+       'El espacio antes de «y» está al principio de la tercera pieza: " y estoy listo".',
+       'Un solo print con la cadena de + muestra toda la presentación.'],
+      'print("Hola, soy " + "Ada" + " y estoy listo")',
+      'Si dos palabras quedan pegadas, te falta un espacio dentro de alguna comilla.',
+      usaMas, '# Muestra: Hola, soy Ada y estoy listo (con +)\n'),
+
+    misionSalida({
+      id: 39,
+      titulo: 'La prueba del heraldo',
+      concepto: 'Prueba final · Mundo 1',
+      etiqueta: '¡PRUEBA FINAL!',
+      xp: 200,
+      rama: 'voz',
+      historia: 'PRUEBA FINAL DEL MUNDO 1: el heraldo debe anunciar cuatro mensajes, uno por línea: Nace un guerrero / Hola, mundo / Soy Ada / Listo para el campo de batalla. Usa print y une al menos un mensaje con +.',
+      objetivoTexto: 'La pantalla debe mostrar las cuatro líneas en orden y usar al menos un +.',
+      esperado: ['Nace un guerrero', 'Hola, mundo', 'Soy Ada', 'Listo para el campo de batalla'],
+      explicacion: [
+        'La prueba final reúne todo el Mundo 1: varios print, textos entre comillas y una unión con +.',
+        'Cada mensaje va en su propio print y en el orden pedido.',
+        'Une al menos uno de los mensajes con + para demostrar que sabes construir textos: por ejemplo "Hola, " + "mundo".',
+      ],
+      pistas: [
+        { texto: 'Solución: cuatro print en orden, con el segundo construido con +.', codigo: 'print("Nace un guerrero")\nprint("Hola, " + "mundo")\nprint("Soy Ada")\nprint("Listo para el campo de batalla")' },
+        { texto: 'Comprueba línea a línea: mayúsculas, comas y espacios deben coincidir con el objetivo.' },
+      ],
+      codigoInicial: '# PRUEBA FINAL DEL MUNDO 1: muestra las cuatro líneas en orden (usa + al menos una vez).\n',
+      ejemplo: 'print("Nace un guerrero")\nprint("Hola, " + "mundo")\nprint("Soy Ada")\nprint("Listo para el campo de batalla")',
+      extra: usaMas,
+    }),
+
+    /* ---- Práctica independiente (opcional, única) ---- */
+    misionSalida({
+      id: 42,
+      titulo: 'Práctica: saludos del valle',
+      concepto: 'Práctica · Mundo 1',
+      etiqueta: 'práctica',
+      xp: 40,
+      rama: 'voz',
+      historia: 'Práctica opcional: muestra dos líneas, Hola, mundo y Bienvenido, héroe.',
+      objetivoTexto: 'La pantalla debe mostrar «Hola, mundo» y «Bienvenido, héroe».',
+      esperado: ['Hola, mundo', 'Bienvenido, héroe'],
+      explicacion: ['Práctica libre del Mundo 1: dos print, uno por línea.', 'Cada mensaje va entre comillas y en el orden pedido.', 'Puedes repetir el reto en cualquier momento, pero la XP solo se gana la primera vez.'],
+      pistas: [
+        { texto: 'Solución: dos print con los textos exactos.', codigo: 'print("Hola, mundo")\nprint("Bienvenido, héroe")' },
+        { texto: 'Revisa la coma de «Bienvenido, héroe».' },
+      ],
+      codigoInicial: '# Práctica: muestra Hola, mundo y Bienvenido, héroe (una por línea)\n',
+      ejemplo: 'print("Hola, mundo")\nprint("Bienvenido, héroe")',
+      extra: usaPrint,
+    }),
+
+    misionSalida({
+      id: 43,
+      titulo: 'Práctica: cuentas del mercado',
+      concepto: 'Práctica · Mundo 2',
+      etiqueta: 'práctica',
+      xp: 70,
+      rama: 'manos',
+      historia: 'Práctica opcional de números: muestra el resultado de 8 * 7, de 50 // 6 y de 50 % 6, uno por línea.',
+      objetivoTexto: 'La pantalla debe mostrar 56, 8 y 2, en ese orden.',
+      esperado: ['56', '8', '2'],
+      explicacion: ['Usa multiplicación (*), división entera (//) y resto (%) dentro de print.', '50 // 6 = 8 porque 6 entra 8 veces enteras en 50; 50 % 6 = 2 porque sobran 2.', 'Puedes comprobarlo: 6 * 8 + 2 = 50.'],
+      pistas: [
+        { texto: 'Solución: tres print con las operaciones.', codigo: 'print(8 * 7)\nprint(50 // 6)\nprint(50 % 6)' },
+        { texto: 'No escribas los resultados a mano: el verificador exige los operadores * , // y %.' },
+      ],
+      codigoInicial: '# Muestra 8 * 7, 50 // 6 y 50 % 6\n',
+      ejemplo: 'print(8 * 7)\nprint(50 // 6)\nprint(50 % 6)',
+      extra: (ctx) => (!astTieneBinaria(ctx.ast, '*') || !astTieneBinaria(ctx.ast, '//') || !astTieneBinaria(ctx.ast, '%'))
+        ? { ok: false, detalle: 'Usa los operadores *, // y % en tu código.' } : { ok: true },
+    }),
+
+    misionSalida({
+      id: 44,
+      titulo: 'Práctica: ficha del aventurero',
+      concepto: 'Práctica · Mundo 3',
+      etiqueta: 'práctica',
+      xp: 70,
+      rama: 'voz',
+      historia: 'Práctica opcional: declara nombre = "Ada" y nivel = 3, y muestra «Ada: nivel 3» usando + y str().',
+      objetivoTexto: 'La pantalla debe mostrar «Ada: nivel 3» usando variables y str().',
+      esperado: ['Ada: nivel 3'],
+      explicacion: ['Guarda el texto y el número en dos variables.', 'str(nivel) convierte el número en texto para poder unirlo con +.', 'Muestra la unión con print(...).'],
+      pistas: [
+        { texto: 'Solución: dos variables y un print con + y str().', codigo: 'nombre = "Ada"\nnivel = 3\nprint(nombre + ": nivel " + str(nivel))' },
+        { texto: 'Sin str(nivel) no puedes unir un número a un texto.' },
+      ],
+      codigoInicial: '# Declara nombre = "Ada" y nivel = 3; muestra: Ada: nivel 3\n',
+      ejemplo: 'nombre = "Ada"\nnivel = 3\nprint(nombre + ": nivel " + str(nivel))',
+      extra: (ctx) => {
+        if (ctx.entorno.obtener('nombre') !== 'Ada' || ctx.entorno.obtener('nivel') !== 3) return { ok: false, detalle: 'Declara nombre = "Ada" y nivel = 3.' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Llamada' && n.funcion && n.funcion.tipo === 'Nombre' && n.funcion.nombre === 'str')) return { ok: false, detalle: 'Usa str(nivel) para convertir el número en texto.' };
+        return { ok: true };
+      },
+    }),
+
+    misionSalida({
+      id: 45,
+      titulo: 'Práctica: par o impar',
+      concepto: 'Práctica · Mundo 4',
+      etiqueta: 'práctica',
+      xp: 70,
+      rama: 'mente',
+      historia: 'Práctica opcional: declara numero = 8. Si numero % 2 == 0 muestra «par»; si no, «impar».',
+      objetivoTexto: 'La pantalla debe mostrar «par», con numero = 8 y un if.',
+      esperado: ['par'],
+      explicacion: ['numero % 2 devuelve el resto de dividir entre 2: 0 si es par, 1 si es impar.', 'Con if comparas ese resto con 0 y decides qué mostrar.', 'No olvides declarar numero = 8 antes del if.'],
+      pistas: [
+        { texto: 'Solución: variable numero, if con % y ==, y un else.', codigo: 'numero = 8\nif numero % 2 == 0:\n    print("par")\nelse:\n    print("impar")' },
+        { texto: 'Fíjate en los dos iguales (==) para comparar y en los dos puntos del if.' },
+      ],
+      codigoInicial: '# Declara numero = 8 y muestra par o impar con if\n',
+      ejemplo: 'numero = 8\nif numero % 2 == 0:\n    print("par")\nelse:\n    print("impar")',
+      extra: (ctx) => {
+        if (ctx.entorno.obtener('numero') !== 8) return { ok: false, detalle: 'Deja la variable numero = 8.' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Si')) return { ok: false, detalle: 'Usa un if para decidir.' };
+        if (!astTieneBinaria(ctx.ast, '%')) return { ok: false, detalle: 'Comprueba la paridad con el operador %.' };
+        return { ok: true };
+      },
+    }),
+
+    misionFija({
+      id: 46,
+      titulo: 'Práctica: el eco del valle',
+      concepto: 'Práctica · Mundo 6',
+      etiqueta: 'práctica',
+      xp: 110,
+      rama: 'ritmo',
+      historia: 'Práctica opcional: define eco(texto, veces) que muestre texto en pantalla veces veces (una por línea) y llama a eco("Hola", 3).',
+      objetivoTexto: 'La pantalla debe mostrar «Hola» tres veces y usar una función eco con un bucle for.',
+      esperado: ['Hola', 'Hola', 'Hola'],
+      explicacion: ['Una función puede recibir dos parámetros, como texto y veces.', 'Dentro, un for i in range(veces): repite el print(texto) las veces pedidas.', 'Después de definirla, llámala con eco("Hola", 3).'],
+      pistas: [
+        { texto: 'Solución: función eco con dos parámetros y un for que imprime.', codigo: 'def eco(texto, veces):\n    for i in range(veces):\n        print(texto)\n\neco("Hola", 3)' },
+        { texto: 'El verificador exige que eco reciba 2 parámetros y que uses un bucle for.' },
+      ],
+      codigoInicial: '# Define eco(texto, veces) con un for y llama a eco("Hola", 3)\n',
+      ejemplo: 'def eco(texto, veces):\n    for i in range(veces):\n        print(texto)\n\neco("Hola", 3)',
+      verificar(ctx) {
+        const funcion = ctx.entorno.obtener('eco');
+        if (!global.Interpreter.esFuncion(funcion)) return { ok: false, detalle: 'Define la función eco(texto, veces) con def.' };
+        if (global.Interpreter.parametrosDe(funcion).length !== 2) return { ok: false, detalle: 'eco debe recibir dos parámetros: eco(texto, veces).' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Para')) return { ok: false, detalle: 'Usa un bucle for dentro de eco para repetir el print.' };
+        return compararSalida(ctx.lineas, ['Hola', 'Hola', 'Hola']);
+      },
+    }),
+
+    misionFija({
+      id: 47,
+      titulo: 'Práctica: suma de la lista',
+      concepto: 'Práctica · Mundo 6',
+      etiqueta: 'práctica',
+      xp: 110,
+      rama: 'ritmo',
+      historia: 'Práctica opcional: crea numeros = [3, 5, 7, 10], define suma_lista(lista) que sume sus elementos con un bucle for y devuelva el total, y muestra suma_lista(numeros).',
+      objetivoTexto: 'La pantalla debe mostrar 25 usando una función suma_lista que recorra la lista.',
+      esperado: ['25'],
+      explicacion: ['Empieza con total = 0 y recorre la lista con for numero in lista.', 'En cada vuelta suma el número con total += numero; al final return total.', 'La función debe servir para cualquier lista, no solo para esta.'],
+      pistas: [
+        { texto: 'Solución: for sobre la lista sumando en un acumulador con +=.', codigo: 'numeros = [3, 5, 7, 10]\n\ndef suma_lista(lista):\n    total = 0\n    for numero in lista:\n        total += numero\n    return total\n\nprint(suma_lista(numeros))' },
+        { texto: 'Comprueba: 3 + 5 + 7 + 10 = 25. El verificador probará la función con otras listas.' },
+      ],
+      codigoInicial: '# Crea numeros = [3, 5, 7, 10], define suma_lista(lista) y muestra suma_lista(numeros)\n',
+      ejemplo: 'numeros = [3, 5, 7, 10]\n\ndef suma_lista(lista):\n    total = 0\n    for numero in lista:\n        total += numero\n    return total\n\nprint(suma_lista(numeros))',
+      verificar(ctx) {
+        const numeros = ctx.entorno.obtener('numeros');
+        if (!Array.isArray(numeros) || numeros.length !== 4) return { ok: false, detalle: 'Crea la lista numeros = [3, 5, 7, 10].' };
+        const funcion = ctx.entorno.obtener('suma_lista');
+        if (!global.Interpreter.esFuncion(funcion)) return { ok: false, detalle: 'Define la función suma_lista(lista) con def.' };
+        if (global.Interpreter.parametrosDe(funcion).length !== 1) return { ok: false, detalle: 'suma_lista debe recibir un parámetro: suma_lista(lista).' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Para')) return { ok: false, detalle: 'Recorre la lista con un bucle for dentro de la función.' };
+        const ocultos = probarFuncion(ctx.entorno, 'suma_lista', [
+          { args: [[]], esperado: 0 },
+          { args: [[1, 2, 3]], esperado: 6 },
+          { args: [[10, 20]], esperado: 30 },
+        ]);
+        if (!ocultos.ok) return ocultos;
+        return compararSalida(ctx.lineas, ['25']);
+      },
+    }),
+
+    /* ---- Pruebas finales nuevas de los mundos 3 y 4 ---- */
+    misionSalida({
+      id: 40,
+      titulo: 'Prueba del cofre: memoria y texto',
+      concepto: 'Prueba final · Mundo 3',
+      etiqueta: '¡PRUEBA FINAL!',
+      xp: 200,
+      rama: 'voz',
+      historia: 'PRUEBA FINAL DEL MUNDO 3: declara edad = 12 y monedas = 5. Muestra «Edad: 12» y «Monedas: 5» usando str(), y después el resultado de int("8") + 4.',
+      objetivoTexto: 'La pantalla debe mostrar «Edad: 12», «Monedas: 5» y «12».',
+      esperado: ['Edad: 12', 'Monedas: 5', '12'],
+      explicacion: ['Las variables guardan los números; str(...) los convierte en texto para unirlos con +.', 'int("8") convierte el texto "8" en número 8, y 8 + 4 da 12.', 'Usa tres print: dos con str(variable) y uno con int(...) + 4.'],
+      pistas: [
+        { texto: 'Solución: variables edad y monedas, dos print con str y uno con int.', codigo: 'edad = 12\nmonedas = 5\nprint("Edad: " + str(edad))\nprint("Monedas: " + str(monedas))\nprint(int("8") + 4)' },
+        { texto: 'Cuidado con los espacios después de los dos puntos: van dentro de las comillas ("Edad: ").' },
+      ],
+      codigoInicial: '# Declara edad = 12 y monedas = 5; muestra Edad: 12, Monedas: 5 y 12\n',
+      ejemplo: 'edad = 12\nmonedas = 5\nprint("Edad: " + str(edad))\nprint("Monedas: " + str(monedas))\nprint(int("8") + 4)',
+      extra: (ctx) => {
+        if (ctx.entorno.obtener('edad') !== 12 || ctx.entorno.obtener('monedas') !== 5) return { ok: false, detalle: 'Declara edad = 12 y monedas = 5.' };
+        const tiene = (nombre) => astTiene(ctx.ast, (n) => n.tipo === 'Llamada' && n.funcion && n.funcion.tipo === 'Nombre' && n.funcion.nombre === nombre);
+        if (!tiene('str') || !tiene('int')) return { ok: false, detalle: 'Usa str() para los textos y int() para convertir "8".' };
+        return { ok: true };
+      },
+    }),
+
+    misionSalida({
+      id: 41,
+      titulo: 'Prueba: el guardián de las puertas',
+      concepto: 'Prueba final · Mundo 4',
+      etiqueta: '¡PRUEBA FINAL!',
+      xp: 200,
+      rama: 'mente',
+      historia: 'PRUEBA FINAL DEL MUNDO 4: declara numero = 7. Muestra «impar» si numero no es par; «entre 1 y 9» si numero > 0 and numero < 10 (si no, «fuera de rango»); y «listo» si not (numero == 0).',
+      objetivoTexto: 'La pantalla debe mostrar «impar», «entre 1 y 9» y «listo», en ese orden, usando if, and y not.',
+      esperado: ['impar', 'entre 1 y 9', 'listo'],
+      explicacion: ['Primera puerta: numero % 2 == 0 decide par/impar con if/else.', 'Segunda puerta: combina dos comparaciones con and (numero > 0 and numero < 10) y añade else.', 'Tercera puerta: usa not para invertir una comparación: not (numero == 0).'],
+      pistas: [
+        { texto: 'Solución: tres if/else seguidos, uno con %, otro con and y otro con not.', codigo: 'numero = 7\n\nif numero % 2 == 0:\n    print("par")\nelse:\n    print("impar")\n\nif numero > 0 and numero < 10:\n    print("entre 1 y 9")\nelse:\n    print("fuera de rango")\n\nif not (numero == 0):\n    print("listo")' },
+        { texto: 'El verificador exige la variable numero = 7, un if, el operador and y el operador not.' },
+      ],
+      codigoInicial: '# PRUEBA FINAL DEL MUNDO 4: declara numero = 7 y muestra impar / entre 1 y 9 / listo\n',
+      ejemplo: 'numero = 7\n\nif numero % 2 == 0:\n    print("par")\nelse:\n    print("impar")\n\nif numero > 0 and numero < 10:\n    print("entre 1 y 9")\nelse:\n    print("fuera de rango")\n\nif not (numero == 0):\n    print("listo")',
+      extra: (ctx) => {
+        if (ctx.entorno.obtener('numero') !== 7) return { ok: false, detalle: 'Deja la variable numero = 7.' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Si')) return { ok: false, detalle: 'Usa if para decidir.' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Logico' && n.op === 'and')) return { ok: false, detalle: 'Combina las dos comparaciones con and.' };
+        if (!astTiene(ctx.ast, (n) => n.tipo === 'Unario' && n.op === 'not')) return { ok: false, detalle: 'Usa not para la tercera salida.' };
+        return { ok: true };
+      },
+    }),
+  ];
+
+  for (const mision of NUEVAS_MISIONES) NIVELES.push(mision);
+
   global.NIVELES = NIVELES;
 })(typeof window !== 'undefined' ? window : globalThis);
